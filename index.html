@@ -2857,10 +2857,10 @@ body.light .fxrow{color:#12102a}
 /* ================= sound / settings buttons ================= */
 #sndBtn,#setBtn{min-width:44px;display:inline-flex;align-items:center;justify-content:center}
 #sndBtn svg,#setBtn svg{display:block}
-#setBtn{gap:4px!important;padding:0 4px!important;width:92px;min-width:92px;box-sizing:border-box;justify-content:center}
-#setBtn svg{flex:0 0 auto!important;width:15px;height:15px}
+#setBtn{gap:0!important;padding:0!important;width:47px!important;min-width:47px!important;height:44px;box-sizing:border-box;justify-content:center}
+#setBtn svg{flex:0 0 auto!important;width:19px;height:19px}
 #setBtn .setlab{font-size:11px;font-weight:800;letter-spacing:0;line-height:1;white-space:nowrap}
-@media(max-width:560px){#setBtn{gap:0!important;padding:0!important;min-width:38px!important;width:38px!important}}
+@media(max-width:560px){#setBtn{gap:0!important;padding:0!important;min-width:47px!important;width:47px!important;height:44px}}
 .fxclose svg{display:block}
 #sndBtn.muted{opacity:.55}
 @media print{#splash,#fxhud,#celebrate,#confetti,#fxset,#sndBtn,#setBtn,#snowfall,#nPop,#nModal,#toast,#rprog,.blob,#toTop{display:none!important}}
@@ -3101,7 +3101,6 @@ body.light #navhist button[disabled]{color:#9aa3b2}
   #toTop{width:34px;height:34px}
   #sndBtn{display:none!important}
   #setBtn{display:inline-flex!important}
-  #setBtn .setlab{display:none}
   #menuBtn{padding:9px 12px;font-size:11.5px;border-radius:12px}
   .bellwrap{width:auto}
 }
@@ -3917,6 +3916,23 @@ body.fs3 .qcard .opt span,body.fs3 .fqcard .fqo span,body.fs3 .qcard .fb,body.fs
   #panel-final .paperans,.paperans{display:none!important}
   #herocard,#panel-home .homegreet{display:none!important}
   #panel-info{break-before:page!important;page-break-before:always!important}
+}
+</style>
+<style id="set-ltr">
+/* the Settings page is English like the rest of the UI: label on the left, control on the right */
+#panel-settings .setwrap,#panel-settings .setgroup,#panel-settings .setrow{direction:ltr}
+#panel-settings .setgroup>h3{direction:ltr;text-align:left}
+#panel-settings .setrow{text-align:left}
+#panel-settings .setrow .sl{direction:ltr;text-align:left}
+#panel-settings .setrow .sl b{text-align:left;display:block}
+#panel-settings .setrow .sl small{text-align:left;unicode-bidi:plaintext}
+#panel-settings .setrow .sc{direction:ltr;justify-content:flex-end;margin-inline-start:auto}
+#panel-settings .setrow .sc .btn,#panel-settings .setrow .sc button,#panel-settings .setrow .sc select{direction:ltr}
+#panel-settings .setrow .sc .seg{direction:ltr}
+@media(max-width:560px){
+  #panel-settings .setrow{flex-wrap:wrap}
+  #panel-settings .setrow .sl{flex:1 1 100%}
+  #panel-settings .setrow .sc{width:100%;justify-content:flex-end;margin-inline-start:0}
 }
 </style>
 </head>
@@ -6762,7 +6778,7 @@ function injectButtons(){
   if(!$("#setBtn")){
     var g=document.createElement("button");g.className="btn";g.id="setBtn";g.type="button";
     g.setAttribute("aria-label","Settings");g.title="Settings";
-    g.innerHTML='<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 15.4a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.3 13.4a7.7 7.7 0 0 0 0-2.8l1.7-1.3-1.8-3.1-2 .8a7.5 7.5 0 0 0-2.4-1.4L14.5 2.4h-3.6l-.3 2.2a7.5 7.5 0 0 0-2.4 1.4l-2-.8-1.8 3.1 1.7 1.3a7.7 7.7 0 0 0 0 2.8l-1.7 1.3 1.8 3.1 2-.8a7.5 7.5 0 0 0 2.4 1.4l.3 2.2h3.6l.3-2.2a7.5 7.5 0 0 0 2.4-1.4l2 .8 1.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>'+'<span class="setlab">Settings</span>';
+    g.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path d="M12 15.4a3.4 3.4 0 1 0 0-6.8 3.4 3.4 0 0 0 0 6.8z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M19.3 13.4a7.7 7.7 0 0 0 0-2.8l1.7-1.3-1.8-3.1-2 .8a7.5 7.5 0 0 0-2.4-1.4L14.5 2.4h-3.6l-.3 2.2a7.5 7.5 0 0 0-2.4 1.4l-2-.8-1.8 3.1 1.7 1.3a7.7 7.7 0 0 0 0 2.8l-1.7 1.3 1.8 3.1 2-.8a7.5 7.5 0 0 0 2.4 1.4l.3 2.2h3.6l.3-2.2a7.5 7.5 0 0 0 2.4-1.4l2 .8 1.8-3.1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>';
     g.addEventListener("click",function(){S.tap();try{setTab("settings")}catch(e){settings()}});
     var hb=$("#homeBtn");
     if(hb&&!hb.__w){hb.__w=1;hb.addEventListener("click",function(){S.tap();try{setTab("home")}catch(e){}})};
