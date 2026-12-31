@@ -4528,8 +4528,32 @@ function saveUser(u){ USER=u; try{ localStorage.setItem(UKEY,JSON.stringify(u));
    Fire and forget: nothing waits on it and a failure changes nothing on screen. */
 var VL_URL="https://docs.google.com/forms/d/e/1FAIpQLSfF88rEMgvlHx09RmawfbmpWxShAZXl_EJtMbsmC7Nsm4alpg/formResponse";
 var VL_NAME="entry.1983596087", VL_ID="entry.2138274068", VL_GENDER="entry.919219601";
+var VL_XP="entry.2007520794", VL_LVL="entry.985138758", VL_STREAK="entry.1028564767",
+    VL_MCQ="entry.1398644334", VL_HOURS="entry.2693832", VL_BADGES="entry.130489860";
 var _vlSession={};
 function vlGender(g){ return g==="m"?"ذكر":(g==="f"?"أنثى":""); }
+/* the same numbers the page shows the student, read from the same state */
+function vlStats(){
+  var out={xp:"0",level:"1",streak:"0",mcq:"0/63",hours:"0.0",badges:"0"};
+  try{
+    var g=null;
+    try{ g=(window.FX&&window.FX.state)?window.FX.state():null; }catch(e){}
+    var xp=(g&&g.xp)||0;
+    out.xp=String(xp);
+    var lv=1;
+    try{ if(window.FX&&window.FX.level) lv=window.FX.level(); else if(typeof levelOf==="function") lv=levelOf(xp); }catch(e){}
+    out.level=String(lv||1);
+    out.streak=String((g&&g.streak)||0);
+    out.hours=(((g&&g.mins)||0)/60).toFixed(1);
+    out.badges=String((g&&g.badges&&g.badges.length)||0);
+    /* the platform counts question cards inside the chapter panels */
+    var cards=document.querySelectorAll("#panel-ch4 .qcard, #panel-ch12 .qcard, #panel-ch13 .qcard");
+    var tot=cards.length, ans=0;
+    for(var i=0;i<cards.length;i++){ if(cards[i].dataset.locked==="1") ans++; }
+    out.mcq=ans+"/"+(tot||63);
+  }catch(e){}
+  return out;
+}
 function vlSendVisit(name,id,gender){
   try{
     name=(name||"").trim(); id=(id||"").trim();
@@ -4539,8 +4563,12 @@ function vlSendVisit(name,id,gender){
     if(_vlSession[key]) return;
     _vlSession[key]=1;
     var body="";
-    try{ body=new URLSearchParams(); body.append(VL_NAME,name); body.append(VL_ID,id); body.append(VL_GENDER,gen); body=body.toString(); }
-    catch(e){ body=encodeURIComponent(VL_NAME)+"="+encodeURIComponent(name)+"&"+encodeURIComponent(VL_ID)+"="+encodeURIComponent(id)+"&"+encodeURIComponent(VL_GENDER)+"="+encodeURIComponent(gen); }
+    var st=vlStats();
+    var pairs=[[VL_NAME,name],[VL_ID,id],[VL_GENDER,gen],
+      [VL_XP,st.xp],[VL_LVL,st.level],[VL_STREAK,st.streak],
+      [VL_MCQ,st.mcq],[VL_HOURS,st.hours],[VL_BADGES,st.badges]];
+    try{ var us=new URLSearchParams(); for(var pi=0;pi<pairs.length;pi++) us.append(pairs[pi][0],pairs[pi][1]); body=us.toString(); }
+    catch(e){ body=pairs.map(function(pp){return encodeURIComponent(pp[0])+"="+encodeURIComponent(pp[1]);}).join("&"); }
     fetch(VL_URL,{method:"POST",mode:"no-cors",credentials:"omit",keepalive:true,
       headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body}).catch(function(){});
   }catch(e){}
