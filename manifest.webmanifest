@@ -1,0 +1,20 @@
+{
+  "name": "Computer Architecture — الشرح والقوانين",
+  "short_name": "Architecture",
+  "description": "شرح المحاضرات، المسائل المحلولة، القوانين، وورقة الدكتور محلولة — كلها في مكان واحد.",
+  "id": "/architecture/",
+  "start_url": "/architecture/",
+  "scope": "/architecture/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04070c",
+  "theme_color": "#04070c",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["education", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
