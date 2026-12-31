@@ -8340,51 +8340,153 @@ body.light #shareCard .shnote{color:#33475f}
   function Paginator(part,sheets){this.part=part;this.sheets=sheets;this.newSheet();}
   Paginator.prototype.newSheet=function(){var s=bodySheet(this.part,this.part.accent);this.sheets.push(s);this.cur=s;this.pb=s.__pb;return s;};
   Paginator.prototype.over=function(){return this.pb.scrollHeight>this.pb.clientHeight+1;};
-  Paginator.prototype.add=function(it){
-    var pb=this.pb;
-    pb.appendChild(it);
-    if(!this.over()) return;
-    if(pb.children.length>1){
-      pb.removeChild(it);this.newSheet();this.pb.appendChild(it);
-      if(this.over()) this.split(this.pb.children[0]);
+  /* ---------- block flow ----------
+     Every leaf block flows on its own: the card header, each paragraph, each
+     solution step, each box and each table row. A wrapper (card, section) is
+     re-created on the next page so the styling continues, table rows are never
+     cut in half, the header row is repeated, and a card header is never left
+     alone at the bottom of a page. */
+  function isTableRow(n){return n&&n.tagName==='TR';}
+  function isHeaderBlock(n){
+    if(!n||!n.className) return false;
+    var c=typeof n.className==='string'?n.className:'';
+    if(/pp-h/.test(c)) return true;
+    if(/(^|\s)(ehead|qhead|fqhead|qhead2|lhead|bhead|sec-h)(\s|$)/.test(c)) return true;
+    if(/^(H2|H3|H4|H5)$/.test(n.tagName)) return true;
+    return false;
+  }
+  function hasText(el){
+    for(var i=0;i<el.childNodes.length;i++){
+      var n=el.childNodes[i];
+      if(n.nodeType===3&&n.nodeValue&&n.nodeValue.replace(/\s+/g,'')!=='') return true;
+    }
+    return false;
+  }
+  function leafish(el){
+    if(/^(P|LI|H1|H2|H3|H4|H5|H6|BLOCKQUOTE|PRE)$/.test(el.tagName)) return true;
+    var kids=[].slice.call(el.children).filter(function(k){return !/^(SCRIPT|STYLE)$/.test(k.tagName);});
+    if(!kids.length) return true;
+    /* never break an element that holds text of its own: its text nodes would
+       be lost and the inline markup would be hoisted out of the sentence */
+    if(hasText(el)) return true;
+    return false;
+  }
+  /* cards whose internal layout must stay in one piece: any question with an
+     options row, and every MCQ card. They move whole, never cut from options. */
+  function isAtomic(el){
+    if(!el||!el.matches) return false;
+    if(el.hasAttribute&&el.hasAttribute('data-ppatomic')) return true;
+    if(el.matches('.qcard, .fqcard.mq')) return true;
+    if(el.querySelector('.opts, .fqopts')) return true;
+    return false;
+  }
+  function flattenBlocks(el,chain,out,item){
+    if(!el||!el.tagName) return;
+    if(/^(SCRIPT|STYLE)$/.test(el.tagName)) return;
+    if(isAtomic(el)){out.push({node:el,chain:chain.slice(),item:item});return;}
+    if(el.tagName==='TABLE'){
+      var thead=el.querySelector('thead');
+      var rows=[].slice.call(el.querySelectorAll('tr')).filter(function(r){return !(thead&&r.closest('thead'));});
+      if(!rows.length){out.push({node:el,chain:chain.slice(),item:item});return;}
+      rows.forEach(function(r){out.push({node:r,chain:chain.slice(),item:item,table:el,thead:thead});});
       return;
     }
-    this.split(it);
+    if(leafish(el)){out.push({node:el,chain:chain.slice(),item:item});return;}
+    var kids=[].slice.call(el.children).filter(function(k){return !/^(SCRIPT|STYLE)$/.test(k.tagName);});
+    kids.forEach(function(k){flattenBlocks(k,chain.concat([el]),out,item);});
+  }
+  Paginator.prototype.newSheet=function(){
+    var s=bodySheet(this.part,this.part.accent);this.sheets.push(s);this.cur=s;this.pb=s.__pb;
+    this.map={};this.lastBlock=null;return s;
   };
-  Paginator.prototype.split=function(it){
-    var self=this;
-    if(it.tagName==='TABLE'){this.splitTable(it);return;}
-    var kids=[].slice.call(it.children);
-    if(kids.length<3) return;              /* nothing to split: leave it */
-    var shell=it.cloneNode(false);
-    this.pb.removeChild(it);this.pb.appendChild(shell);
-    kids.forEach(function(k){
-      shell.appendChild(k);
-      if(self.over()&&shell.children.length>1){
-        shell.removeChild(k);
-        self.newSheet();
-        var s2=shell.cloneNode(false);self.pb.appendChild(s2);shell=s2;shell.appendChild(k);
-      }
-    });
+  Paginator.prototype.shellFor=function(block,level){
+    var key=block.item+':'+level;
+    if(this.map[key]) return this.map[key];
+    var proto=block.chain[level];
+    var shell=proto.cloneNode(false);
+    shell.removeAttribute('id');
+    var parent=level===0?this.pb:this.shellFor(block,level-1);
+    parent.appendChild(shell);
+    this.map[key]=shell;
+    return shell;
   };
-  Paginator.prototype.splitTable=function(tbl){
-    var self=this;
-    var thead=tbl.querySelector('thead');
-    var rows=[].slice.call(tbl.querySelectorAll('tbody > tr'));
-    if(!rows.length) rows=[].slice.call(tbl.querySelectorAll('tr')).filter(function(r){return !r.closest('thead');});
-    if(!rows.length) return;
-    this.pb.removeChild(tbl);
-    var build=function(){
-      var t=tbl.cloneNode(false);if(thead)t.appendChild(thead.cloneNode(true));
-      var tb=mk('tbody');t.appendChild(tb);self.pb.appendChild(t);return tb;
-    };
-    var tb=build();
-    rows.forEach(function(r){
-      tb.appendChild(r);
-      if(self.over()&&tb.children.length>1){
-        tb.removeChild(r);self.newSheet();tb=build();tb.appendChild(r);
+  Paginator.prototype.hostFor=function(block){
+    var innermost=block.chain.length?this.shellFor(block,block.chain.length-1):this.pb;
+    if(!block.table) return innermost;
+    var key=block.item+':t'+(block.chain.length);
+    if(this.map[key]){
+      var tb=this.map[key].querySelector('tbody');
+      if(!tb){tb=document.createElement('tbody');this.map[key].appendChild(tb);}
+      return tb;
+    }
+    var t=block.table.cloneNode(false);
+    t.removeAttribute('id');
+    if(block.thead) t.appendChild(block.thead.cloneNode(true));
+    var body=document.createElement('tbody');t.appendChild(body);
+    innermost.appendChild(t);
+    this.map[key]=t;
+    return body;
+  };
+  Paginator.prototype.detach=function(block){
+    var node=block.node;
+    if(node.parentNode) node.parentNode.removeChild(node);
+    /* drop wrappers that this block created and that are now empty */
+    for(var i=block.chain.length-1;i>=0;i--){
+      var key=block.item+':'+i;
+      var sh=this.map[key];
+      if(!sh) continue;
+      if(sh.children.length===0){
+        if(sh.parentNode) sh.parentNode.removeChild(sh);
+        delete this.map[key];
+      } else break;
+    }
+    var tk=block.item+':t'+(block.chain.length);
+    var t=this.map[tk];
+    if(t&&t.querySelector('tbody')&&t.querySelector('tbody').children.length===0){
+      if(t.parentNode)t.parentNode.removeChild(t);
+      delete this.map[tk];
+    }
+  };
+  Paginator.prototype.add=function(it){
+    var blocks=[];
+    this.__items=(this.__items||0)+1;
+    flattenBlocks(it,[],[],this.__items-1);
+    blocks=[];
+    flattenBlocks(it,[],blocks,this.__items-1);
+    this.placeBlocks(blocks);
+  };
+  Paginator.prototype.placeBlocks=function(blocks){
+    var self=this,i=0;
+    while(i<blocks.length){
+      var b=blocks[i];
+      if(b.__done){i++;continue;}
+      var host=self.hostFor(b);
+      host.appendChild(b.node);
+      if(!self.over()){self.lastBlock=b;i++;continue;}
+      host.removeChild(b.node);
+      /* the block does not fit here. If the next card's header plus its first
+         block fit in the space left, start that card on this page. */
+      var j=i+1,ok=false;
+      if(j<blocks.length&&blocks[j].item!==b.item&&isHeaderBlock(blocks[j].node)&&!isTableRow(blocks[j].node)){
+        var h2=self.hostFor(blocks[j]);h2.appendChild(blocks[j].node);
+        var k=j+1;
+        if(k<blocks.length&&blocks[k].item===blocks[j].item){
+          var h3=self.hostFor(blocks[k]);h3.appendChild(blocks[k].node);
+          if(!self.over()){self.lastBlock=blocks[k];blocks[j].__done=true;blocks[k].__done=true;ok=true;}
+          else{h3.removeChild(blocks[k].node);h2.removeChild(blocks[j].node);}
+        } else {h2.removeChild(blocks[j].node);}
       }
-    });
+      if(ok){i++;continue;}
+      var carry=null;
+      if(self.lastBlock&&isHeaderBlock(self.lastBlock.node)&&!isTableRow(self.lastBlock.node)){
+        carry=self.lastBlock;self.detach(carry);self.lastBlock=null;
+      }
+      self.newSheet();
+      if(carry){var ch=self.hostFor(carry);ch.appendChild(carry.node);}
+      var h4=self.hostFor(b);
+      h4.appendChild(b.node);
+      self.lastBlock=b;i++;
+    }
   };
   /* ---------- cover ---------- */
   function buildClosing(sheets){
@@ -8527,7 +8629,23 @@ body.light #shareCard .shnote{color:#33475f}
     o.headLeft=(p.kind==='chapter'?'Chapter '+p.num+' \u00b7 ':'')+o.title;
     return o;
   }
+  /* mark every element whose own layout would break if its children were
+     pulled out: a grid, or a flex row. Their children stay together. */
+  function markAtomic(panel){
+    var all=panel.querySelectorAll('*');
+    for(var i=0;i<all.length;i++){
+      var el=all[i];
+      if(el.children.length<2) continue;
+      var d='';try{d=getComputedStyle(el).display||''}catch(e){}
+      if(d==='grid'||d==='inline-grid'){el.setAttribute('data-ppatomic','1');continue;}
+      if(d==='flex'||d==='inline-flex'){
+        var fd='';try{fd=getComputedStyle(el).flexDirection||'row'}catch(e){}
+        if(fd!=='column') el.setAttribute('data-ppatomic','1');
+      }
+    }
+  }
   function prepare(panel,p){
+    try{markAtomic(panel)}catch(e){}
     var clone=clean(panel.cloneNode(true));
     var items=collect(clone,p.keepOnly);
     items.forEach(function(it){ if(it.classList) it.classList.add('pp-item'); });
@@ -8546,13 +8664,19 @@ body.light #shareCard .shnote{color:#33475f}
     var wrap=root.querySelector('.wrap');WRAP=wrap;
     var sheets=[];
     var partsOut=[];
+    var seen={};
     if(!onlyIds) buildCover(sheets);
     PARTS.forEach(function(p){
       if(onlyIds&&onlyIds.indexOf(p.panel)<0) return;
       var panel=document.getElementById(p.panel);
       if(!panel) return;
       var info=readInfo(p,panel);
-      var items=prepare(panel,p);
+      var items=prepare(panel,p).filter(function(it){
+        var sig=(it.textContent||'').replace(/\s+/g,' ').trim().slice(0,120);
+        if(sig.length<40) return true;      /* headings and short labels always print */
+        if(seen[sig]) return false;         /* the same card already printed in an earlier part */
+        seen[sig]=1;return true;
+      });
       if(!items.length) return;
       var start=sheets.length;
       if(!onlyIds&&!p.noOpener) buildOpener(info,items,sheets);
