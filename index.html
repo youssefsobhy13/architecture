@@ -3793,6 +3793,28 @@ body.light .paperans{color:#7a4d00!important;-webkit-text-fill-color:#7a4d00!imp
 body.light .paperans svg{stroke:#7a4d00}
 body.light .fqcard.show-ans .paperans{color:#4a5a70!important;-webkit-text-fill-color:#4a5a70!important}
 </style>
+<style id="tbl-zoom-fit">
+body .tblwrap.tblfit{border:0!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:8px 0!important;padding:0!important}
+body .tblwrap.tblfit.zscroll{box-shadow:none!important}
+/* a zoomed table never loses its edges: it fits the width it has, and when the text is too wide
+   for that, the wrapper scrolls sideways with the first column pinned and a clear "scroll" hint. */
+body .tblwrap{overflow-x:auto!important;overflow-y:hidden!important;max-width:100%}
+body .tblwrap>table{max-width:100%}
+body .tblwrap.zscroll>table{max-width:none;min-width:0}
+body .tblwrap.zscroll>table>thead>tr>th:first-child,
+body .tblwrap.zscroll>table>tbody>tr>td:first-child{position:sticky;inset-inline-start:0;z-index:2;
+  background:#0d1522;box-shadow:1px 0 0 rgba(245,196,81,.28)}
+body.light .tblwrap.zscroll>table>thead>tr>th:first-child,
+body.light .tblwrap.zscroll>table>tbody>tr>td:first-child{background:#fff;box-shadow:1px 0 0 #e6e0f2}
+body .tblwrap.zscroll{box-shadow:inset -18px 0 18px -18px rgba(245,196,81,.55)}
+body .tblwrap.zscroll::after{content:"اسحب الجدول ←";position:absolute;inset-inline-end:8px;bottom:6px;
+  font-size:10.5px;font-weight:800;color:#1a1200;background:rgba(245,196,81,.92);border:1px solid rgba(245,196,81,.9);
+  padding:2px 8px;border-radius:99px;pointer-events:none;z-index:3}
+body.light .tblwrap.zscroll::after{background:#fff;color:#8a6a12;border-color:#e2cf94}
+@media print{body .tblwrap{overflow:visible!important;box-shadow:none!important}
+  body .tblwrap.zscroll::after{display:none!important}
+  body .tblwrap.zscroll>table>thead>tr>th:first-child,body .tblwrap.zscroll>table>tbody>tr>td:first-child{position:static!important;box-shadow:none!important}}
+</style>
 <style id="q-zoom-fix">
 /* the questions themselves sit at normal scale: no grow on hover, no pop on answer,
    no lift on press — only the soft glow stays, so nothing on the page moves. */
@@ -5784,11 +5806,39 @@ document.addEventListener("click",function(e){
   }
 });
 
+
+/* ---- tables under a bigger text size: fit, or scroll with the first column pinned ---- */
+function fitTables(){
+  /* 1. a table with no wrapper of its own gets one the moment it is wider than its box,
+        so a bigger text size can never cut its left or right columns off */
+  var ts=document.querySelectorAll("table");
+  for(var i=0;i<ts.length;i++){
+    var t=ts[i];
+    if(t.closest(".tblwrap")||t.closest("#printProfile")||t.closest("#printCover"))continue;
+    var host=t.parentNode;
+    if(!host||!host.clientWidth)continue;
+    var wr=document.createElement("div");
+    wr.className="tblwrap tblfit";
+    host.insertBefore(wr,t);wr.appendChild(t);
+  }
+  /* 2. every wrapper: scroll only when it really has to, first column pinned by CSS */
+  var ws=document.querySelectorAll(".tblwrap");
+  for(var k=0;k<ws.length;k++){
+    var w=ws[k],tb=w.querySelector("table");
+    if(!tb)continue;
+    if(!w.clientWidth){ w.classList.remove("zscroll","scrollx"); continue }
+    var over=tb.getBoundingClientRect().width>w.clientWidth+2||tb.scrollWidth>w.clientWidth+2;
+    w.classList.toggle("zscroll",over);
+    w.classList.toggle("scrollx",over);
+  }
+}
+window.fitTables=fitTables;
 /* ---- comfort: font size + focus mode ---- */
 function applyFont(){document.body.classList.remove("fs1","fs2","fs3");
   if(ST.font===110)document.body.classList.add("fs1");
   else if(ST.font===125)document.body.classList.add("fs2");
-  else if(ST.font===140)document.body.classList.add("fs3")}
+  else if(ST.font===140)document.body.classList.add("fs3");
+  try{fitTables()}catch(e){}}
 function cycleFont(){
   var seq=[100,110,125,140],i=seq.indexOf(ST.font);if(i<0)i=0;
   ST.font=seq[(i+1)%seq.length];stSave();applyFont();
@@ -7803,5 +7853,12 @@ body.light #shareCard .shnote{color:#33475f}
   setTimeout(wire,1500);
 })();
 </script>
+<script id="tbl-fit-boot">(function(){
+  function run(){try{fitTables()}catch(e){}}
+  window.addEventListener("load",function(){setTimeout(run,500);setTimeout(run,1500);setTimeout(run,3000)});
+  window.addEventListener("resize",function(){setTimeout(run,200)});
+  document.addEventListener("click",function(){setTimeout(run,350)},true);
+  setInterval(run,2500);
+})();</script>
 </body>
 </html>
