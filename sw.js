@@ -1,6 +1,6 @@
 /* Computer Architecture — offline shell.
    Cache-first for the app shell so the installed app opens with no connection. */
-var CACHE = "arch-v1";
+var CACHE = "arch-v2";
 var SHELL = [
   "/architecture/",
   "/architecture/index.html",

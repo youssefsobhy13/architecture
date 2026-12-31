@@ -4512,6 +4512,7 @@ var UKEY="csa_user_v1", NKEY="csa_notifs_v1";
 var FIXED_NAME="Youssef Sobhy Mohammed";
 var USER=null, NOTIFS=[];
 function loadUser(){ try{ var u=JSON.parse(localStorage.getItem(UKEY)||"null"); if(u&&u.name&&u.name!==FIXED_NAME) USER=u; }catch(e){} }
+function rawUser(){ try{ var u=JSON.parse(localStorage.getItem(UKEY)||"null"); return (u&&u.name&&u.id)?u:null; }catch(e){ return null; } }
 function saveUser(u){ USER=u; try{ localStorage.setItem(UKEY,JSON.stringify(u)); }catch(e){} }
 /* ---------------- visit log ----------------
    One POST per entry, fired only when the visitor presses Save & continue.
@@ -4647,9 +4648,22 @@ function initAuth(){
   if(!USER && !seenWelcome()){
     setTimeout(function(){ if(!USER) openAuth(false, true); }, 3000);
   }
-  if(USER && USER.id && !reauthSeen()){
+  var _raw=rawUser();
+  if(_raw && !reauthSeen()){
     setTimeout(function(){
-      try{ if(USER && USER.id && !reauthSeen() && !byId("auth").classList.contains("show")) openAuth(false,false,true); }catch(e){}
+      try{
+        var r=rawUser();
+        if(!r || reauthSeen() || byId("auth").classList.contains("show")) return;
+        openAuth(false,false,true);
+        /* the dialog prefills from USER, which drops the fixed name; take the
+           stored record instead so the fields are right for everyone */
+        byId("auName").value = r.name;
+        window.AUG = r.g||"";
+        try{ paintGender(); }catch(e){}
+        var _id=String(r.id||"");
+        byId("auId").value = /^42510\d{3}$/.test(_id) ? _id.slice(5) : "";
+        try{ paintAuthGo(); }catch(e){}
+      }catch(e){}
     },2600);
   }
 }
