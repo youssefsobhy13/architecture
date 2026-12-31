@@ -2494,7 +2494,7 @@ body.light .ctools{background:#fff;border-color:#e6e2f0}
 body.light .ctools .ctv{color:#4b5563}
 body.light .ctools .ctv b{color:#8a6a12}
 /* ============ 13. glossary letters ============ */
-.glaz{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.glaz{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px;direction:ltr;justify-content:flex-start}
 .glchip{font-size:12px;font-weight:800;min-width:30px;padding:5px 8px;border-radius:9px;cursor:pointer;
   background:var(--card);border:1px solid var(--line);color:var(--dim)}
 .glchip.on{background:var(--gold);color:#1a1200;border-color:var(--gold)}
@@ -5269,9 +5269,8 @@ function refreshStudy(){
       +'style="width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line2);background:rgba(8,12,20,.6);color:var(--txt);font:inherit;font-size:13px">'
       +'<div id="gtab"></div></div>';
     sp.innerHTML=t+g;
+    GAZ.q="";
     renderGloss("");
-    var gi=document.getElementById("gq");
-    if(gi)gi.addEventListener("input",function(){renderGloss(this.value)});
   }
   var fx=document.getElementById("fcBox");
   if(fx&&!FC.cur)fcNext();
@@ -5291,17 +5290,47 @@ function planDays(){
   }
   return out;
 }
+var GAZ={L:"*",q:""};
 function renderGloss(q){
   var box=document.getElementById("gtab");if(!box)return;
-  q=(q||"").toLowerCase().trim();
-  var rows=GLOSS.filter(function(g){return !q||g.en.toLowerCase().indexOf(q)>=0||g.ar.indexOf(q)>=0||(g.mean||"").toLowerCase().indexOf(q)>=0});
+  if(q!=null)GAZ.q=q;
+  var s=(GAZ.q||"").toLowerCase().trim(),L=GAZ.L||"*";
+  var rows=GLOSS.filter(function(g){
+    if(s&&!(g.en.toLowerCase().indexOf(s)>=0||g.ar.indexOf(s)>=0||(g.mean||"").toLowerCase().indexOf(s)>=0))return false;
+    if(L!=="*"&&(g.en||"").trim().charAt(0).toUpperCase()!==L)return false;
+    return true;
+  });
   var h='<table class="gtable"><thead><tr><th>English</th><th>العربي</th><th>معناه في المادة</th></tr></thead><tbody>';
   rows.slice(0,120).forEach(function(g){
     h+='<tr><td class="en">'+esc2(g.en)+'</td><td>'+esc2(g.ar)+'</td><td>'+esc2(g.mean||"")+'</td></tr>'});
   h+='</tbody></table>';
-  if(!rows.length)h='<p style="font-size:12.5px;color:var(--dim2);margin-top:10px">مفيش مصطلح بالاسم ده.</p>';
+  if(!rows.length)h='<p class="gempty">'+(s?"مفيش مصطلح بالاسم ده.":"مفيش مصطلح بالحرف ده.")+'</p>';
   box.innerHTML=h;
+  glossAZ();
 }
+/* ---- 9b. glossary A-Z bar (global: renderGloss calls it on every render) ---- */
+function glossAZ(){
+  var card=document.getElementById("gtab");if(!card)return;
+  var wrap=card.closest(".scard");if(!wrap)return;
+  var az=wrap.querySelector(".glaz");
+  if(!az){
+    az=document.createElement("div");az.className="glaz";
+    var letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+    az.innerHTML='<button class="glchip" type="button" data-gl="*">الكل</button>'
+      +letters.map(function(L){return '<button class="glchip" type="button" data-gl="'+L+'">'+L+'</button>'}).join("");
+    card.parentNode.insertBefore(az,card);
+    az.addEventListener("click",function(e){
+      var b=e.target.closest("[data-gl]");if(!b)return;
+      e.preventDefault();e.stopPropagation();
+      filterGloss(b.getAttribute("data-gl"));
+    });
+  }
+  Array.prototype.forEach.call(az.querySelectorAll(".glchip"),function(x){
+    x.classList.toggle("on",x.getAttribute("data-gl")===(GAZ.L||"*"))});
+  var q=document.getElementById("gq");
+  if(q&&!q.__gz){q.__gz=1;q.addEventListener("input",function(){renderGloss(this.value)})}
+}
+function filterGloss(L){GAZ.L=L||"*";renderGloss(GAZ.q)}
 
 /* ---- flashcards ---- */
 var FC={queue:[],cur:null,done:0,flip:false};
@@ -6065,33 +6094,6 @@ function constTools(){
 }
 
 /* ---- 10. glossary: A–Z filter + count ---- */
-function glossAZ(){
-  var card=$("#gtab");if(!card)return;
-  var wrap=card.closest(".scard");if(!wrap||wrap.querySelector(".glaz"))return;
-  var az=document.createElement("div");az.className="glaz";
-  var letters="ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
-  az.innerHTML='<button class="glchip on" type="button" data-gl="*">الكل</button>'
-    +letters.map(function(L){return '<button class="glchip" type="button" data-gl="'+L+'">'+L+'</button>'}).join("");
-  card.parentNode.insertBefore(az,card);
-  az.addEventListener("click",function(e){
-    var b=e.target.closest("[data-gl]");if(!b)return;
-    $$(".glchip",az).forEach(function(x){x.classList.toggle("on",x===b)});
-    filterGloss(b.getAttribute("data-gl"));
-  });
-  filterGloss("*");
-  var q=$("#gq");if(q)q.addEventListener("input",function(){setTimeout(function(){filterGloss(( $(".glchip.on",az)||{getAttribute:function(){return "*"}}).getAttribute("data-gl"))},30)});
-}
-function filterGloss(L){
-  var rows=$$("#gtab .gtable tbody tr");var shown=0;
-  rows.forEach(function(r){
-    var en=(r.querySelector("td.en")||{}).textContent||"";
-    var ok=(L==="*"||en.trim().charAt(0).toUpperCase()===L);
-    r.classList.toggle("hide",!ok);if(ok)shown++;
-  });
-  var e=$("#gempty");
-  if(!e){e=document.createElement("div");e.id="gempty";e.className="gempty";e.textContent="مفيش مصطلح بالحرف ده.";$("#gtab").appendChild(e)}
-  e.style.display=shown?"none":"block";
-}
 
 /* ---- 11. chapter prev / next ---- */
 function chNav(){
