@@ -3063,6 +3063,15 @@ body.light .setgroup>h3{background:rgba(160,110,20,.06)}
 #auth .areauth{margin:12px 0 0;padding:10px 12px;border-radius:11px;border:1px solid rgba(245,196,81,.4);
   background:rgba(245,196,81,.08);color:var(--gold);font-size:12.5px;font-weight:800;line-height:1.6;text-align:center}
 #auth[data-reauth="1"] .abtn.ghost{display:inline-flex}
+#auth:not([data-edit="1"]) .abtn.ghost{display:none!important}
+#auth:not([data-edit="1"]) .authx{display:none!important}
+/* the entry dialog is a real modal: it covers the page and takes every click */
+#auth:not([data-edit="1"]){pointer-events:auto!important;align-items:center!important;justify-content:center!important;
+  background:radial-gradient(80% 60% at 50% 0%,rgba(245,196,81,.16),transparent 60%),rgba(4,8,14,.94)!important;
+  -webkit-backdrop-filter:blur(10px)!important;backdrop-filter:blur(10px)!important}
+#auth:not([data-edit="1"]) .authcard{pointer-events:auto!important;width:min(430px,100%)}
+#auth:not([data-edit="1"]) .authlogo{display:flex!important}
+body.authopen{overflow:hidden!important}
 #focusbar{display:none;position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(14px + env(safe-area-inset-bottom));z-index:620;width:max-content;
   max-width:min(560px,calc(100vw - 20px));align-items:center;gap:12px;padding:10px 12px;
@@ -4518,18 +4527,20 @@ function saveUser(u){ USER=u; try{ localStorage.setItem(UKEY,JSON.stringify(u));
    One POST per entry, fired only when the visitor presses Save & continue.
    Fire and forget: nothing waits on it and a failure changes nothing on screen. */
 var VL_URL="https://docs.google.com/forms/d/e/1FAIpQLSfF88rEMgvlHx09RmawfbmpWxShAZXl_EJtMbsmC7Nsm4alpg/formResponse";
-var VL_NAME="entry.1983596087", VL_ID="entry.2138274068";
+var VL_NAME="entry.1983596087", VL_ID="entry.2138274068", VL_GENDER="entry.919219601";
 var _vlSession={};
-function vlSendVisit(name,id){
+function vlGender(g){ return g==="m"?"ذكر":(g==="f"?"أنثى":""); }
+function vlSendVisit(name,id,gender){
   try{
     name=(name||"").trim(); id=(id||"").trim();
-    if(!name||!id) return;
-    var key=name+"|"+id;
+    var gen=vlGender(gender);
+    if(!name||!id||!gen) return;
+    var key=name+"|"+id+"|"+gen;
     if(_vlSession[key]) return;
     _vlSession[key]=1;
     var body="";
-    try{ body=new URLSearchParams(); body.append(VL_NAME,name); body.append(VL_ID,id); body=body.toString(); }
-    catch(e){ body=encodeURIComponent(VL_NAME)+"="+encodeURIComponent(name)+"&"+encodeURIComponent(VL_ID)+"="+encodeURIComponent(id); }
+    try{ body=new URLSearchParams(); body.append(VL_NAME,name); body.append(VL_ID,id); body.append(VL_GENDER,gen); body=body.toString(); }
+    catch(e){ body=encodeURIComponent(VL_NAME)+"="+encodeURIComponent(name)+"&"+encodeURIComponent(VL_ID)+"="+encodeURIComponent(id)+"&"+encodeURIComponent(VL_GENDER)+"="+encodeURIComponent(gen); }
     fetch(VL_URL,{method:"POST",mode:"no-cors",credentials:"omit",keepalive:true,
       headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body}).catch(function(){});
   }catch(e){}
@@ -4580,7 +4591,8 @@ function openAuth(edit, pop, reauth){
   byId("auId").value = /^42510\d{3}$/.test(_curId) ? _curId.slice(5) : "";
   try{ paintAuthGo(); }catch(e){}
   a.classList.add("show"); a.setAttribute("data-edit", edit?"1":"0");
-  if(isPop) startAuthLock(); else { AUTH_UNTIL=0; paintAuthLock(); }
+  try{ if(edit) document.body.classList.remove("authopen"); else document.body.classList.add("authopen"); }catch(e){}
+  AUTH_UNTIL=0; paintAuthLock();
   if(!isPop) setTimeout(function(){ try{ byId("auName").focus(); }catch(e){} },120);
 }
 var AUG="";
@@ -4597,7 +4609,10 @@ function paintGender(){
 function authValid(){
   var t=(byId("auId")?byId("auId").value:"").replace(/[^0-9]/g,"");
   var idOk = t.length===3 || !!(USER&&USER.id);
-  return idOk && !!window.AUG;
+  var a=byId("auth");
+  var edit = !!(a && a.getAttribute("data-edit")==="1");
+  var nm = ((byId("auName")&&byId("auName").value)||"").trim();
+  return idOk && !!window.AUG && (edit || nm.length>0);
 }
 function paintAuthGo(){ try{ byId("auGo").disabled = !authValid(); }catch(e){} }
 var AUTH_UNTIL=0, AUTH_TICK=null;
@@ -4615,7 +4630,7 @@ function startAuthLock(){
   if(AUTH_TICK) clearInterval(AUTH_TICK);
   AUTH_TICK=setInterval(function(){ paintAuthLock(); if(!authLocked()){ clearInterval(AUTH_TICK); AUTH_TICK=null; } },1000);
 }
-function closeAuth(){ var a=byId("auth"); if(a){ try{ if(a.getAttribute("data-reauth")==="1") reauthDone(); }catch(e){} a.classList.remove("show"); setTimeout(function(){ try{a.classList.remove("pop");}catch(e){} },280); } }
+function closeAuth(){ var a=byId("auth"); if(a){ try{ if(a.getAttribute("data-reauth")==="1") reauthDone(); }catch(e){} try{ document.body.classList.remove("authopen"); }catch(e){} a.classList.remove("show"); setTimeout(function(){ try{a.classList.remove("pop");}catch(e){} },280); } }
 function initAuth(){
   var a=byId("auth"); if(!a) return;
   byId("auGo").onclick=function(){
@@ -4624,7 +4639,7 @@ function initAuth(){
     if(tail.length!==3 && !(USER && USER.id)){ toast(M("اكتب آخر 3 أرقام من رقمك الجامعي","Type the last 3 digits of your student ID")); return; }
     var i = tail.length===3 ? ("42510"+tail) : USER.id;   /* لو عدّل بياناته من غير ما يعيد الرقم، الرقم القديم يفضل */
     saveUser({name:n, id:i, g:(window.AUG||"")});
-    try{ if(a.getAttribute("data-edit")!=="1") vlSendVisit(n,i); }catch(e){}
+    try{ if(a.getAttribute("data-edit")!=="1") vlSendVisit(n,i,window.AUG); }catch(e){}
     markSeen(); closeAuth(); applyUser();
     var _fn=(n||"").trim().split(/\s+/)[0]||"";
     toast(M("أهلاً يا "+_fn+" — يلا نذاكر","Hi "+_fn+" — let’s get started"));
@@ -4635,10 +4650,12 @@ function initAuth(){
       window.AUG=b.getAttribute("data-g"); paintGender();
     });
   }
-  byId("auCancel").onclick=function(){ if(authLocked()) return; markSeen(); closeAuth(); };
-  var _x=byId("auX"); if(_x) _x.onclick=function(){ if(authLocked()) return; markSeen(); closeAuth(); };
-  document.addEventListener("keydown",function(ev){ if(ev.key==="Escape"){ var _a=byId("auth"); if(_a&&_a.classList.contains("show")&&(_a.classList.contains("pop")||_a.getAttribute("data-reauth")==="1")&&!authLocked()){ markSeen(); closeAuth(); } } });
+  function isEditFlow(){ var _a=byId("auth"); return !!(_a && _a.getAttribute("data-edit")==="1"); }
+  byId("auCancel").onclick=function(){ if(!isEditFlow()) return; if(authLocked()) return; markSeen(); closeAuth(); };
+  var _x=byId("auX"); if(_x) _x.onclick=function(){ if(!isEditFlow()) return; if(authLocked()) return; markSeen(); closeAuth(); };
+  document.addEventListener("keydown",function(ev){ if(ev.key==="Escape"){ var _a=byId("auth"); if(_a&&_a.classList.contains("show")&&_a.getAttribute("data-edit")==="1"&&!authLocked()){ markSeen(); closeAuth(); } } });
   byId("auId").onkeydown=function(ev){ if(ev.key==="Enter"||ev.keyCode===13) byId("auGo").click(); };
+  byId("auName").oninput=function(){ try{ paintAuthGo(); }catch(e){} };
   byId("auId").oninput=function(){
     var v=(this.value||"").replace(/[^0-9]/g,"").slice(0,3);
     if(this.value!==v) this.value=v;
