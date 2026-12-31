@@ -3064,9 +3064,12 @@ body.light .setgroup>h3{background:rgba(160,110,20,.06)}
   bottom:calc(14px + env(safe-area-inset-bottom));z-index:620;width:max-content;
   max-width:min(560px,calc(100vw - 20px));align-items:center;gap:12px;padding:10px 12px;
   border-radius:16px;border:1px solid rgba(245,196,81,.45);background:rgba(8,12,20,.97);
-  box-shadow:0 24px 50px -26px #000}
+  box-shadow:0 24px 50px -26px #000;
+  transition:opacity .42s ease, transform .42s ease}
 body.focus #focusbar{display:flex}
-body.focus{padding-bottom:118px}
+#focusbar.hide{opacity:0;transform:translateX(-50%) translateY(16px);pointer-events:none}
+#focusbar.gone{display:none!important}
+body.focus.hasbar{padding-bottom:118px}
 #focusbar .ftx{display:grid;gap:2px;font-size:11.5px;line-height:1.5;color:var(--dim);font-weight:600}
 #focusbar .ftx b{font-size:12px;font-weight:900;color:var(--gold);letter-spacing:.04em}
 #focusbar .fexit{flex:none;display:inline-flex;align-items:center;gap:7px;padding:9px 14px;border-radius:11px;
@@ -6184,9 +6187,31 @@ function stepFont(dir){
   ST.font=seq[n];stSave();applyFont();
   toast(M("حجم الخط: "+ST.font+"%","Text size: "+ST.font+"%"));
 }
+var FBT=null;
+function showFocusBar(){
+  var bar=document.getElementById("focusbar"); if(!bar) return;
+  clearTimeout(FBT);
+  bar.classList.remove("gone");
+  void bar.offsetWidth;
+  bar.classList.remove("hide");
+  document.body.classList.add("hasbar");
+  FBT=setTimeout(function(){
+    bar.classList.add("hide");
+    document.body.classList.remove("hasbar");
+    FBT=setTimeout(function(){ if(bar.classList.contains("hide")) bar.classList.add("gone"); },540);
+  },4000);
+}
+function hideFocusBar(){
+  clearTimeout(FBT); FBT=null;
+  var bar=document.getElementById("focusbar");
+  document.body.classList.remove("hasbar");
+  if(bar){ bar.classList.add("hide"); bar.classList.add("gone"); }
+}
+window.showFocusBar=showFocusBar; window.hideFocusBar=hideFocusBar;
 function applyFocus(on,silent){
   on=!!on;
   document.body.classList.toggle("focus",on);
+  try{ if(on){ if(silent) hideFocusBar(); else showFocusBar(); } else hideFocusBar(); }catch(e){}
   try{G.focus=on;save(G)}catch(e){}
   try{PS.focus=on;lsSet(PS)}catch(e){}
   var b=document.getElementById("focusBtn");
