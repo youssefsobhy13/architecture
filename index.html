@@ -2155,7 +2155,10 @@ body.light .chips .chip,body.light .pill{color:#2a2340!important}
 @media(max-width:820px){.bubble{display:none!important}}
 
 /* notifications: phone sheet, scrolling list, nothing clipped */
-.npoplist{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.npoplist{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.nmodal .nmcard{overscroll-behavior:contain}
+.nvbody,.nitem p,.nitem .ntitle,.nmcard h3{unicode-bidi:plaintext}
+body.msglock{overflow:hidden!important;touch-action:none;position:fixed;left:0;right:0;width:100%}
 .npopfoot{flex:none}
 @media(max-width:820px){
   .npop{left:8px!important;right:8px!important;width:auto!important;top:auto!important;
@@ -3766,6 +3769,18 @@ a{transition:color .18s ease,opacity .18s ease,text-shadow .18s ease}
 .nitem{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
 .setrow,.cbrow,.brow,.hrow,.scard,.seccard,.contcard,.lkcard,.flcard,.pr{transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
 </style>
+<style id="light-ink">
+/* light theme: nothing may end up pale-on-pale */
+body.light .lsec summary,body.light .lsec summary b,body.light .lsec summary span,
+body.light .lsec summary .trig{color:#12203a!important;-webkit-text-fill-color:#12203a!important}
+body.light .lsec[open]>summary{color:#0b5d43!important;-webkit-text-fill-color:#0b5d43!important}
+body.light .lsec .why,body.light .lsec p,body.light .lsec li{color:#22303f!important}
+body.light .qjb{color:#12203a!important;-webkit-text-fill-color:#12203a!important;border-color:rgba(160,110,20,.35)!important}
+body.light .pback{color:#7a4d00!important;-webkit-text-fill-color:#7a4d00!important;border-color:rgba(160,110,20,.45)!important;background:rgba(245,196,81,.14)!important}
+body.light .paperans{color:#7a4d00!important;-webkit-text-fill-color:#7a4d00!important;border-color:rgba(160,110,20,.45)!important;background:rgba(245,196,81,.18)!important}
+body.light .paperans svg{stroke:#7a4d00}
+body.light .fqcard.show-ans .paperans{color:#4a5a70!important;-webkit-text-fill-color:#4a5a70!important}
+</style>
 <style id="q-zoom-fix">
 /* the questions themselves sit at normal scale: no grow on hover, no pop on answer,
    no lift on press — only the soft glow stays, so nothing on the page moves. */
@@ -4097,7 +4112,7 @@ function applyUser(){
   setTimeout(function(){ try{ renderNotifs(); }catch(e){} },0);
   var g=byId("greet");
   if(g){
-    var _nm=(USER&&USER.name)? String(USER.name).trim() : "";
+    var _nm=firstName();
     var _tt=welcTitle();
     g.innerHTML = _nm
       ? '<b>مرحباً يا '+(_tt?_tt+' ':'')+'<bdi>'+esc2(_nm)+'</bdi></b><span>يلا نبدأ مراجعة — كل حاجة مستنياك</span>'
@@ -4132,6 +4147,7 @@ function openAuth(edit, pop){
   byId("auId").value = /^42510\d{3}$/.test(_curId) ? _curId.slice(5) : "";
   try{ paintAuthGo(); }catch(e){}
   a.classList.add("show"); a.setAttribute("data-edit", edit?"1":"0");
+  if(isPop) startAuthLock(); else { AUTH_UNTIL=0; paintAuthLock(); }
   if(!isPop) setTimeout(function(){ try{ byId("auName").focus(); }catch(e){} },120);
 }
 var AUG="";
@@ -4151,6 +4167,21 @@ function authValid(){
   return idOk && !!window.AUG;
 }
 function paintAuthGo(){ try{ byId("auGo").disabled = !authValid(); }catch(e){} }
+var AUTH_UNTIL=0, AUTH_TICK=null;
+function authLocked(){ return Date.now() < AUTH_UNTIL; }
+function paintAuthLock(){
+  var x=byId("auX"), c=byId("auCancel");
+  var left=Math.max(0,Math.ceil((AUTH_UNTIL-Date.now())/1000));
+  var locked=left>0;
+  if(x){ x.disabled=locked; x.style.opacity=locked?".45":""; x.style.pointerEvents=locked?"none":""; }
+  if(c){ c.disabled=locked; c.style.opacity=locked?".55":""; c.textContent = locked ? ("Not now ("+left+")") : "Not now"; }
+}
+function startAuthLock(){
+  AUTH_UNTIL=Date.now()+30000;
+  paintAuthLock();
+  if(AUTH_TICK) clearInterval(AUTH_TICK);
+  AUTH_TICK=setInterval(function(){ paintAuthLock(); if(!authLocked()){ clearInterval(AUTH_TICK); AUTH_TICK=null; } },1000);
+}
 function closeAuth(){ var a=byId("auth"); if(a){ a.classList.remove("show"); setTimeout(function(){ try{a.classList.remove("pop");}catch(e){} },280); } }
 function initAuth(){
   var a=byId("auth"); if(!a) return;
@@ -4161,7 +4192,8 @@ function initAuth(){
     var i = tail.length===3 ? ("42510"+tail) : USER.id;   /* لو عدّل بياناته من غير ما يعيد الرقم، الرقم القديم يفضل */
     saveUser({name:n, id:i, g:(window.AUG||"")});
     markSeen(); closeAuth(); applyUser();
-    toast(M("أهلاً يا "+n+" — يلا نذاكر","Hi "+n+" — let’s get started"));
+    var _fn=(n||"").trim().split(/\s+/)[0]||"";
+    toast(M("أهلاً يا "+_fn+" — يلا نذاكر","Hi "+_fn+" — let’s get started"));
   };
   var _gb=byId("auGender");
   if(_gb){ _gb.addEventListener("click",function(ev){
@@ -4169,9 +4201,9 @@ function initAuth(){
       window.AUG=b.getAttribute("data-g"); paintGender();
     });
   }
-  byId("auCancel").onclick=function(){ markSeen(); closeAuth(); };
-  var _x=byId("auX"); if(_x) _x.onclick=function(){ markSeen(); closeAuth(); };
-  document.addEventListener("keydown",function(ev){ if(ev.key==="Escape"){ var _a=byId("auth"); if(_a&&_a.classList.contains("show")&&_a.classList.contains("pop")){ markSeen(); closeAuth(); } } });
+  byId("auCancel").onclick=function(){ if(authLocked()) return; markSeen(); closeAuth(); };
+  var _x=byId("auX"); if(_x) _x.onclick=function(){ if(authLocked()) return; markSeen(); closeAuth(); };
+  document.addEventListener("keydown",function(ev){ if(ev.key==="Escape"){ var _a=byId("auth"); if(_a&&_a.classList.contains("show")&&_a.classList.contains("pop")&&!authLocked()){ markSeen(); closeAuth(); } } });
   byId("auId").onkeydown=function(ev){ if(ev.key==="Enter"||ev.keyCode===13) byId("auGo").click(); };
   byId("auId").oninput=function(){
     var v=(this.value||"").replace(/[^0-9]/g,"").slice(0,3);
@@ -4193,12 +4225,16 @@ function notifTime(ts){
   var dd=Math.floor(h/24); if(dd<7) return dd+" d ago";
   var dt=new Date(ts); return dt.getDate()+"/"+(dt.getMonth()+1)+"/"+dt.getFullYear();
 }
+function firstName(){
+  var nm=(USER&&USER.name)?String(USER.name).trim():"";
+  return nm ? nm.split(/\s+/)[0] : "";
+}
 function welcTitle(){ /* بشمهندس for a male, بشمهندسة for a female, nothing before a choice is saved */
   var g=(USER&&USER.g)?USER.g:"";
   return g==="f" ? "بشمهندسة" : (g==="m" ? "بشمهندس" : "");
 }
 function welcGreet(){
-  var nm=(USER&&USER.name)?String(USER.name).trim():"";
+  var nm=firstName();
   var tt=welcTitle();
   var title = nm ? ("مرحباً يا "+(tt?tt+" ":"")+nm) : (tt ? ("مرحباً يا "+tt) : "مرحباً بيك");
   var body  = nm
@@ -4263,7 +4299,8 @@ function initNotifs(){
   var pc=byId("nPopClose"); if(pc) pc.onclick=function(e){ if(e&&e.stopPropagation)e.stopPropagation(); closeNotifPop(); };
   var pop=byId("nPop");
   if(pop) pop.onclick=function(e){ e.stopPropagation(); };
-  document.addEventListener("click",function(e){ if(!pop) return; var b=byId("bellBtn");
+  document.addEventListener("click",function(e){ if(!pop) return; var b=byId("bellBtn"), m=byId("nModal");
+    if(m&&(m===e.target||m.contains(e.target))) return;
     if(pop.classList.contains("open") && !pop.contains(e.target) && !(b&&b.contains(e.target))) closeNotifPop(); });
   var nbx=byId("nbClose");
   if(nbx) nbx.onclick=function(e){ if(e&&e.stopPropagation)e.stopPropagation(); hideWelcBubble(); };
@@ -4930,7 +4967,7 @@ function renderWelc(){
   for(i=0;i<NOTIFS.length;i++){ if(NOTIFS[i].id==="seed1"){ n=NOTIFS[i]; break; } }
   if(!n){ for(i=0;i<NOTIFS.length;i++){ if(!n || NOTIFS[i].ts>n.ts) n=NOTIFS[i]; } }
   if(!n){ return; }
-  var nm=(USER&&USER.name)? String(USER.name).trim() : "";
+  var nm=firstName();
   var _t=String(n.title||"");
   if(/^مرحباً/.test(_t)){ tx.innerHTML='<b dir="auto">'+esc2(_t)+'</b>'; return; }
   tx.innerHTML = nm
@@ -4958,6 +4995,22 @@ function esc2(s){
 }
 
 /* ---------------- single message view ---------------- */
+/* the page behind the sheet must never scroll */
+var MSG_Y=0, MSG_LOCKED=false;
+function msgLock(){
+  if(MSG_LOCKED) return;
+  MSG_LOCKED=true;
+  MSG_Y=window.scrollY||document.documentElement.scrollTop||0;
+  document.body.style.top=(-MSG_Y)+"px";
+  document.body.classList.add("msglock");
+}
+function msgUnlock(){
+  if(!MSG_LOCKED) return;
+  MSG_LOCKED=false;
+  document.body.classList.remove("msglock");
+  document.body.style.top="";
+  window.scrollTo(0,MSG_Y);
+}
 function openNotif(id){
   var n=null, i;
   for(i=0;i<NOTIFS.length;i++){ if(String(NOTIFS[i].id)===String(id)){ n=NOTIFS[i]; break; } }
@@ -4967,7 +5020,9 @@ function openNotif(id){
   byId("nvTitle").textContent=n.title;
   byId("nvTime").textContent=notifTime(n.ts)+" · "+(n.local?"you":"the platform");
   byId("nvBody").textContent=n.body;
+  msgLock();
   m.classList.add("open"); m.setAttribute("aria-hidden","false");
+  var card=m.querySelector(".nmcard"); if(card) card.scrollTop=0;
 }
 function toggleNotifPop(){
   var p=byId("nPop"); if(!p) return;
@@ -4990,6 +5045,9 @@ function closeNotifPop(){
 function closeNotifView(){
   var m=byId("nModal");
   if(m){ m.classList.remove("open"); m.setAttribute("aria-hidden","true"); }
+  var p=byId("nPop");
+  if(p&&p.classList.contains("open")){ renderNotifs(); }
+  else msgUnlock();
 }
 
 function toggleNotifPop(){
@@ -4998,6 +5056,7 @@ function toggleNotifPop(){
 }
 function openNotifPop(){
   var p=byId("nPop"); if(!p) return;
+  msgLock();
   renderNotifs();
   var hw=document.querySelector(".topwrap")||document.querySelector("header");
   if(window.innerWidth<=820){ p.style.top=""; p.style.maxHeight=""; }
@@ -5009,6 +5068,7 @@ function openNotifPop(){
 function closeNotifPop(){
   var p=byId("nPop"); if(!p) return;
   p.classList.remove("open"); p.setAttribute("aria-hidden","true");
+  if(!(byId("nModal")&&byId("nModal").classList.contains("open"))) msgUnlock();
 }
 
 window.addEventListener("beforeprint", function(){ try{ openAllDetails(); }catch(e){} });
@@ -6231,15 +6291,16 @@ function installMeta(){
   }
 }
 
-/* initial theme from the OS when the user never chose */
+/* dark is the default on a first visit; a theme he already picked always wins */
 function initialTheme(){
   try{
-    if(localStorage.getItem("csa_theme_set")==="1")return;
-    if(window.matchMedia&&window.matchMedia("(prefers-color-scheme: light)").matches){
-      document.body.classList.add("light");
-    }
+    var saved=null;
+    try{ saved=(JSON.parse(localStorage.getItem(LS)||"{}")||{}).theme }catch(e){}
+    state.theme = (saved==="light"||saved==="dark") ? saved : "dark";
+    try{ applyTheme(); }
+    catch(e){ document.body.classList.toggle("light", state.theme==="light"); }
     var tb=document.getElementById("themeBtn");
-    if(tb)tb.addEventListener("click",function(){localStorage.setItem("csa_theme_set","1")});
+    if(tb)tb.addEventListener("click",function(){try{localStorage.setItem("csa_theme_set","1")}catch(e){}});
   }catch(e){}
 }
 
@@ -6520,7 +6581,7 @@ function splash(){
   var d=document.createElement("div");d.id="splash";
   d.innerHTML='<div class="sp-in"><div class="sp-logo">'+(lg?'<img src="'+lg.src+'" alt="">':ICX.brain)+'</div>'
     +'<h1>Computer Organization &amp; Architecture</h1>'
-    +(nm?'<div class="sp-nm">أهلاً '+nm+'</div>':'')
+    +(nm?'<div class="sp-nm">أهلاً '+String(nm).trim().split(/\s+/)[0]+'</div>':'')
     +'<div class="sp-cd">OPEN FINAL · SUN 3 JAN · 1:00 PM</div>'
     +'<div class="sp-bar"><i></i></div></div>';
   document.body.classList.add("splashing");
@@ -7423,7 +7484,7 @@ body.light #shareCard .shnote{color:#33475f}
 </style>
 <script id="pwa-js">
 (function(){
-  var FILE="Computer-Architecture-الشرح-والقوانين.html";
+  var FILE="Computer-Architecture.html";
   var DEF=null, INSTALLED=false;
   var http=(location.protocol==="http:"||location.protocol==="https:");
   function isStandalone(){
@@ -7450,23 +7511,28 @@ body.light #shareCard .shnote{color:#33475f}
   }
   function doInstall(){
     if(INSTALLED||isStandalone()){ toastIt("التطبيق متثبت بالفعل ✓  ·  Already installed"); return; }
-    if(DEF){ var d=DEF; DEF=null; try{ d.prompt(); }catch(e){} paint(); return; }
+    if(DEF){
+      var d=DEF;
+      try{
+        d.prompt();
+        if(d.userChoice&&d.userChoice.then){ d.userChoice.then(function(r){ if(r&&r.outcome!=="accepted"){ DEF=null; showHint(); } }); }
+      }catch(e){ DEF=null; showHint(); }
+      return;
+    }
     showHint();
   }
   function download(){
-    function save(txt){
-      var b=new Blob([txt],{type:"text/html;charset=utf-8"});
-      var u=URL.createObjectURL(b), a=document.createElement("a");
-      a.href=u; a.download=FILE; document.body.appendChild(a); a.click();
-      setTimeout(function(){ URL.revokeObjectURL(u); a.remove(); },1600);
-      toastIt("تم تحميل الملف ✓  ·  File saved");
-    }
-    if(http){
-      fetch(location.href,{cache:"no-store"}).then(function(r){ return r.text() }).then(save)
-        .catch(function(){ save("<!DOCTYPE html>\n"+document.documentElement.outerHTML) });
-    } else {
-      save("<!DOCTYPE html>\n"+document.documentElement.outerHTML);
-    }
+    /* build the file from the document itself, synchronously, inside the tap:
+       no network, so it works offline, on a phone, and on the installed app. */
+    var txt="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+    var blob=new Blob([txt],{type:"text/html;charset=utf-8"});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement("a");
+    a.href=url; a.download=FILE; a.rel="noopener"; a.style.display="none";
+    document.body.appendChild(a);
+    try{ a.click(); }catch(e){}
+    setTimeout(function(){ try{ a.remove(); URL.revokeObjectURL(url) }catch(e){} },4000);
+    toastIt("تم تحميل الملف ✓  ·  File saved");
   }
   function wire(){
     var b=document.getElementById("instBtn");
