@@ -3162,7 +3162,66 @@ body.fblockedpage{overflow:hidden!important}
 .fbastat span{font-size:10.5px;color:#9fb0cc;font-weight:800}
 .fbafoot{padding:0 16px 16px}
 .fbafoot .fbbtn{width:100%;background:rgba(255,120,110,.14);color:#ffb4a8;border:1px solid rgba(255,120,110,.35)}
-.fbadmin{position:fixed;inset:0;z-index:9700;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,14,.9)}
+.fbadmin{position:fixed;inset:0;z-index:9700;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,8,14,.92)}
+.fbacard.wide{width:min(1120px,100%);height:calc(100vh - 32px);display:flex;flex-direction:column;position:relative;overflow:hidden;direction:ltr}
+.fbaht{display:flex;align-items:center;gap:10px}
+.fbalive{font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#5fe0a0;background:rgba(80,220,140,.12);padding:3px 8px;border-radius:999px}
+.fbasum{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;padding:12px 14px}
+.fbasumc{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}
+.fbasumc b{font-size:19px;color:#f5c451;line-height:1.1}
+.fbasumc span{font-size:10.5px;color:#9fb0cc;font-weight:800}
+.fbatools{display:flex;gap:8px;padding:0 14px 10px}
+.fbatools input{flex:1;padding:9px 12px;border-radius:10px;border:1px solid rgba(245,196,81,.28);background:rgba(255,255,255,.05);color:#eef3ff;font:inherit;font-size:12.5px}
+.fbatools select{padding:9px 10px;border-radius:10px;border:1px solid rgba(245,196,81,.28);background:#0d1728;color:#eef3ff;font:inherit;font-size:12.5px}
+.fbatable{flex:1;display:flex;flex-direction:column;overflow:hidden;padding:0 14px 14px}
+.fbarows{overflow:auto}
+.fbathead{display:grid;grid-template-columns:34px minmax(150px,1.7fr) 96px minmax(150px,1.6fr) 84px 92px 62px 46px 58px 74px 56px 58px;
+  gap:10px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.1);min-width:940px}
+.fbhspacer{display:block}
+.fbhcell{border:0;background:none;color:#9fb0cc;font:inherit;font-size:10.5px;font-weight:900;text-align:left;cursor:pointer;
+  padding:2px 14px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fbhcell.on{color:#f5c451}
+.fbarows{flex:1;overflow:auto}
+.fbarow{display:grid;grid-template-columns:34px minmax(150px,1.7fr) 96px minmax(150px,1.6fr) 84px 92px 62px 46px 58px 74px 56px 58px;
+  gap:10px;align-items:center;padding:8px;border-radius:10px;cursor:pointer;border-bottom:1px solid rgba(255,255,255,.05);min-width:940px}
+.fbarow:hover{background:rgba(245,196,81,.07)}
+.fbav img,.fbav i{width:26px;height:26px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#f5c451,#c98b1f);color:#1a1200;font-style:normal;font-weight:900;font-size:12px}
+.fbc{font-size:11.5px;color:#dfe7f6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fbc.num{text-align:right;color:#c2cee2}
+.fbaempty{padding:24px;text-align:center;color:#9fb0cc;font-size:12.5px}
+.fbadetail{display:none;position:absolute;right:16px;top:16px;bottom:16px;width:min(420px,92vw);overflow:auto;
+  border-radius:16px;border:1px solid rgba(245,196,81,.35);background:linear-gradient(180deg,#101a2e,#070b13);
+  box-shadow:-30px 0 80px -30px #000;padding:14px}
+.fbadetail.on{display:block}
+.fbadh{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}
+.fbadbody{display:flex;gap:14px;align-items:flex-start}
+.fbadava img,.fbadava i{width:72px;height:72px;border-radius:50%;object-fit:cover;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#f5c451,#c98b1f);color:#1a1200;font-style:normal;font-weight:900;font-size:26px}
+.fbadgrid{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fbadgrid div{display:flex;flex-direction:column;gap:1px}
+.fbadgrid span{font-size:10px;color:#9fb0cc;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.fbadgrid b{font-size:12px;color:#eef3ff;font-weight:800;word-break:break-word}
+.fbathread{max-height:170px;overflow:auto;display:flex;flex-direction:column;gap:6px;margin:12px 0 0;
+  padding:8px;border-radius:12px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07)}
+.fbam{padding:7px 9px;border-radius:10px;background:rgba(245,196,81,.08);border:1px solid rgba(245,196,81,.18)}
+.fbam p{margin:0;font-size:12px;line-height:1.6;color:#eef3ff}
+.fbam span{display:block;margin-top:3px;font-size:9.5px;color:#9fb0cc;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.fbatempty{padding:12px;text-align:center;color:#7d8aa3;font-size:11.5px}
+.fbadmsg{display:flex;gap:8px;margin:14px 0 10px}
+.fbadmsg input{flex:1;padding:10px;border-radius:10px;border:1px solid rgba(245,196,81,.28);background:rgba(255,255,255,.05);color:#eef3ff;font:inherit;font-size:12.5px}
+.fbadmsg .fbbtn{margin:0;padding:10px 16px;font-size:12px}
+.fbadactions{display:flex;flex-wrap:wrap;gap:8px}
+.fbabtn.danger{background:rgba(255,120,110,.14);border-color:rgba(255,120,110,.45);color:#ffb4a8}
+.fbconfirm{position:fixed;inset:0;z-index:9850;display:none;align-items:center;justify-content:center;background:rgba(4,8,14,.82)}
+.fbconfirm.on{display:flex}
+.fbcbox{width:min(420px,92vw);padding:20px;border-radius:16px;border:1px solid rgba(255,120,110,.4);background:linear-gradient(180deg,#1a1016,#0a0a10);color:#f2f5fb}
+.fbcmsg{margin:0 0 16px;font-size:13.5px;line-height:1.7}
+.fbcbtns{display:flex;justify-content:flex-end;gap:8px}
+.fbat{position:fixed;left:50%;transform:translateX(-50%) translateY(10px);bottom:18px;z-index:9900;opacity:0;pointer-events:none;
+  padding:10px 16px;border-radius:999px;background:rgba(8,12,20,.97);border:1px solid rgba(245,196,81,.4);color:#f5c451;
+  font-size:12px;font-weight:800;transition:opacity .2s,transform .2s}
+.fbat.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .fbadmin.on{display:flex}
 .fbacard{width:min(760px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;border-radius:18px;
   border:1px solid rgba(245,196,81,.3);background:linear-gradient(180deg,#0d1728,#070b13);color:#e8eefc;overflow:hidden}
@@ -9441,24 +9500,69 @@ async function loadMessages(){
     if(list.length) showMessages(list);
   }catch(e){}
 }
-function showMessages(list){
+let userUnsub=null, msgUnsub=null;
+function onUserSnap(snap){
+  try{
+    if(!snap.exists()){
+      if(userUnsub){ userUnsub(); userUnsub=null; }
+      if(msgUnsub){ msgUnsub(); msgUnsub=null; }
+      var b=$("fbblocked"); if(b) b.classList.remove("on");
+      document.body.classList.remove("fblockedpage");
+      signOutNow();
+      err("Your account was removed. Ask your instructor if this is a mistake.");
+      showGate();
+      return;
+    }
+    var d=snap.data()||{};
+    if(d.status==="blocked"){ hideGate(); blockedScreen(); }
+    else{
+      var bb=$("fbblocked");
+      if(bb&&bb.classList.contains("on")){ bb.classList.remove("on"); document.body.classList.remove("fblockedpage"); }
+    }
+  }catch(e){}
+}
+function watchStudent(uid){
+  if(!S||!uid) return;
+  try{
+    if(userUnsub) userUnsub();
+    userUnsub=S.onSnapshot(S.doc(db,"users",uid),onUserSnap,function(){});
+    if(msgUnsub) msgUnsub();
+    msgUnsub=S.onSnapshot(S.query(S.collection(db,"messages"),S.where("to","==",uid)),function(snap){
+      var seen=ls(MSG_KEY)||[]; var fresh=[];
+      snap.docChanges().forEach(function(ch){
+        if(ch.type!=="added") return;
+        if(seen.indexOf(ch.doc.id)>=0) return;
+        var m=ch.doc.data()||{};
+        fresh.push({id:ch.doc.id,text:m.text||""});
+      });
+      if(fresh.length){ showMessages(fresh,true); }
+    },function(){});
+  }catch(e){}
+}
+window.FB__onUserSnap=function(stub){ onUserSnap(stub); };
+window.FB__watch=function(uid){ watchStudent(uid); };
+window.FB__showMsg=function(list){ showMessages(list,true); };
+function showMessages(list,live){
   var box=$("fbmsgs");
   if(!box){ box=mk("div","fbmsgs"); box.id="fbmsgs"; document.body.appendChild(box); }
-  box.innerHTML="";
-  var head=mk("div","fbmh","Messages");
-  box.appendChild(head);
+  if(!live){ box.innerHTML=""; }
+  var head=box.querySelector(".fbmh");
+  if(!head){ head=mk("div","fbmh","Messages"); box.appendChild(head); }
+  var foot=box.querySelector(".fbmf");
+  if(foot) foot.remove();
   list.forEach(function(m){
     var row=mk("div","fbmrow"); row.appendChild(mk("p","",m.text)); box.appendChild(row);
   });
-  var foot=mk("div","fbmf");
+  var f=mk("div","fbmf");
   var b=mk("button","fbbtn","Dismiss"); b.type="button";
   b.addEventListener("click",function(){
     var seen=ls(MSG_KEY)||[];
     list.forEach(function(m){ if(seen.indexOf(m.id)<0) seen.push(m.id); });
     lss(MSG_KEY,seen); box.classList.remove("on");
   });
-  foot.appendChild(b); box.appendChild(foot);
+  f.appendChild(b); box.appendChild(f);
   box.classList.add("on");
+  if(live){ try{ toast("New message from your instructor"); }catch(e){} }
 }
 
 /* ---------- avatar + the student's own account page ---------- */
@@ -9566,7 +9670,10 @@ function handleAvatarFile(ev){
   fr.readAsDataURL(f);
 }
 
-/* ---------- admin ---------- */
+/* ---------- admin control panel ---------- */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];}); }
+let adminRows=[], adminSort={key:"name",dir:1}, adminQ="", adminFilter="all", adminSel=null, adminUnsub=null;
+
 function adminButton(){
   if($("fbAdminBtn")) return;
   var bar=document.querySelector(".topbar"); if(!bar) return;
@@ -9575,62 +9682,280 @@ function adminButton(){
   var cog=$("setBtn");
   if(cog&&cog.parentNode) cog.parentNode.insertBefore(b,cog); else bar.appendChild(b);
 }
+function num(v){ return (typeof v==="number"&&isFinite(v))?v:0; }
+function studentOf(uid,d){
+  d=d||{}; var p=d.progress||{};
+  var answers=(p.answers&&typeof p.answers==="object")?Object.keys(p.answers).length:0;
+  var when=d.lastSeen&&d.lastSeen.toDate?d.lastSeen.toDate():(d.lastSeen?new Date(d.lastSeen):null);
+  return {
+    uid:uid, name:d.name||"", id:d.id||"", gender:d.gender||"", email:d.email||"",
+    status:d.status||"active", last:when, xp:num(p.xp), level:num(p.level)||1,
+    streak:num(p.streak), questions:answers, hours:num(p.mins)/60,
+    badges:(p.badges&&p.badges.length)||0, photo:(p.photo&&typeof p.photo==="string")?p.photo:"",
+    raw:d
+  };
+}
+function fmtWhen(d){
+  if(!d) return "—";
+  var m=Math.floor((Date.now()-d.getTime())/60000);
+  if(m<1) return "just now"; if(m<60) return m+" min ago";
+  var h=Math.floor(m/60); if(h<24) return h+" h ago";
+  var dd=Math.floor(h/24); if(dd<7) return dd+" d ago";
+  return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
+}
+function todayCount(rows){
+  var d0=new Date(); d0.setHours(0,0,0,0);
+  return rows.filter(function(r){ return r.last && r.last>=d0; }).length;
+}
+function adminCard(){
+  var box=$("fbadmin");
+  if(box) return box;
+  box=mk("div","fbadmin"); box.id="fbadmin";
+  box.innerHTML='<div class="fbacard wide">'
+    +'<div class="fbah"><div class="fbaht"><b>Control panel</b><span id="fbLive" class="fbalive">live</span></div>'
+      +'<button type="button" class="fbaClose" id="fbAdminClose">✕</button></div>'
+    +'<div class="fbasum" id="fbSum"></div>'
+    +'<div class="fbatools">'
+      +'<input id="fbSearch" type="search" placeholder="Search name, ID or email">'
+      +'<select id="fbFilter"><option value="all">All</option><option value="active">Active</option><option value="blocked">Blocked</option></select>'
+      +'<button type="button" class="fbabtn" id="fbCsv">Export CSV</button>'
+    +'</div>'
+    +'<div class="fbatable"><div class="fbathead" id="fbHead"></div><div class="fbarows" id="fbRows"></div></div>'
+    +'<div class="fbadetail" id="fbDetail"></div>'
+    +'</div>';
+  document.body.appendChild(box);
+  $("fbAdminClose").addEventListener("click",function(){ box.classList.remove("on"); });
+  $("fbSearch").addEventListener("input",function(){ adminQ=this.value||""; renderRows(); });
+  $("fbFilter").addEventListener("change",function(){ adminFilter=this.value; renderRows(); });
+  $("fbCsv").addEventListener("click",exportCsv);
+  return box;
+}
+var COLS=[["name","Student"],["id","ID"],["email","Email"],["status","Status"],["last","Last seen"],["xp","XP"],["level","Lv"],["streak","Streak"],["questions","Questions"],["hours","Hours"],["badges","Badges"]];
+function sortVal(r,k){
+  if(k==="last") return r.last?r.last.getTime():0;
+  if(k==="questions"||k==="hours") return r[k];
+  return String(r[k]||"").toLowerCase();
+}
+function visibleRows(){
+  var q=adminQ.trim().toLowerCase();
+  var rows=adminRows.filter(function(r){
+    if(adminFilter!=="all"&&r.status!==adminFilter) return false;
+    if(!q) return true;
+    return (r.name||"").toLowerCase().indexOf(q)>=0||(r.id||"").indexOf(q)>=0||(r.email||"").toLowerCase().indexOf(q)>=0;
+  });
+  rows.sort(function(a,b){
+    var x=sortVal(a,adminSort.key), y=sortVal(b,adminSort.key);
+    if(x<y) return -1*adminSort.dir; if(x>y) return 1*adminSort.dir; return 0;
+  });
+  return rows;
+}
+function renderSummary(){
+  var el=$("fbSum"); if(!el) return;
+  var total=adminRows.length, today=todayCount(adminRows);
+  var blocked=adminRows.filter(function(r){return r.status==="blocked";}).length;
+  var qs=adminRows.reduce(function(a,r){return a+r.questions;},0);
+  var avg=total?Math.round(adminRows.reduce(function(a,r){return a+r.xp;},0)/total):0;
+  el.innerHTML=[[total,"Accounts"],[today,"Signed in today"],[blocked,"Blocked"],[qs,"Questions answered"],[avg,"Average XP"]]
+    .map(function(x){ return '<div class="fbasumc"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join("");
+}
+function renderRows(){
+  var head=$("fbHead"), rowsEl=$("fbRows");
+  if(!head||!rowsEl) return;
+  head.innerHTML='<span class="fbhspacer"></span>'+COLS.map(function(c){
+    var on=adminSort.key===c[0];
+    return '<button type="button" class="fbhcell'+(on?' on':'')+'" data-sort="'+c[0]+'">'+c[1]+(on?(adminSort.dir>0?' ▲':' ▼'):'')+'</button>';
+  }).join("");
+  head.querySelectorAll("[data-sort]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var k=b.getAttribute("data-sort");
+      if(adminSort.key===k) adminSort.dir*=-1; else { adminSort.key=k; adminSort.dir=1; }
+      renderRows();
+    });
+  });
+  var rows=visibleRows();
+  if(!rows.length){ rowsEl.innerHTML='<div class="fbaempty">No students match.</div>'; return; }
+  rowsEl.innerHTML="";
+  rows.forEach(function(r){
+    var row=mk("div","fbarow");
+    var av=r.photo?'<img src="'+r.photo+'" alt="">':(window.FBinitials?window.FBinitials(r.name):"");
+    row.innerHTML='<span class="fbav">'+(r.photo?'<img src="'+r.photo+'" alt="">':'<i>'+(r.name||"?").trim().charAt(0).toUpperCase()+'</i>')+'</span>'
+      +'<span class="fbc name">'+esc(r.name||"—")+'</span>'
+      +'<span class="fbc id">'+esc(r.id||"—")+'</span>'
+      +'<span class="fbc email">'+esc(r.email||"—")+'</span>'
+      +'<span class="fbc"><i class="fbast '+(r.status==="blocked"?"bad":"ok")+'">'+esc(r.status)+'</i></span>'
+      +'<span class="fbc">'+esc(fmtWhen(r.last))+'</span>'
+      +'<span class="fbc num">'+r.xp+'</span>'
+      +'<span class="fbc num">'+r.level+'</span>'
+      +'<span class="fbc num">'+r.streak+'</span>'
+      +'<span class="fbc num">'+r.questions+'</span>'
+      +'<span class="fbc num">'+r.hours.toFixed(1)+'</span>'
+      +'<span class="fbc num">'+r.badges+'</span>';
+    row.addEventListener("click",function(){ openDetail(r.uid); });
+    rowsEl.appendChild(row);
+  });
+}
+function openDetail(uid){
+  var r=adminRows.filter(function(x){return x.uid===uid;})[0]; if(!r) return;
+  adminSel=uid;
+  var d=$("fbDetail");
+  d.innerHTML='<div class="fbadh"><b>'+esc(r.name||"Student")+'</b><button type="button" class="fbaClose" id="fbDetClose">✕</button></div>'
+    +'<div class="fbadbody">'
+      +'<div class="fbadava">'+(r.photo?'<img src="'+r.photo+'" alt="">':'<i>'+((r.name||"?").trim().charAt(0).toUpperCase())+'</i>')+'</div>'
+      +'<div class="fbadgrid">'
+        +'<div><span>Name</span><b>'+esc(r.name||"—")+'</b></div>'
+        +'<div><span>ID</span><b>'+esc(r.id||"—")+'</b></div>'
+        +'<div><span>Gender</span><b>'+esc(r.gender||"—")+'</b></div>'
+        +'<div><span>Email</span><b>'+esc(r.email||"—")+'</b></div>'
+        +'<div><span>Status</span><b>'+esc(r.status)+'</b></div>'
+        +'<div><span>Last seen</span><b>'+esc(fmtWhen(r.last))+'</b></div>'
+        +'<div><span>XP</span><b>'+r.xp+'</b></div>'
+        +'<div><span>Level</span><b>'+r.level+'</b></div>'
+        +'<div><span>Streak</span><b>'+r.streak+' days</b></div>'
+        +'<div><span>Questions</span><b>'+r.questions+'</b></div>'
+        +'<div><span>Hours</span><b>'+r.hours.toFixed(1)+'</b></div>'
+        +'<div><span>Badges</span><b>'+r.badges+'</b></div>'
+      +'</div>'
+    +'</div>'
+    +'<div class="fbathread" id="fbThread"></div>'
+    +'<div class="fbadmsg"><input id="fbMsgText" placeholder="Message to '+(esc(r.name||"this student"))+'"><button type="button" class="fbbtn" id="fbMsgSend">Send</button></div>'
+    +'<div class="fbadactions">'
+      +'<button type="button" class="fbabtn" id="fbBlock">'+(r.status==="blocked"?"Unblock":"Block")+'</button>'
+      +'<button type="button" class="fbabtn ghost" id="fbReset">Reset progress</button>'
+      +'<button type="button" class="fbabtn danger" id="fbDelete">Delete account</button>'
+    +'</div>';
+  d.classList.add("on");
+  watchThread(r.uid);
+  $("fbDetClose").addEventListener("click",function(){ d.classList.remove("on"); adminSel=null; unwatchThread(); });
+  $("fbMsgSend").addEventListener("click",async function(){
+    var t=($("fbMsgText").value||"").trim(); if(!t) return;
+    try{ await S.addDoc(S.collection(db,"messages"),{to:r.uid,text:t,from:"admin",createdAt:S.serverTimestamp()}); $("fbMsgText").value=""; toastAdmin("Message sent."); }
+    catch(e){ toastAdmin("Could not send the message."); }
+  });
+  $("fbBlock").addEventListener("click",function(){
+    var to=(r.status==="blocked")?"active":"blocked";
+    confirmDo(to==="blocked"?"Block "+r.name+"? They will be locked out until you unblock them.":"Unblock "+r.name+"? They will be able to sign in again.",async function(){
+      await S.updateDoc(S.doc(db,"users",r.uid),{status:to});
+      toastAdmin(to==="blocked"?(r.name+" is blocked now."):(r.name+" can sign in again."));
+      refreshDetail();
+    });
+  });
+  $("fbReset").addEventListener("click",function(){
+    confirmDo("Reset all progress for "+r.name+"? XP, answers, badges and hours go back to zero. This cannot be undone.",async function(){
+      await S.updateDoc(S.doc(db,"users",r.uid),{progress:{}});
+      toastAdmin("Progress reset for "+r.name+".");
+      refreshDetail();
+    });
+  });
+  $("fbDelete").addEventListener("click",function(){
+    confirmDo("Delete "+r.name+"'s account document? The record and all progress are removed. This cannot be undone.",async function(){
+      await S.deleteDoc(S.doc(db,"users",r.uid));
+      d.classList.remove("on"); adminSel=null; unwatchThread();
+      toastAdmin(r.name+"'s account was deleted.");
+    });
+  });
+}
+let threadUnsub=null;
+function unwatchThread(){ if(threadUnsub){ try{ threadUnsub(); }catch(e){} threadUnsub=null; } }
+function watchThread(uid){
+  unwatchThread();
+  var el=$("fbThread"); if(el) el.innerHTML='<div class="fbatempty">No messages yet.</div>';
+  try{
+    threadUnsub=S.onSnapshot(S.query(S.collection(db,"messages"),S.where("to","==",uid)),function(snap){
+      var box=$("fbThread"); if(!box) return;
+      var msgs=[]; snap.forEach(function(d){ var m=d.data()||{}; msgs.push({text:m.text||"",at:m.createdAt}); });
+      msgs.sort(function(a,b){ return (a.at&&a.at.seconds||0)-(b.at&&b.at.seconds||0); });
+      box.innerHTML=msgs.length?msgs.map(function(m){ return '<div class="fbam"><p>'+esc(m.text)+'</p><span>sent</span></div>'; }).join("")
+        :'<div class="fbatempty">No messages yet.</div>';
+      box.scrollTop=box.scrollHeight;
+    },function(){});
+  }catch(e){}
+}
+function refreshDetail(){
+  if(!adminSel) return;
+  var d=$("fbDetail");
+  if(!d.classList.contains("on")) return;
+  var r=adminRows.filter(function(x){return x.uid===adminSel;})[0];
+  if(!r){ d.classList.remove("on"); adminSel=null; unwatchThread(); return; }
+  var msg=$("fbMsgText"); var typed=msg?msg.value:"";
+  var wasOpen=true;
+  openDetail(adminSel);
+  if(typed&&$("fbMsgText")) $("fbMsgText").value=typed;
+}
+function confirmDo(msg,fn){
+  var c=$("fbconfirm");
+  if(!c){
+    c=mk("div","fbconfirm"); c.id="fbconfirm";
+    c.innerHTML='<div class="fbcbox"><p class="fbcmsg"></p><div class="fbcbtns">'
+      +'<button type="button" class="fbabtn ghost" id="fbCNo">Cancel</button>'
+      +'<button type="button" class="fbabtn danger" id="fbCYes">Confirm</button></div></div>';
+    document.body.appendChild(c);
+  }
+  c.querySelector(".fbcmsg").textContent=msg;
+  c.classList.add("on");
+  var done=false;
+  $("fbCNo").onclick=function(){ c.classList.remove("on"); };
+  $("fbCYes").onclick=async function(){
+    if(done) return; done=true;
+    c.classList.remove("on");
+    try{ await fn(); }catch(e){ toastAdmin("That did not work. Try again."); }
+  };
+}
+function toastAdmin(m){
+  var t=$("fbat"); if(!t){ t=mk("div","fbat"); t.id="fbat"; document.body.appendChild(t); }
+  t.textContent=m; t.classList.add("on");
+  clearTimeout(t._h); t._h=setTimeout(function(){ t.classList.remove("on"); },2400);
+}
+function csvText(){
+  var rows=visibleRows();
+  var head=["Name","ID","Email","Status","Last seen","XP","Level","Streak","Questions","Hours","Badges"];
+  var lines=[head.join(",")];
+  rows.forEach(function(r){
+    lines.push([r.name,r.id,r.email,r.status,fmtWhen(r.last),r.xp,r.level,r.streak,r.questions,r.hours.toFixed(1),r.badges]
+      .map(function(v){ return '"'+String(v==null?"":v).replace(/"/g,'""')+'"'; }).join(","));
+  });
+  return lines.join("\n");
+}
+function exportCsv(){
+  var lines=csvText().split("\n");
+  var blob=new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);
+  a.download="students-"+new Date().toISOString().slice(0,10)+".csv";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
+}
+function renderAdmin(){
+  renderSummary(); renderRows();
+}
+function subscribeAdmin(){
+  if(!isAdmin||!S) return;
+  if(adminUnsub) return;
+  try{
+    adminUnsub=S.onSnapshot(S.collection(db,"users"),function(snap){
+      adminRows=[]; snap.forEach(function(d){ adminRows.push(studentOf(d.id,d.data())); });
+      var lv=$("fbLive"); if(lv) lv.textContent="live";
+      if($("fbadmin")&&$("fbadmin").classList.contains("on")){ renderAdmin(); refreshDetail(); }
+    },function(e){
+      var lv=$("fbLive"); if(lv) lv.textContent="not live";
+    });
+  }catch(e){}
+}
 async function openAdmin(){
   if(!isAdmin||!S) return;
-  var box=$("fbadmin");
-  if(!box){
-    box=mk("div","fbadmin"); box.id="fbadmin";
-    box.innerHTML='<div class="fbacard"><div class="fbah"><b>Students</b><button type="button" class="fbaClose" id="fbAdminClose">✕</button></div>'
-      +'<div class="fbalist" id="fbAdminList">Loading…</div>'
-      +'<div class="fbamsg"><input id="fbMsgText" placeholder="Message to the selected student"><button type="button" class="fbbtn" id="fbMsgSend">Send</button></div>'
-      +'</div>';
-    document.body.appendChild(box);
-    $("fbAdminClose").addEventListener("click",function(){ box.classList.remove("on"); });
-  }
-  box.classList.add("on");
-  await renderAdmin();
-}
-let adminSel=null;
-async function renderAdmin(){
-  var listEl=$("fbAdminList"); if(!listEl) return;
-  listEl.textContent="Loading…";
+  adminCard().classList.add("on");
   try{
-    var res=await S.getDocs(S.collection(db,"users"));
-    var rows=[];
-    res.forEach(function(d){ rows.push({uid:d.id,data:d.data()||{}}); });
-    rows.sort(function(a,b){ return String(a.data.name||"").localeCompare(String(b.data.name||"")); });
-    listEl.innerHTML="";
-    if(!rows.length){ listEl.textContent="No students yet."; return; }
-    rows.forEach(function(r){
-      var d=r.data, p=d.progress||{};
-      var mcq=(p.answered!=null&&p.total!=null)?(p.answered+"/"+p.total):(p.mcq||"—");
-      var when=d.lastSeen&&d.lastSeen.toDate?d.lastSeen.toDate().toLocaleString():(d.lastSeen?"—":"—");
-      var row=mk("div","fbarow");
-      row.innerHTML='<div class="fbar1"><b>'+esc(d.name||"—")+'</b><span>'+esc(d.id||"")+'</span><span>'+esc(d.gender||"")+'</span></div>'
-        +'<div class="fbar2"><span>XP '+(p.xp||0)+'</span><span>Lv '+(p.level||1)+'</span><span>Q '+esc(String(mcq))+'</span>'
-        +'<span>'+((p.mins||0)/60).toFixed(1)+' h</span><span>'+esc(when)+'</span></div>'
-        +'<div class="fbar3"><span class="fbast '+(d.status==="blocked"?"bad":"ok")+'">'+esc(d.status||"active")+'</span></div>';
-      var blk=mk("button","fbabtn",d.status==="blocked"?"Unblock":"Block"); blk.type="button";
-      blk.addEventListener("click",async function(){
-        try{ await S.updateDoc(S.doc(db,"users",r.uid),{status:(d.status==="blocked"?"active":"blocked")}); await renderAdmin(); }catch(e){}
-      });
-      var pick=mk("button","fbabtn ghost","Select"); pick.type="button";
-      pick.addEventListener("click",function(){ adminSel=r.uid; $("fbMsgText").placeholder="Message to "+(d.name||"this student"); $("fbMsgText").focus(); });
-      row.querySelector(".fbar3").appendChild(blk); row.querySelector(".fbar3").appendChild(pick);
-      listEl.appendChild(row);
-    });
-  }catch(e){ listEl.textContent="Could not load students."; }
+    var snap=await S.getDocs(S.collection(db,"users"));
+    adminRows=[]; snap.forEach(function(d){ adminRows.push(studentOf(d.id,d.data())); });
+    renderAdmin();
+  }catch(e){ var el=$("fbRows"); if(el) el.textContent="Could not load the students."; }
+  subscribeAdmin();
 }
-function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];}); }
-async function sendAdminMessage(){
-  var t=($("fbMsgText").value||"").trim();
-  if(!t){ return; }
-  if(!adminSel){ alert("Pick a student first."); return; }
-  try{
-    await S.addDoc(S.collection(db,"messages"),{to:adminSel,text:t,from:"admin",createdAt:S.serverTimestamp()});
-    $("fbMsgText").value="";
-  }catch(e){ alert("Could not send."); }
-}
+window.FBadminCsv=function(){ return csvText(); };
+window.FBadminPreview=function(rows){
+  adminRows=rows.map(function(r){ return studentOf(r.uid,r.doc); });
+  adminCard().classList.add("on");
+  renderAdmin();
+};
 
 /* ---------- boot ---------- */
 (async function boot(){
@@ -9707,7 +10032,7 @@ async function sendAdminMessage(){
       if(isAdmin) adminButton();
       applyAvatar();
       startProgressSync();
-      loadMessages();
+      watchStudent(user.uid);
     });
 
     /* expose a couple of helpers the inline page may want */
