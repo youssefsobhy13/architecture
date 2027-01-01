@@ -13676,7 +13676,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1812";
+    var BUILD_ID="2027-01-01.1814";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14165,14 +14165,14 @@ table tbody tr:hover>td{background:rgba(245,196,81,.06)}
   font-size:12px!important;line-height:1.7!important}
 body.light .ptab td.pans{background:#fff!important;border-color:rgba(0,0,0,.14)!important;box-shadow:none}
 </style>
-<style id="leakfix-tables">
+<style>
+
 /* no pill and no tooltip sits on a table: the drag hint is gone entirely */
 .tblwrap::after,.tblwrap.scrollx::after,.tblwrap.zscroll::after,body .tblwrap.zscroll::after{display:none!important;content:none!important}
 body .ptab td.pans,body .ecard .ptab td.pans{border:1px solid rgba(255,255,255,.14)!important;border-style:solid!important;
   background:rgba(255,255,255,.045)!important;border-radius:11px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important;
   padding:7px 10px!important}
 body.light .ptab td.pans,body.light .ecard .ptab td.pans{background:#fff!important;border-color:rgba(0,0,0,.14)!important;box-shadow:none!important}
-</style>
 <style id="practice-check">
 .chkbar{display:flex;align-items:center;gap:10px;margin:14px 0 8px;padding-top:2px}
 .chkbtn{border:1px solid rgba(245,196,81,.5);background:rgba(245,196,81,.12);color:#f5c451;
@@ -14183,6 +14183,7 @@ body.light .ptab td.pans,body.light .ecard .ptab td.pans{background:#fff!importa
 .pin.ok{border-color:#34d399!important;box-shadow:0 0 0 2px rgba(52,211,153,.18)!important}
 .pin.bad{border-color:#f87171!important;box-shadow:0 0 0 2px rgba(248,113,113,.18)!important}
 .chkfix{display:block;margin-top:4px;font-size:11.5px;font-weight:800;color:#34d399}
+
 </style>
 <script id="practice-check-js">
 (function(){
@@ -14259,13 +14260,16 @@ table,.chkbar,.tblwrap{scroll-margin-top:92px}
 main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
 .ctabig,.langbtn,.btn,.shbtn,#shareCard *{scale:auto!important}
 </style>
-<style id="leakfix-avatar">
 
+<style id="avatar-frame-fix">
 /* the admin profile frame was 72px while the avatar inside it was forced to
    96px: the frame must follow the photo, never the other way round. Nothing
    else about the avatar is overridden: the component owns its own geometry. */
 .fbaprofav{width:auto!important;height:auto!important;display:inline-flex;align-items:center;justify-content:center}
 .oavw{min-width:36px;min-height:36px}
+</style>
+
+
 </style>
 </body>
 </html>
