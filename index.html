@@ -3204,6 +3204,10 @@ body.fblockedpage{overflow:hidden!important}
   box-shadow:0 30px 70px -28px #000,0 0 0 1px rgba(245,196,81,.1),inset 0 1px 0 rgba(255,255,255,.07);
   animation:fbbubIn .42s cubic-bezier(.2,.9,.25,1) both}
 .fbbubble.on{display:block}
+.fbbubble{touch-action:none;will-change:transform;cursor:grab}
+.fbbubble.dragging{cursor:grabbing;transition:none!important;
+  box-shadow:0 46px 90px -34px #000,0 0 0 1px rgba(245,196,81,.18)}
+.fbbubtext{touch-action:pan-y}
 @keyframes fbbubIn{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
 .fbbubarrow{position:absolute;top:-8px;width:18px;height:18px;transform:rotate(45deg);border-radius:4px;
   background:#141d31;border-left:1px solid rgba(245,196,81,.42);border-top:1px solid rgba(245,196,81,.42)}
@@ -3211,14 +3215,57 @@ body.fblockedpage{overflow:hidden!important}
 .fbbubico{flex:none;width:26px;height:26px;border-radius:9px;display:flex;align-items:center;justify-content:center;
   background:linear-gradient(135deg,#f5c451,#ffd980);color:#1a1200;font-size:13px}
 .fbbubhead b{flex:1;min-width:0;font-size:10.5px;font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#f5c451}
-.fbbubx{flex:none;width:22px;height:22px;border-radius:7px;border:0;cursor:pointer;background:rgba(255,255,255,.06);
+.fbbubx{flex:none;width:34px;height:34px;border-radius:11px;border:0;cursor:pointer;background:rgba(255,255,255,.08);
   color:#9fb0cc;font:inherit;font-size:10px;font-weight:900}
 /* a message always shows the person who sent it: photo, then name, then the text */
 .fbsender{display:flex;align-items:center;gap:10px;min-width:0;direction:ltr;text-align:left}
 .fbsenderav{flex:none;width:38px;height:38px;border-radius:50%;object-fit:cover;display:grid;place-items:center;
   background:linear-gradient(135deg,#f5c451,#c98b1f);color:#1a1200;font-size:14px;font-weight:900;letter-spacing:0;
   box-shadow:0 0 0 2px rgba(245,196,81,.26),0 10px 22px -14px rgba(245,196,81,.9)}
+.fbsendwrap{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;
+  width:46px;height:46px;border-radius:50%}
+.fbsendwrap::before{content:"";position:absolute;inset:3px;border-radius:50%;pointer-events:none;
+  box-shadow:0 0 0 1.6px rgba(245,196,81,.92),0 0 16px rgba(245,196,81,.42)}
+.fbsendwrap .fsring{position:absolute;inset:-1px;border-radius:50%;pointer-events:none;
+  border:1.4px dashed rgba(245,196,81,.55);animation:spin 15s linear infinite}
+.fbsender.flat .fbsendwrap{width:40px;height:40px}
+.fbsender.flat .fbsendwrap::before{inset:3px}
+.nitem .fbsendwrap{width:38px;height:38px}
+.fbbubhead .fbsenderav{width:44px;height:44px}
 .fbsendertx{min-width:0;display:grid;gap:1px}
+
+/* ---- owner tools: numbers strip, broadcast, exam reminder ---- */
+.otstrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 4px;padding:11px 13px;border-radius:14px;
+  background:rgba(245,196,81,.07);border:1px solid rgba(245,196,81,.26)}
+.otnum{flex:1 1 220px;min-width:0;font-size:11.5px;line-height:1.7;color:var(--dim);font-variant-numeric:tabular-nums}
+.otstrip textarea{flex:1 1 100%;min-height:64px;resize:vertical;border-radius:11px;padding:10px 12px;font:inherit;font-size:13px;
+  background:rgba(8,12,20,.6);color:var(--txt);border:1px solid var(--line2)}
+.otrow{display:flex;gap:8px;flex-wrap:wrap}
+.otok{color:#7ddc9a}
+/* the reminder strip on Home */
+.remstrip{display:flex;align-items:center;gap:10px;margin:10px 0;padding:11px 13px;border-radius:14px;
+  background:linear-gradient(90deg,rgba(245,196,81,.14),rgba(124,156,255,.10));border:1px solid rgba(245,196,81,.34)}
+.remstrip b{font-size:12.5px;color:var(--txt)}
+.remstrip span{flex:1;min-width:0;font-size:11.5px;color:var(--dim);line-height:1.6}
+.remstrip button{flex:none;border:0;background:transparent;color:var(--dim2);font:inherit;font-size:15px;cursor:pointer;padding:2px 4px}
+body.light .otstrip{background:rgba(245,196,81,.12)}
+body.light .otstrip textarea{background:#fff;color:#1b2230;border-color:#c8d2e0}
+
+/* the AR/EN switch */
+.langrow{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 8px;padding:0 2px}
+.langlab{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim2)}
+.langbtn{font:inherit;font-size:11.5px;font-weight:900;letter-spacing:.08em;padding:7px 14px;border-radius:99px;cursor:pointer;
+  color:#04121a;background:linear-gradient(135deg,#f5c451,#ffd980);border:0;
+  box-shadow:0 6px 18px -8px rgba(245,196,81,.9);transition:transform .16s ease,box-shadow .16s ease}
+.langbtn:hover{transform:scale(1.05);box-shadow:0 8px 22px -8px rgba(245,196,81,1)}
+.langbtn:active{transform:scale(.96)}
+.langbtn[aria-pressed="true"]{background:linear-gradient(135deg,#7c9cff,#a8bdff);color:#04121a}
+/* press feedback everywhere: transform only, so it stays on the compositor */
+.btn:active,.mitem:active,.ichip:active,.tab:active,.gitem:active,.hgo:active,.opt:active,
+.langbtn:active,.fbbubfoot button:active,.nitem:active{transform:scale(.975)}
+.btn,.mitem,.gitem,.hgo,.nitem{transition:transform .16s ease,box-shadow .18s ease,background .18s ease,border-color .18s ease}
+.mitem:hover{box-shadow:0 0 0 1px rgba(245,196,81,.28),0 10px 26px -18px rgba(245,196,81,.8)}
+@media (prefers-reduced-motion: reduce){.fbsendwrap .fsring{animation:none!important}}
 .fbsendertx b{font-size:13px;font-weight:900;color:#fff;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fbsendertx span{font-size:9.5px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#f5c451}
 .fbsender.flat{border:0;padding:0;margin:0 0 7px;gap:9px}
@@ -5060,7 +5107,7 @@ th.pans{background:color-mix(in srgb,var(--ac) 18%,#fff);color:#0b1533;text-alig
 </div>
 </div>
 <div class="block" id="installCard"><div class="bhead"><span class="ric">◆</span><h3>Install the app</h3></div><div class="scard sharebox"><div class="shbtns"><button class="btn solid shb" type="button" id="instBtn">Install the app</button></div><p class="ar shnote" id="instHint" dir="rtl" hidden></p><p class="ar shnote" dir="rtl">تثبيت المنصة على الموبايل أو اللاب تخليها تفتح من غير نت زي أي أبليكيشن.</p></div></div>
-<div class="block"><div class="bhead"><span class="ric">◆</span><h3>About this file</h3></div><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Everything comes from the slides</span></div><div class="why">The explanation, formulas and questions are all taken from Dr. Islam's slides, in his order and notation — nothing from outside.</div></div></article><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Works offline too</span></div><div class="why">One single file — open it on a laptop or a phone, online or with no connection at all.</div></div></article><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Print and PDF</span></div><div class="why">Hit Print or PDF — pages come out white and readable, and every quiz answer is printed with it.</div></div></article></div></section><div class="npop" id="nPop" role="dialog" aria-label="Notifications" aria-hidden="true"><div class="npophead"><b>Notifications</b><span class="npopcnt" id="nUnread">0 new</span><button class="npopx" type="button" id="nPopClose" aria-label="Close"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18'/></svg></button></div><div class="npoplist" id="nPopList"></div><div class="npopfoot"><button class="btn" type="button" id="nReadAll"><span class="bi">✓</span>Mark all read</button><span class="npophint">Saved on this device</span></div></div><div class="nmodal" id="nModal" aria-hidden="true"><div class="nmcard" role="dialog" aria-label="Message"><button class="nmx" type="button" id="nBack" aria-label="Close"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18'/></svg></button><h3 id="nvTitle"></h3><div class="nvmeta" id="nvTime"></div><div class="nvbody" id="nvBody"></div></div></div><section class="panel noprint" id="panel-settings" style="--ac:#9aa7ff"><div class="chead"><div class="bignum">⚙</div><h2><span class="ic">⚙</span>Settings</h2><p dir="ltr" style="text-align:left">Everything that controls how the platform looks, sounds and prints — all of it saved on this device only.</p></div><div class="setwrap"><div class="setgroup"><h3>Appearance</h3><div class="setrow"><div class="sl"><b>Theme</b><small>Light matches the printed paper; dark is easier at night.</small></div><div class="sc"><button class="btn" type="button" id="themeBtn">Light</button></div></div><div class="setrow"><div class="sl"><b>Text size</b><small>Lesson text, answers, rule lines and the questions.</small></div><div class="sc seg" id="setFont"><button type="button" data-font="100">100%</button><button type="button" data-font="110">110%</button><button type="button" data-font="125">125%</button><button type="button" data-font="140">140%</button></div></div><div class="setrow"><div class="sl"><b>Animations</b><small>Card flips, reveals and page transitions.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="anim" aria-label="anim"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Focus mode</b><small>Dims everything except the section you are reading.</small></div><div class="sc"><button class="fxsw" type="button" data-sw="focus" aria-label="focus"><i></i></button></div></div></div><div class="setgroup"><h3>Sound and messages</h3><div class="setrow"><div class="sl"><b>Message language</b><small>Changes the toasts, the greetings, the encouragement lines and the notifications. The app itself stays in English.</small></div><div class="sc seg" id="setLang"><button type="button" data-lang="ar">العربية</button><button type="button" data-lang="en">English</button></div></div><div class="setrow"><div class="sl"><b>Sound</b><small>Every sound is generated in the browser — nothing is downloaded.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="sound" aria-label="sound"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Volume</b><small>Applies to every click, chime and tick.</small></div><div class="sc"><input class="vol" id="setVol" type="range" min="0" max="100" step="5" aria-label="Volume"><b class="volnum" id="setVolNum">50</b></div></div><div class="setrow"><div class="sl"><b>Toast messages</b><small>The small line that appears at the bottom of the screen.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="toasts" aria-label="toasts"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Celebration popups</b><small>Level-ups and new badges. Points are still counted when this is off.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="celebs" aria-label="celebs"><i></i></button></div></div></div><div class="setgroup"><h3>Print</h3><div class="setrow"><div class="sl"><b>Print the section you are on</b><small>Only the section open right now, with its answers.</small></div><div class="sc"><button class="btn" type="button" id="setPrintSec">Print section</button></div></div><div class="setrow"><div class="sl"><b>Print everything</b><small>The whole revision pack, white background, cards never split.</small></div><div class="sc"><button class="btn" type="button" id="printBtn">Print all</button><button class="btn" type="button" id="pdfBtn">Save as PDF</button></div></div></div><div class="setgroup"><h3>Progress on this device</h3><div class="setrow"><div class="sl"><b>Reset points and badges</b><small>Level, XP, streak and badges go back to zero. Your answers stay.</small></div><div class="sc"><button class="btn danger" type="button" id="setResetProg">Reset progress</button></div></div><div class="setrow"><div class="sl"><b>Reset every answer</b><small>Clears the quiz answers and the flashcards schedule.</small></div><div class="sc"><button class="btn danger" type="button" id="setResetAns">Reset answers</button></div></div></div><div class="setgroup"><h3>About</h3><div class="setrow"><div class="sl"><b>Computer Organization &amp; Architecture</b><small dir="ltr">One file · 3 lectures · 17 formulas · 63 questions · 9 solved · 51 quick rules · built from the doctor’s slides only.</small></div><div class="sc"><span class="setver">v3 · Open final</span></div></div></div></div></section></main><footer class="sitefoot"><div class="who"><b>Youssef Sobhy Mohammed</b> · Level 2 — Faculty of Computers &amp; Artificial Intelligence, Sphinx University</div><div class="wholine" dir="ltr">Everything here comes from the doctor’s slides — nothing from outside.</div><div class="fstats"><span><b>3</b> lectures</span><span><b>17</b> formulas</span><span><b>63</b> questions</span><span><b>9</b> solved</span><span><b>51</b> quick rules</span></div><div class="lkfoot"><a class="lkf gh" href="https://github.com/youssefsobhy13" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.39 1.24-3.23-.12-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.23 0 4.63-2.81 5.65-5.49 5.95.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z"/></svg></span>GitHub</a><a class="lkf li" href="https://www.linkedin.com/in/eng-youssef-sobhy" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></span>LinkedIn</a><a class="lkf yt" href="https://www.youtube.com/@youssefsobhy1" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></span>YouTube</a><a class="lkf fb" href="https://www.facebook.com/profile.php?id=61561317600994" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.96.93-1.96 1.89v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg></span>Facebook</a><a class="lkf wa" href="https://wa.me/201066781530?text=Hello%2C%20Eng.%20Youssef" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.19-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.03 1.01-1.03 2.46 0 1.45 1.06 2.85 1.2 3.05.15.2 2.08 3.18 5.04 4.46.7.3 1.25.48 1.68.62.71.23 1.35.19 1.86.12.57-.08 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.8h-.01a9.8 9.8 0 0 1-4.99-1.37l-.36-.21-3.7.97.99-3.61-.23-.37a9.8 9.8 0 0 1-1.5-5.23c0-5.42 4.41-9.83 9.84-9.83a9.78 9.78 0 0 1 9.83 9.84c0 5.42-4.41 9.81-9.87 9.81zM20.5 3.49A11.8 11.8 0 0 0 12.05 0C5.53 0 .22 5.31.22 11.84c0 2.09.55 4.13 1.59 5.93L0 24l6.36-1.67a11.8 11.8 0 0 0 5.68 1.45h.01c6.52 0 11.83-5.31 11.83-11.84 0-3.16-1.23-6.13-3.38-8.45z"/></svg></span>WhatsApp</a></div></footer><button id="toTop" type="button" title="Back to top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19.5V5.5M5.6 11.9 12 5.5l6.4 6.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="menuScrim" class="noprint" aria-hidden="true"></div><aside id="menuDrawer" class="noprint" role="dialog" aria-modal="true" aria-label="Menu"><div class="mhead"><b>Menu</b><button class="mclose" type="button" id="menuClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div class="mbody"><div class="mgroup mpin"><h4><span class="mwho" id="menuWho">الحساب</span></h4><button class="mitem" type="button" data-mtab="home"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10.6 12 3.4l8.8 7.2"/><path d="M5.4 9.6V19a1.6 1.6 0 0 0 1.6 1.6h3.1v-5.2h3.8v5.2H17a1.6 1.6 0 0 0 1.6-1.6V9.6"/></svg></span><span class="mlab">Home</span></button><button class="mitem" type="button" data-mtab="account" id="menuAccount"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.4c0-3.5 3.2-5.6 7.2-5.6s7.2 2.1 7.2 5.6"/></svg></span><span class="mlab">My account</span></button><button class="mitem" type="button" data-mtab="info"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.4h16"/><path d="M7.2 20.4v-5.6"/><path d="M12 20.4V6.6"/><path d="M16.8 20.4v-9"/></svg></span><span class="mlab">My progress</span></button><button class="mitem" type="button" data-mtab="settings"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.2h4.4M12.6 7.2H20"/><path d="M4 16.8h7.4M15.6 16.8H20"/><circle cx="10.5" cy="7.2" r="2.1"/><circle cx="13.5" cy="16.8" r="2.1"/></svg></span><span class="mlab">Settings</span></button><button class="mitem" type="button" data-mtab="admin" id="menuAdmin" style="display:none"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 6v5.7c0 4.4-3 7.5-7 9.1-4-1.6-7-4.7-7-9.1V6z"/><path d="m9.1 12.1 2.1 2.1 3.7-3.9"/></svg></span><span class="mlab">Control panel</span></button></div><div class="mgroup"><h4>Lectures</h4><button class="mitem" type="button" data-mtab="ch4"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 4 — Cache Memory</span><span class="mcnt">46</span></button><button class="mitem" type="button" data-mtab="ch12"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 12 — Instruction Sets: Characteristics &amp; Functions</span><span class="mcnt">27</span></button><button class="mitem" type="button" data-mtab="ch13"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 13 — Addressing Modes &amp; Formats</span><span class="mcnt">27</span></button></div><div class="mgroup"><h4>Practice</h4><button class="mitem" type="button" data-mtab="mapping"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="6.2" height="6.2" rx="1.4"/><rect x="14.2" y="14.2" width="6.2" height="6.2" rx="1.4"/><path d="M9.8 6.7h3.6a2 2 0 0 1 2 2v3.6"/></svg></span><span class="mlab">Mapping — the doctor&#39;s example</span><em class="mtag">25%</em></button><button class="mitem" type="button" data-mtab="stack"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.4 8.4 4.4L12 12.2 3.6 7.8z"/><path d="m3.6 12.2 8.4 4.4 8.4-4.4"/><path d="m3.6 16.4 8.4 4.4 8.4-4.4"/></svg></span><span class="mlab">Stack &mdash; postfix conversion</span><em class="mtag">3</em></button><button class="mitem" type="button" data-mtab="solved"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.2h3.4L19.6 8 16 4.4 3.8 16.6z"/><path d="m14.2 6.2 3.6 3.6"/></svg></span><span class="mlab">Problems — worked solutions</span><em class="mtag">50%</em><span class="mcnt">9</span></button><button class="mitem" type="button" data-mtab="final"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.4h6.6l4 4v13.2H6.6z"/><path d="M13.2 3.4v4h4"/><path d="M9.4 12.4h5.2M9.4 16h3.4"/></svg></span><span class="mlab">Doctor’s paper — open final</span><span class="mcnt">23</span></button><button class="mitem" type="button" data-mtab="quiz"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.4h16M4 12h16M4 17.6h9"/><path d="m15.2 17.2 1.9 1.9 3.2-3.6"/></svg></span><span class="mlab">MCQ practice</span><em class="mtag">25%</em><span class="mcnt">63</span></button></div><div class="mgroup"><h4>Review</h4><button class="mitem" type="button" data-mtab="laws"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 4.2H6.8l5.6 7.8-5.6 7.8h10.6"/></svg></span><span class="mlab">Formulas &amp; Rules</span><span class="mcnt">17</span></button><button class="mitem" type="button" data-mtab="basma"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 2.8 5.4 13.6h5.2l-1.4 7.6 8.4-11.4h-5.2z"/></svg></span><span class="mlab">Quick rules</span><span class="mcnt">51</span></button><button class="mitem" type="button" data-mtab="study"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="3.6" width="12.8" height="13.6" rx="2.2"/><path d="M8.2 20.4h8.6a2.6 2.6 0 0 0 2.6-2.6V6.6"/></svg></span><span class="mlab">Flashcards</span></button></div><div class="mgroup"><h4>Platform</h4><button class="mitem" type="button" id="menuShare"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16.4V4.2"/><path d="m7.4 8.8 4.6-4.6 4.6 4.6"/><path d="M4.8 14.6v4.2a1.6 1.6 0 0 0 1.6 1.6h11.2a1.6 1.6 0 0 0 1.6-1.6v-4.2"/></svg></span><span class="mlab">Share the platform</span></button><button class="mitem" type="button" id="menuInstall"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v11.2"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.4 20.4h15.2"/></svg></span><span class="mlab">Install app</span></button><div class="mnote ar" id="menuInstHint" dir="rtl" hidden></div></div></div><div class="mfoot"><span dir="ltr">3 lectures · 63 questions</span></div></aside><button id="menuBtn" class="noprint" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
+<div class="block"><div class="bhead"><span class="ric">◆</span><h3>About this file</h3></div><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Everything comes from the slides</span></div><div class="why">The explanation, formulas and questions are all taken from Dr. Islam's slides, in his order and notation — nothing from outside.</div></div></article><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Works offline too</span></div><div class="why">One single file — open it on a laptop or a phone, online or with no connection at all.</div></div></article><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Print and PDF</span></div><div class="why">Hit Print or PDF — pages come out white and readable, and every quiz answer is printed with it.</div></div></article></div></section><div class="npop" id="nPop" role="dialog" aria-label="Notifications" aria-hidden="true"><div class="npophead"><b>Notifications</b><span class="npopcnt" id="nUnread">0 new</span><button class="npopx" type="button" id="nPopClose" aria-label="Close"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18'/></svg></button></div><div class="npoplist" id="nPopList"></div><div class="npopfoot"><button class="btn" type="button" id="nReadAll"><span class="bi">✓</span>Mark all read</button><span class="npophint">Saved on this device</span></div></div><div class="nmodal" id="nModal" aria-hidden="true"><div class="nmcard" role="dialog" aria-label="Message"><button class="nmx" type="button" id="nBack" aria-label="Close"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18'/></svg></button><h3 id="nvTitle"></h3><div class="nvmeta" id="nvTime"></div><div class="nvbody" id="nvBody"></div></div></div><section class="panel noprint" id="panel-settings" style="--ac:#9aa7ff"><div class="chead"><div class="bignum">⚙</div><h2><span class="ic">⚙</span>Settings</h2><p dir="ltr" style="text-align:left">Everything that controls how the platform looks, sounds and prints — all of it saved on this device only.</p></div><div class="setwrap"><div class="setgroup"><h3>Appearance</h3><div class="setrow"><div class="sl"><b>Theme</b><small>Light matches the printed paper; dark is easier at night.</small></div><div class="sc"><button class="btn" type="button" id="themeBtn">Light</button></div></div><div class="setrow"><div class="sl"><b>Text size</b><small>Lesson text, answers, rule lines and the questions.</small></div><div class="sc seg" id="setFont"><button type="button" data-font="100">100%</button><button type="button" data-font="110">110%</button><button type="button" data-font="125">125%</button><button type="button" data-font="140">140%</button></div></div><div class="setrow"><div class="sl"><b>Animations</b><small>Card flips, reveals and page transitions.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="anim" aria-label="anim"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Focus mode</b><small>Dims everything except the section you are reading.</small></div><div class="sc"><button class="fxsw" type="button" data-sw="focus" aria-label="focus"><i></i></button></div></div></div><div class="setgroup"><h3>Sound and messages</h3><div class="setrow"><div class="sl"><b>Language</b><small>AR / EN — switches the whole app: the menu, the buttons and the main headings, not just the messages.</small></div><div class="sc seg" id="setLang"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div></div><div class="setrow"><div class="sl"><b>Sound</b><small>Every sound is generated in the browser — nothing is downloaded.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="sound" aria-label="sound"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Volume</b><small>Applies to every click, chime and tick.</small></div><div class="sc"><input class="vol" id="setVol" type="range" min="0" max="100" step="5" aria-label="Volume"><b class="volnum" id="setVolNum">50</b></div></div><div class="setrow"><div class="sl"><b>Toast messages</b><small>The small line that appears at the bottom of the screen.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="toasts" aria-label="toasts"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Celebration popups</b><small>Level-ups and new badges. Points are still counted when this is off.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="celebs" aria-label="celebs"><i></i></button></div></div></div><div class="setgroup"><h3>Print</h3><div class="setrow"><div class="sl"><b>Print the section you are on</b><small>Only the section open right now, with its answers.</small></div><div class="sc"><button class="btn" type="button" id="setPrintSec">Print section</button></div></div><div class="setrow"><div class="sl"><b>Print everything</b><small>The whole revision pack, white background, cards never split.</small></div><div class="sc"><button class="btn" type="button" id="printBtn">Print all</button><button class="btn" type="button" id="pdfBtn">Save as PDF</button></div></div></div><div class="setgroup"><h3>Progress on this device</h3><div class="setrow"><div class="sl"><b>Reset points and badges</b><small>Level, XP, streak and badges go back to zero. Your answers stay.</small></div><div class="sc"><button class="btn danger" type="button" id="setResetProg">Reset progress</button></div></div><div class="setrow"><div class="sl"><b>Reset every answer</b><small>Clears the quiz answers and the flashcards schedule.</small></div><div class="sc"><button class="btn danger" type="button" id="setResetAns">Reset answers</button></div></div></div><div class="setgroup"><h3>About</h3><div class="setrow"><div class="sl"><b>Computer Organization &amp; Architecture</b><small dir="ltr">One file · 3 lectures · 17 formulas · 63 questions · 9 solved · 51 quick rules · built from the doctor’s slides only.</small></div><div class="sc"><span class="setver">v3 · Open final</span></div></div></div></div></section></main><footer class="sitefoot"><div class="who"><b>Youssef Sobhy Mohammed</b> · Level 2 — Faculty of Computers &amp; Artificial Intelligence, Sphinx University</div><div class="wholine" dir="ltr">Everything here comes from the doctor’s slides — nothing from outside.</div><div class="fstats"><span><b>3</b> lectures</span><span><b>17</b> formulas</span><span><b>63</b> questions</span><span><b>9</b> solved</span><span><b>51</b> quick rules</span></div><div class="lkfoot"><a class="lkf gh" href="https://github.com/youssefsobhy13" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.39 1.24-3.23-.12-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.23 0 4.63-2.81 5.65-5.49 5.95.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z"/></svg></span>GitHub</a><a class="lkf li" href="https://www.linkedin.com/in/eng-youssef-sobhy" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></span>LinkedIn</a><a class="lkf yt" href="https://www.youtube.com/@youssefsobhy1" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></span>YouTube</a><a class="lkf fb" href="https://www.facebook.com/profile.php?id=61561317600994" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.96.93-1.96 1.89v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg></span>Facebook</a><a class="lkf wa" href="https://wa.me/201066781530?text=Hello%2C%20Eng.%20Youssef" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.19-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.03 1.01-1.03 2.46 0 1.45 1.06 2.85 1.2 3.05.15.2 2.08 3.18 5.04 4.46.7.3 1.25.48 1.68.62.71.23 1.35.19 1.86.12.57-.08 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.8h-.01a9.8 9.8 0 0 1-4.99-1.37l-.36-.21-3.7.97.99-3.61-.23-.37a9.8 9.8 0 0 1-1.5-5.23c0-5.42 4.41-9.83 9.84-9.83a9.78 9.78 0 0 1 9.83 9.84c0 5.42-4.41 9.81-9.87 9.81zM20.5 3.49A11.8 11.8 0 0 0 12.05 0C5.53 0 .22 5.31.22 11.84c0 2.09.55 4.13 1.59 5.93L0 24l6.36-1.67a11.8 11.8 0 0 0 5.68 1.45h.01c6.52 0 11.83-5.31 11.83-11.84 0-3.16-1.23-6.13-3.38-8.45z"/></svg></span>WhatsApp</a></div></footer><button id="toTop" type="button" title="Back to top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19.5V5.5M5.6 11.9 12 5.5l6.4 6.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="menuScrim" class="noprint" aria-hidden="true"></div><aside id="menuDrawer" class="noprint" role="dialog" aria-modal="true" aria-label="Menu"><div class="mhead"><b>Menu</b><button class="mclose" type="button" id="menuClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div class="mbody"><div class="mgroup mpin"><h4><span class="mwho" id="menuWho">الحساب</span></h4><button class="mitem" type="button" data-mtab="home"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10.6 12 3.4l8.8 7.2"/><path d="M5.4 9.6V19a1.6 1.6 0 0 0 1.6 1.6h3.1v-5.2h3.8v5.2H17a1.6 1.6 0 0 0 1.6-1.6V9.6"/></svg></span><span class="mlab">Home</span></button><button class="mitem" type="button" data-mtab="account" id="menuAccount"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.4c0-3.5 3.2-5.6 7.2-5.6s7.2 2.1 7.2 5.6"/></svg></span><span class="mlab">My account</span></button><button class="mitem" type="button" data-mtab="info"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.4h16"/><path d="M7.2 20.4v-5.6"/><path d="M12 20.4V6.6"/><path d="M16.8 20.4v-9"/></svg></span><span class="mlab">My progress</span></button><button class="mitem" type="button" data-mtab="settings"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.2h4.4M12.6 7.2H20"/><path d="M4 16.8h7.4M15.6 16.8H20"/><circle cx="10.5" cy="7.2" r="2.1"/><circle cx="13.5" cy="16.8" r="2.1"/></svg></span><span class="mlab">Settings</span></button><button class="mitem" type="button" data-mtab="admin" id="menuAdmin" style="display:none"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 6v5.7c0 4.4-3 7.5-7 9.1-4-1.6-7-4.7-7-9.1V6z"/><path d="m9.1 12.1 2.1 2.1 3.7-3.9"/></svg></span><span class="mlab">Control panel</span></button></div><div class="mgroup"><h4>Lectures</h4><button class="mitem" type="button" data-mtab="ch4"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 4 — Cache Memory</span><span class="mcnt">46</span></button><button class="mitem" type="button" data-mtab="ch12"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 12 — Instruction Sets: Characteristics &amp; Functions</span><span class="mcnt">27</span></button><button class="mitem" type="button" data-mtab="ch13"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 13 — Addressing Modes &amp; Formats</span><span class="mcnt">27</span></button></div><div class="mgroup"><h4>Practice</h4><button class="mitem" type="button" data-mtab="mapping"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="6.2" height="6.2" rx="1.4"/><rect x="14.2" y="14.2" width="6.2" height="6.2" rx="1.4"/><path d="M9.8 6.7h3.6a2 2 0 0 1 2 2v3.6"/></svg></span><span class="mlab">Mapping — the doctor&#39;s example</span><em class="mtag">25%</em></button><button class="mitem" type="button" data-mtab="stack"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.4 8.4 4.4L12 12.2 3.6 7.8z"/><path d="m3.6 12.2 8.4 4.4 8.4-4.4"/><path d="m3.6 16.4 8.4 4.4 8.4-4.4"/></svg></span><span class="mlab">Stack &mdash; postfix conversion</span><em class="mtag">3</em></button><button class="mitem" type="button" data-mtab="solved"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.2h3.4L19.6 8 16 4.4 3.8 16.6z"/><path d="m14.2 6.2 3.6 3.6"/></svg></span><span class="mlab">Problems — worked solutions</span><em class="mtag">50%</em><span class="mcnt">9</span></button><button class="mitem" type="button" data-mtab="final"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.4h6.6l4 4v13.2H6.6z"/><path d="M13.2 3.4v4h4"/><path d="M9.4 12.4h5.2M9.4 16h3.4"/></svg></span><span class="mlab">Doctor’s paper — open final</span><span class="mcnt">23</span></button><button class="mitem" type="button" data-mtab="quiz"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.4h16M4 12h16M4 17.6h9"/><path d="m15.2 17.2 1.9 1.9 3.2-3.6"/></svg></span><span class="mlab">MCQ practice</span><em class="mtag">25%</em><span class="mcnt">63</span></button></div><div class="mgroup"><h4>Review</h4><button class="mitem" type="button" data-mtab="laws"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 4.2H6.8l5.6 7.8-5.6 7.8h10.6"/></svg></span><span class="mlab">Formulas &amp; Rules</span><span class="mcnt">17</span></button><button class="mitem" type="button" data-mtab="basma"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 2.8 5.4 13.6h5.2l-1.4 7.6 8.4-11.4h-5.2z"/></svg></span><span class="mlab">Quick rules</span><span class="mcnt">51</span></button><button class="mitem" type="button" data-mtab="study"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="3.6" width="12.8" height="13.6" rx="2.2"/><path d="M8.2 20.4h8.6a2.6 2.6 0 0 0 2.6-2.6V6.6"/></svg></span><span class="mlab">Flashcards</span></button></div><div class="mgroup"><h4>Platform</h4><button class="mitem" type="button" id="menuShare"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16.4V4.2"/><path d="m7.4 8.8 4.6-4.6 4.6 4.6"/><path d="M4.8 14.6v4.2a1.6 1.6 0 0 0 1.6 1.6h11.2a1.6 1.6 0 0 0 1.6-1.6v-4.2"/></svg></span><span class="mlab">Share the platform</span></button><button class="mitem" type="button" id="menuInstall"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v11.2"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.4 20.4h15.2"/></svg></span><span class="mlab">Install app</span></button><div class="mnote ar" id="menuInstHint" dir="rtl" hidden></div></div></div><div class="mfoot"><span dir="ltr">3 lectures · 63 questions</span></div></aside><button id="menuBtn" class="noprint" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
 <script>window.__EXAMT="2027-01-03T13:00:00+02:00";
 
 var CH = [{"id": "ch4", "title": "Cache Memory"}, {"id": "ch12", "title": "Instruction Sets: Characteristics & Functions"}, {"id": "ch13", "title": "Addressing Modes & Formats"}];
@@ -5112,7 +5159,7 @@ function placeToast(){
     tEl.style.setProperty("bottom",off+"px","important");
   }
 }
-var ML=(function(){try{return localStorage.getItem("csa_lang")||"ar"}catch(e){return "ar"}})();
+var ML="en"; /* the app always opens in English; the AR/EN switch changes it live */
 /* the hero card speaks one language, the same one as the page */
 function setLastText(el,txt){
   var ns=el.childNodes;
@@ -5158,6 +5205,177 @@ try{
   /* the header and the hero are rebuilt by other scripts: keep the language in
      step for the first seconds after load */
   var n=0, iv=setInterval(function(){ langPass(); if(++n>14) clearInterval(iv); },800);
+}catch(e){}
+
+/* ================= one AR/EN switch for the whole app =================
+   The English label of a button, heading or menu row is the key. In Arabic
+   mode every key on the page is swapped for its Arabic text and put back on
+   the way to English. Content that is not a key (the explanation, the
+   questions, the formulas) is never touched. */
+var LANGDICT={
+"Home":"الرئيسية","My account":"حسابي","My Account":"حسابي","Control panel":"لوحة التحكم",
+"Owner":"المالك","My Progress":"تقدمي","Settings":"الإعدادات","Menu":"القائمة",
+"Problems":"المسائل","Study":"المذاكرة","Lectures":"المحاضرات","Review":"المراجعة","Exam":"الامتحان",
+"Practice":"تدريب","Practice questions":"أسئلة تدريب","Open final":"الفاينل الأوبن","OPEN FINAL":"الفاينل الأوبن",
+"hours studied":"ساعة مذاكرة","hint credits":"رصيد التلميحات","Level":"المستوى",
+"Let us start the revision — everything is waiting for you":"يلا نبدأ مراجعة — كل حاجة جاهزة ومستنياك",
+"Sign in to save your progress":"سجّل دخول عشان تقدمك يتحفظ","Your progress is saved to your account":"تقدمك محفوظ على حسابك",
+"Search a word or number…":"دوّر على كلمة أو رقم…","Search a word or number… ":"دوّر على كلمة أو رقم…",
+"Sphinx University":"جامعة سفنكس","Computer Organization & Architecture":"تنظيم وحوسبة الحاسب",
+"Open final: Sunday, Jan 3":"الفاينل الأوبن: الأحد 3 يناير",
+"Student · Level 2 — Faculty of Computer Science & AI, Sphinx University":"طالب · المستوى 2 — كلية علوم الحاسب والذكاء الاصطناعي، جامعة سفنكس",
+"Back":"رجوع","Home":"الرئيسية","Notifications":"الرسائل","Owner":"المالك",
+"tap to open":"اضغط للفتح","tap to close":"اضغط للقفل","Show":"اعرض","Hide":"اخفي",
+"Chapter 4 — Cache Memory":"الفصل 4 — الذاكرة المخبئية",
+"Chapter 12 — Instruction Sets: Characteristics & Functions":"الفصل 12 — مجموعات التعليمات: الخصائص والوظائف",
+"Chapter 13 — Addressing Modes & Formats":"الفصل 13 — أنماط العناوين والصيغ",
+"Mapping — the doctor's example":"الـ Mapping — مثال الدكتور",
+"Stack — postfix conversion":"الـ Stack — تحويل البوستفيكس",
+"Problems — worked solutions":"المسائل — حلول مشروحة",
+"Doctor’s paper — open final":"ورقة الدكتور — الفاينل الأوبن",
+"MCQ practice":"تدريب الاختيار من متعدد","Formulas & Rules":"القوانين والقواعد",
+"Quick rules":"قواعد سريعة","Quick Rules":"قواعد سريعة","Flashcards":"الكروت",
+"Share the platform":"شارك المنصة","Install app":"ثبّت التطبيق","Install the app":"ثبّت التطبيق",
+"My links":"لينكاتي","About this file":"عن الملف ده",
+"How to use it in the last 3 days":"إزاي تستخدمه في آخر 3 أيام",
+"Your numbers":"أرقامك","Your progress, lecture by lecture":"تقدمك محاضرة بمحاضرة",
+"Per chapter":"لكل فصل","Progress":"التقدم","Streak":"أيام متتالية","Flashcards due":"كروت مستحقة",
+"Start here":"ابدأ من هنا","Start":"ابدأ","Finish":"إنهاء","Reset":"تصفير","Clear":"مسح",
+"Show the answer":"اعرض الإجابة","Show the model answer":"اعرض الإجابة النموذجية",
+"Show wrong only":"الغلط بس","Start an exam":"ابدأ امتحان","Open paper":"افتح الورقة",
+"Practice now":"اتدرب دلوقتي","All problems":"كل المسائل","All formulas":"كل القوانين",
+"All rules":"كل القواعد","All questions":"كل الأسئلة","All lectures":"كل المحاضرات",
+"Open":"افتح","Copy link":"انسخ اللينك","Print section":"اطبع القسم","Print all":"اطبع الكل",
+"Save as PDF":"احفظ PDF","Reset progress":"صفّر التقدم","Reset answers":"صفّر الإجابات",
+"Reset all quizzes":"صفّر كل الاختبارات","Appearance":"الشكل","Theme":"الثيم","Light":"فاتح",
+"Dark":"غامق","Text size":"حجم الخط","Animations":"الحركة","Focus mode":"وضع التركيز",
+"Sound and messages":"الصوت والرسائل","Language":"اللغة","Sound":"الصوت","Volume":"مستوى الصوت",
+"Toast messages":"رسائل سريعة","Celebration popups":"احتفالات","Print":"طباعة",
+"Progress on this device":"التقدم على الجهاز ده","About":"حول","Welcome":"أهلاً بيك",
+"Enter platform →":"ادخل المنصة ←","Enter platform":"ادخل المنصة","Cancel":"إلغاء","Close":"إغلاق",
+"Got it":"تمام","Open notifications":"افتح الرسائل","Notifications":"الرسائل",
+"Search a word or number...":"دوّر على كلمة أو رقم...","Search a word or number":"دوّر على كلمة أو رقم",
+"Explanation — in lecture slide order":"الشرح — بترتيب سلايدات المحاضرة",
+"Solved lecture questions":"أسئلة المحاضرة المحلولة",
+"The doctor's mapping example":"مثال الـ Mapping بتاع الدكتور",
+"The doctor's stack example":"مثال الـ Stack بتاع الدكتور",
+"The open final — the doctor’s paper":"الفاينل الأوبن — ورقة الدكتور",
+"Open the final paper":"افتح ورقة الفاينل","Real exam":"امتحان حقيقي","Score":"الدرجة",
+"Chapter 4 formulas":"قوانين الفصل 4","Chapter 12 formulas":"قوانين الفصل 12","Chapter 13 formulas":"قوانين الفصل 13",
+"Chapter 4 questions":"أسئلة الفصل 4","Chapter 12 questions":"أسئلة الفصل 12","Chapter 13 questions":"أسئلة الفصل 13",
+"Chapter 4 rules":"قواعد الفصل 4","Chapter 12 rules":"قواعد الفصل 12","Chapter 13 rules":"قواعد الفصل 13",
+"Share":"شارك","Search":"بحث","Your account":"حسابك","Sign in":"تسجيل الدخول","Sign out":"خروج",
+"Edit":"تعديل","Save":"حفظ","Name":"الاسم","Email":"الإيميل","Gender":"النوع","Student ID":"رقم الطالب"
+};
+var LANGREV={"رجوع":"Back","القائمة":"Menu","الرئيسية":"Home","حسابي":"My account",
+"لوحة التحكم":"Control panel","المالك":"Owner","تقدمي":"My Progress","الإعدادات":"Settings"};
+var LANGPAT=[
+[/^Level (\d+)$/,"المستوى $1"],
+[/^Student · Level (\d+) — Faculty of Computer Science & AI, Sphinx University$/,"طالب · المستوى $1 — كلية علوم الحاسب والذكاء الاصطناعي، جامعة سفنكس"],
+[/^Every account of Eng\. (.+) in one place\.?$/,"كل حسابات $1 في مكان واحد."],
+[/^Every account of (.+) in one place\.?$/,"كل حسابات $1 في مكان واحد."],
+[/^(\d+) hint credits$/,"$1 رصيد التلميحات"]
+];
+var LTRANS=[],LATTR=[],LADIR=[],LKEY="en";
+function langWalk(map){
+  if(!document.body) return;
+  var skip={SCRIPT:1,STYLE:1,TEXTAREA:1,OPTION:1,NOSCRIPT:1,TITLE:1};
+  var usePat=!!(map===LANGDICT);
+  var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),n;
+  while((n=w.nextNode())){
+    var pn=n.parentNode; if(!pn||pn.nodeType!==1||skip[pn.nodeName]) continue;
+    var raw=n.nodeValue; if(!raw) continue;
+    var t=raw.trim(); if(!t) continue;
+    var lead=raw.slice(0,raw.length-raw.replace(/^\s+/,"").length);
+    var tail=raw.slice(raw.replace(/\s+$/,"").length);
+    var out=map[t];
+    if(!out&&usePat){
+      for(var pi=0;pi<LANGPAT.length;pi++){
+        var mm=LANGPAT[pi][0].exec(t);
+        if(mm){ out=String(LANGPAT[pi][1]).replace(/\$(\d)/g,function(_,d){return mm[+d]||"";}); break; }
+      }
+    }
+    if(!out) continue;
+    LTRANS.push({n:n,o:raw});
+    n.nodeValue=lead+out+tail;
+    if(!pn.getAttribute("dir")){ pn.setAttribute("dir","auto"); LADIR.push(pn); }
+  }
+  var els=document.querySelectorAll("[placeholder],[title],[aria-label]");
+  for(var i=0;i<els.length;i++){
+    var el=els[i];
+    ["placeholder","title","aria-label"].forEach(function(a){
+      var v=el.getAttribute(a); if(!v) return;
+      var out2=map[v.trim()]; if(!out2) return;
+      LATTR.push({el:el,a:a,o:v}); el.setAttribute(a,out2);
+    });
+  }
+  var si=document.getElementById("search");
+  if(si){ si.setAttribute("placeholder", (map===LANGDICT) ? "دوّر على كلمة أو رقم…" : "Search a word or number…"); }
+}
+function langRestore(){
+  for(var i=LTRANS.length-1;i>=0;i--){ var x=LTRANS[i]; try{ if(x.n.nodeValue!==x.o) x.n.nodeValue=x.o; }catch(e){} }
+  LTRANS.length=0;
+  for(var j=LATTR.length-1;j>=0;j--){ var y=LATTR[j]; try{ y.el.setAttribute(y.a,y.o); }catch(e){} }
+  LATTR.length=0;
+  for(var k=LADIR.length-1;k>=0;k--){ try{ if(LADIR[k].getAttribute("dir")==="auto") LADIR[k].removeAttribute("dir"); }catch(e){} }
+  LADIR.length=0;
+}
+function langApply(lang){
+  lang=(lang==="ar")?"ar":"en";
+  ML=lang; try{ window.ML=lang; }catch(e){}
+  try{ document.body.setAttribute("data-lang",lang); }catch(e){}
+  try{ document.documentElement.setAttribute("lang",lang==="ar"?"ar":"en"); }catch(e){}
+  try{ langRestore(); }catch(e){}
+  try{ heroLang(); }catch(e){}
+  try{ langPass(); }catch(e){}
+  try{ langWalk(lang==="ar"?LANGDICT:LANGREV); }catch(e){}
+  LKEY=lang;
+  /* the pieces other scripts draw with the language baked in are redrawn */
+  try{ if(typeof hud==="function") hud(); }catch(e){}
+  try{ if(typeof applyUser==="function") applyUser(); }catch(e){}
+  try{ if(typeof renderNotifs==="function") renderNotifs(); }catch(e){}
+  /* a message card that is open right now follows the switch too */
+  try{ var bb=document.getElementById("fbBubble");
+       if(bb&&bb.classList.contains("on")&&window.__fbLastMsg&&window.__fbShowBubble) window.__fbShowBubble(window.__fbLastMsg); }catch(e){}
+  paintLangBtn();
+  try{ if(window.paintSwitches) paintSwitches(); }catch(e){}
+  try{ if(window.renderNotifs) renderNotifs(); }catch(e){}
+  try{ if(window.labelIcons) labelIcons(); }catch(e){}
+  return lang;
+}
+function paintLangBtn(){
+  var b=document.getElementById("langBtn");
+  if(b){ b.textContent=ML==="ar"?"EN":"AR"; b.setAttribute("aria-pressed",ML==="ar"?"true":"false");
+    b.title=ML==="ar"?"Switch to English":"التبديل للعربي"; b.setAttribute("aria-label",b.title); }
+  var seg=document.querySelectorAll("#setLang [data-lang]");
+  for(var i=0;i<seg.length;i++) seg[i].classList.toggle("on", seg[i].getAttribute("data-lang")===ML);
+}
+function makeLangBtn(){
+  try{
+    if(!document.getElementById("langBtn")){
+      var grp=document.querySelector("#menuDrawer .mgroup");
+      if(grp){
+        var row=document.createElement("div"); row.className="langrow"; row.id="langRow";
+        var lab=document.createElement("span"); lab.className="langlab"; lab.textContent="Language / اللغة";
+        var b=document.createElement("button"); b.type="button"; b.id="langBtn"; b.className="langbtn"; b.textContent="AR";
+        b.addEventListener("click",function(){ langApply(ML==="ar"?"en":"ar"); try{ if(window.S&&S.tap) S.tap(); }catch(e){} });
+        row.appendChild(lab); row.appendChild(b);
+        grp.parentNode.insertBefore(row,grp);
+      }
+    }
+  }catch(e){}
+  paintLangBtn();
+}
+try{
+  makeLangBtn();
+  document.addEventListener("DOMContentLoaded",function(){ makeLangBtn(); try{ langApply("en"); }catch(e){} });
+  [400,1200,2600,4200].forEach(function(ms){ setTimeout(function(){ makeLangBtn(); try{ langApply(ML); }catch(e){} },ms); });
+  document.addEventListener("click",function(e){
+    var t=(e.target&&e.target.closest)?e.target.closest("#menuDrawer .mitem,.tab,.gitem,[data-mtab],.pback"):null;
+    if(t) setTimeout(function(){ try{ langApply(ML); }catch(_){} },260);
+  },true);
+  window.applyLang=langApply;
+  window.paintLangBtn=paintLangBtn;
 }catch(e){}
 /* the countdown label carries one language at a time, like the rest of the page */
 (function(){ try{
@@ -8295,7 +8513,8 @@ else setTimeout(boot,0);
         try{ ML=lang }catch(_){}
         try{ renderNotifs() }catch(_){}
         paintSwitches();
-        if(window.toast) toast(lang==="en"?"Messages are now in English":"الرسائل رجعت عربي");
+        try{ if(window.applyLang) window.applyLang(lang); }catch(_){}
+        if(window.toast) toast(lang==="en"?"The app is now in English":"المنصة بقت عربي");
         return;
       }
       var fb=e.target.closest?e.target.closest("[data-font]"):null;
@@ -9759,12 +9978,47 @@ var PHONE_CSS=`
 #ownerCard .infbrand{display:block!important;text-align:center;margin:0 0 14px}
 #ownerCard .infbrand .fulllogo{max-width:250px;width:64%;height:auto;margin:0 auto;display:block}
 #ownerCard .ownrow{display:flex;align-items:center;gap:16px}
-#ownerCard .avwrap{position:relative;width:104px;height:104px;flex:0 0 auto;margin:0}
-#ownerCard .av{width:104px;height:104px;border-radius:50%;overflow:hidden;position:relative}
+#ownerCard .avwrap{position:relative;width:138px;height:138px;flex:0 0 auto;margin:0;display:flex;align-items:center;justify-content:center}
+#ownerCard .av{width:104px;height:104px;border-radius:50%;overflow:hidden;position:relative;z-index:2}
 #ownerCard .ownerphoto{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}
 #ownerCard .infmain{flex:1 1 auto;min-width:0}
+/* decorative layer on his card: aura, gold frame, turning rings, sparkles */
+#ownerCard{overflow:hidden}
+#ownerCard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:0;
+  background:radial-gradient(420px 180px at 12% 0%,rgba(124,156,255,.16),transparent 70%),
+             radial-gradient(340px 200px at 100% 100%,rgba(245,196,81,.14),transparent 72%);
+  animation:ownGlow 7s ease-in-out infinite}
+#ownerCard::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:38%;pointer-events:none;z-index:1;
+  background:linear-gradient(102deg,transparent,rgba(255,255,255,.05),transparent);
+  transform:skewX(-14deg);animation:ownSheen 13s ease-in-out infinite}
+@keyframes ownGlow{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes ownSheen{0%,70%{left:-45%}100%{left:112%}}
+#ownerCard .infbrand,#ownerCard .ownrow{position:relative;z-index:2}
+#ownerCard .infbrand .fulllogo{filter:drop-shadow(0 6px 20px rgba(245,196,81,.30))}
+#ownerCard .avaura{position:absolute;inset:-5px;border-radius:50%;pointer-events:none;z-index:0;opacity:.6;
+  background:conic-gradient(from 0deg,rgba(245,196,81,.75),rgba(124,156,255,.15),rgba(245,196,81,.12),rgba(124,156,255,.70),rgba(245,196,81,.75));
+  filter:blur(10px);animation:auraSpin 18s linear infinite}
+@keyframes auraSpin{to{transform:rotate(360deg)}}
+#ownerCard .avring2{inset:8px}
+#ownerCard .avframe{position:absolute;inset:15px;border-radius:50%;pointer-events:none;z-index:3;
+  box-shadow:0 0 0 2px rgba(245,196,81,.88),0 0 24px rgba(245,196,81,.42),inset 0 0 16px rgba(0,0,0,.30)}
+#ownerCard .avspk{position:absolute;width:6px;height:6px;border-radius:50%;background:#f5c451;z-index:4;pointer-events:none;
+  box-shadow:0 0 10px rgba(245,196,81,.95);animation:spk 3.6s ease-in-out infinite}
+#ownerCard .avspk.s1{top:1px;inset-inline-end:20px}
+#ownerCard .avspk.s2{bottom:8px;inset-inline-start:7px;width:5px;height:5px;animation-delay:1.2s}
+#ownerCard .avspk.s3{top:26px;inset-inline-start:1px;width:4px;height:4px;animation-delay:2.4s;background:#7c9cff;box-shadow:0 0 10px rgba(124,156,255,.95)}
+@keyframes spk{0%,100%{opacity:.20;transform:scale(.75)}50%{opacity:1;transform:scale(1.25)}}
+#ownerCard .avdot{inset-inline-end:12px;bottom:12px;z-index:5}
+#ownerCard .ichip{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease,color .18s ease}
+#ownerCard .ichip:hover{transform:scale(1.045);box-shadow:0 0 16px rgba(245,196,81,.30);border-color:rgba(245,196,81,.55);color:var(--txt)}
+@media (prefers-reduced-motion: reduce){
+  #ownerCard::before,#ownerCard::after,#ownerCard .avaura,#ownerCard .avspk,#ownerCard .avring,#ownerCard .avring2{animation:none!important}
+}
 @media(max-width:560px){#ownerCard{padding:14px 12px 16px}#ownerCard .ownrow{gap:12px;align-items:flex-start}
-  #ownerCard .avwrap,#ownerCard .av{width:82px;height:82px}#ownerCard .infbrand .fulllogo{width:74%}}
+  #ownerCard .avwrap{width:104px;height:104px}#ownerCard .av{width:82px;height:82px}
+  #ownerCard .avframe{inset:11px}#ownerCard .avaura{inset:-4px}#ownerCard .avring2{inset:5px}
+  #ownerCard .avdot{inset-inline-end:9px;bottom:9px}
+  #ownerCard .infbrand .fulllogo{width:74%}}
 .fbsr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 body[data-lang="en"] .clab-ar{display:none!important}
 body[data-lang="ar"] .clab-en{display:none!important}
@@ -9788,8 +10042,10 @@ function buildProfilePages(){
       +'<div class="infhero" id="ownerCard">'
         +'<div class="infbrand"><img class="fulllogo" alt="Sphinx University" src="'+SPHINX_LOGO+'"></div>'
         +'<div class="ownrow">'
-          +'<div class="avwrap"><div class="avring"></div><div class="avring avring2"></div>'
-            +'<div class="av"><img class="ownerphoto" id="ownerAv" alt="Youssef Sobhy" src="'+OWNER_PHOTO+'"></div><span class="avdot">&#10003;</span></div>'
+          +'<div class="avwrap"><div class="avaura"></div><div class="avring"></div><div class="avring avring2"></div>'
+            +'<div class="av"><img class="ownerphoto" id="ownerAv" alt="Youssef Sobhy" src="'+OWNER_PHOTO+'"></div>'
+            +'<span class="avframe"></span><span class="avspk s1"></span><span class="avspk s2"></span><span class="avspk s3"></span>'
+            +'<span class="avdot">&#10003;</span></div>'
           +'<div class="infmain">'
             +'<h2 class="infttl">Owner</h2>'
             +'<div class="infname">Youssef Sobhy</div>'
@@ -10423,7 +10679,7 @@ async function saveCompleteProfile(){
     window.__needsProfile=false;
     profile=prof;
     try{ hydrate(prof||{name:nm,id:idv,gender:g},currentUser.uid); }
-    catch(err){ location.reload(); }
+    catch(err){ try{ softRefresh(); }catch(_){} }
   }catch(err){
     if(btn){ btn.disabled=false; btn.textContent="Save and continue"; }
     if(e) e.textContent="Could not save your details. Check your connection and try again.";
@@ -10453,7 +10709,20 @@ function hydrate(prof,uid){
     }catch(e){}
   }
   try{ sessionStorage.setItem(HYDRATED,uid); }catch(e){}
-  location.reload();
+  softRefresh();
+}
+/* a data change repaints what it touches and leaves the page where it is:
+   the page only moves when he taps a navigation control */
+function softRefresh(){
+  try{ if(window.applyUser) applyUser(); }catch(e){}
+  try{ if(window.applyAvatar) applyAvatar(); }catch(e){}
+  try{ if(window.paintIdentity) paintIdentity(); }catch(e){}
+  try{ if(window.updateProgress) updateProgress(); }catch(e){}
+  try{ if(window.updateScores) updateScores(); }catch(e){}
+  try{ if(window.renderMyProgress) renderMyProgress(); }catch(e){}
+  try{ var a=document.getElementById("fbadmin");
+       if(a&&a.classList.contains("on")&&window.renderAdmin) renderAdmin(); }catch(e){}
+  try{ if(window.applyLang) applyLang(window.ML||"en"); }catch(e){}
 }
 
 let lastPushed="";
@@ -10643,14 +10912,19 @@ window.FB__ownerPhoto=OWNER_PHOTO;
 function initialsOf(n){
   return (String(n||"?").trim().split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0);}).join("").toUpperCase()||"?");
 }
+function bbT(en,ar){ try{ return (window.ML==="ar")?ar:en; }catch(e){ return en; } }
 function senderCard(name,photo,cls,role){
   var n=name||instructorName();
-  var av=photo?('<img class="fbsenderav" src="'+esc(photo)+'" alt="">'):('<span class="fbsenderav">'+esc(initialsOf(n))+'</span>');
-  return '<div class="fbsender '+(cls||"")+'">'+av+'<div class="fbsendertx"><b>'+esc(n)+'</b><span>'+esc(role||"Owner")+'</span></div></div>';
+  var av=photo?('<span class="fbsendwrap"><i class="fsring"></i><img class="fbsenderav" src="'+esc(photo)+'" alt=""></span>')
+              :('<span class="fbsendwrap"><span class="fbsenderav">'+esc(initialsOf(n))+'</span></span>');
+  var _r0=role||"Owner"; if(_r0==="Owner") _r0=bbT("Owner","المالك");
+  var _role=esc(_r0);
+  return '<div class="fbsender '+(cls||"")+'">'+av+'<div class="fbsendertx"><b>'+esc(n)+'</b><span>'+_role+'</span></div></div>';
 }
 window.FB__senderCard=senderCard;
 function showBubble(m){
   if(!m||!m.text) return;
+  try{ window.__fbLastMsg=m; window.__fbShowBubble=showBubble; }catch(e){}
   var el=$("fbBubble");
   if(!el){ el=mk("div","fbbubble"); el.id="fbBubble"; document.body.appendChild(el); }
   var bf=faceOf(m);
@@ -10658,8 +10932,8 @@ function showBubble(m){
     +'<div class="fbbubhead">'+senderCard(bf.name,bf.photo,"","Owner")
     +'<button type="button" class="fbbubx" title="Close">&#10005;</button></div>'
     +'<p class="fbbubtext" dir="auto">'+esc(m.text)+'</p>'
-    +'<div class="fbbubfoot"><button type="button" class="fbbubopen">Open notifications</button>'
-    +'<button type="button" class="fbbubok">Got it</button></div>';
+    +'<div class="fbbubfoot"><button type="button" class="fbbubopen">'+bbT("Open notifications","افتح الرسائل")+'</button>'
+    +'<button type="button" class="fbbubok">'+bbT("Got it","تمام")+'</button></div>';
   var bell=bellEl();
   var w=Math.min(360,window.innerWidth-20);
   var left=12, arrowLeft=w/2-9;
@@ -11814,6 +12088,14 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
     /* test hook: what the admin panel actually calls */
     if(TESTBUILD) window.FB.rawList=async function(){ var r=await S.getDocs(S.collection(db,"users")); var n=0; r.forEach(function(){n++}); return n; };
     if(TESTBUILD) window.FB.rawBlock=async function(uid,status){ await S.updateDoc(S.doc(db,"users",uid),{status:status}); return true; };
+    window.FB.broadcast=async function(text,uids){
+      var sent=0, list=uids||[];
+      for(var i=0;i<list.length;i++){
+        try{ await S.addDoc(S.collection(db,"messages"),{to:list[i],text:text,from:"admin",
+          fromName:(window.FIXED_NAME||instructorName()),fromPhoto:OWNER_PHOTO,createdAt:S.serverTimestamp()}); sent++; }catch(e){}
+      }
+      return sent;
+    };
     if(TESTBUILD) window.FB.rawMsg=async function(uid,text){ var face=await senderFace(); await S.addDoc(S.collection(db,"messages"),{to:uid,text:text,from:"admin",fromName:face.name||instructorName(),fromPhoto:face.photo||OWNER_PHOTO,createdAt:S.serverTimestamp()}); return true; };
     window.FB.openAdmin=openAdmin;
   }catch(e){
@@ -11823,5 +12105,127 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
 })();
 
 </script>
+
+<script id="no-auto-nav">
+/* Nothing the app does on its own may change the page he is on.
+   A page change is allowed only when a tap or key press happened a moment
+   before it; a background save, a snapshot or a timer cannot move him. */
+(function(){
+  try{
+    var lastAct=0;
+    ["pointerdown","mousedown","touchstart","click","keydown"].forEach(function(ev){
+      document.addEventListener(ev,function(){ lastAct=Date.now(); },true);
+    });
+    function install(){
+      var cur=window.setTab;
+      if(!cur||cur.__navGuard) return;
+      var g=function(id,scroll){
+        var now=Date.now(), curTab=(window.state||{}).tab;
+        if(window.__ready && id!==curTab && (now-lastAct)>1000 && !window.__forceTab){
+          try{ window.__blockedNavs=(window.__blockedNavs||0)+1; }catch(e){}
+          return;
+        }
+        return cur(id,scroll);
+      };
+      g.__navGuard=1;
+      window.setTab=g;
+    }
+    install();
+    setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
+  }catch(e){}
+})();
+</script>
+
+<script id="swipe-bubble">
+/* the message card follows his finger and leaves the screen when he flicks it */
+(function(){
+  var el=null, sx=0, sy=0, dx=0, dy=0, drag=false, raf=0;
+  function box(){
+    if(!el||!document.body.contains(el)) el=document.getElementById("fbBubble");
+    return el;
+  }
+  function paint(){
+    raf=0;
+    var ax=Math.abs(dx), ay=Math.abs(dy);
+    var rot=Math.max(-12,Math.min(12,dx/12));
+    el.style.transform="translate("+dx+"px,"+dy+"px) rotate("+rot+"deg)";
+    el.style.opacity=Math.max(.15,1-(Math.max(ax,ay)/300));
+  }
+  function start(x,y){
+    if(!box()) return;
+    drag=true; sx=x; sy=y; dx=0; dy=0;
+    el.classList.add("dragging"); el.style.transition="none";
+    document.addEventListener("mousemove",move,{passive:true});
+    document.addEventListener("touchmove",touchMove,{passive:false});
+    document.addEventListener("mouseup",end,true);
+    document.addEventListener("touchend",end,true);
+    document.addEventListener("touchcancel",end,true);
+  }
+  function touchMove(e){ if(!drag) return; var t=e.touches&&e.touches[0]; if(!t) return;
+    if(Math.abs(t.clientX-sx)>6||Math.abs(t.clientY-sy)>6){ try{ e.preventDefault(); }catch(_){} }
+    move(t); }
+  function move(e){
+    if(!drag) return;
+    var x=(e.touches&&e.touches[0])?e.touches[0].clientX:e.clientX;
+    var y=(e.touches&&e.touches[0])?e.touches[0].clientY:e.clientY;
+    if(x==null||y==null) return;
+    dx=x-sx; dy=y-sy;
+    if(!raf) raf=requestAnimationFrame(paint);
+  }
+  function stopListen(){
+    document.removeEventListener("mousemove",move);
+    document.removeEventListener("touchmove",touchMove);
+    document.removeEventListener("mouseup",end,true);
+    document.removeEventListener("touchend",end,true);
+    document.removeEventListener("touchcancel",end,true);
+  }
+  function end(){
+    if(!drag) return;
+    drag=false; stopListen();
+    if(!el) return;
+    el.classList.remove("dragging");
+    var ax=Math.abs(dx), ay=Math.abs(dy);
+    var away=(ax>90)||(ay>80);
+    el.style.transition="transform .3s cubic-bezier(.2,.9,.25,1),opacity .3s ease";
+    if(away){
+      var tx=ax>90?(dx>0?440:-440):dx*2;
+      var ty=ax>90?dy*2:400;
+      el.style.transform="translate("+tx+"px,"+ty+"px) rotate("+(dx>0?20:-20)+"deg)";
+      el.style.opacity="0";
+      setTimeout(function(){
+        try{ if(window.hideBubble){ window.hideBubble(); } else if(el){ el.classList.remove("on"); } }catch(_){ if(el) el.classList.remove("on"); }
+        if(el){ el.style.transition=""; el.style.transform=""; el.style.opacity=""; }
+      },300);
+    }else{
+      el.style.transform=""; el.style.opacity="";
+      setTimeout(function(){ if(el) el.style.transition=""; },320);
+    }
+  }
+  document.addEventListener("pointerdown",function(e){
+    if(!box()) return;
+    if(!el.classList.contains("on")) return;
+    if(e.target&&e.target.closest&&e.target.closest("button,a")) return;
+    start(e.clientX,e.clientY);
+  },true);
+  document.addEventListener("mousedown",function(e){
+    if(!box()) return;
+    if(!el.classList.contains("on")) return;
+    if(e.target&&e.target.closest&&e.target.closest("button,a")) return;
+    if(!drag) start(e.clientX,e.clientY);
+  },true);
+  document.addEventListener("touchstart",function(e){
+    if(!box()) return;
+    if(!el.classList.contains("on")) return;
+    if(e.target&&e.target.closest&&e.target.closest("button,a")) return;
+    var t=e.touches&&e.touches[0]; if(t) start(t.clientX,t.clientY);
+  },{capture:true,passive:true});
+  document.addEventListener("keydown",function(e){
+    if(e.key==="Escape"&&el&&el.classList.contains("on")){
+      try{ if(window.hideBubble) window.hideBubble(); else el.classList.remove("on"); }catch(_){ el.classList.remove("on"); } }
+  });
+})();
+</script>
+
+
 </body>
 </html>
