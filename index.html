@@ -12147,10 +12147,29 @@ function fbCastLogRender(){
     return;
   }
   host.innerHTML=fbSentRows.map(function(g,i){
+    var readers=0, notYet=[];
+    try{
+      (adminRows||[]).forEach(function(r){
+        var has=(r.readIds||[]).some(function(x){ return (g.ids||[]).indexOf(x)>=0; });
+        if(has) readers++; else notYet.push(r.name||r.email||r.uid);
+      });
+    }catch(e){}
+    var ar=(window.ML==="ar");
+    var rec = g.count ? (readers ? ((ar?"قرأها ":"Read by ")+readers+(ar?" من ":" of ")+g.count)
+                                : (ar?"لسه محدش قراها":"Nobody has read it yet")) : "";
     return '<div class="row" data-g="'+i+'"><span class="t">'+esc(g.text)+'</span>'
-      +'<span class="m">'+esc(g.count+" "+(window.ML==="ar"?"طالب":"students"))+' · '+esc(g.when)+'</span>'
+      +'<span class="m">'+esc(g.count+" "+(ar?"طالب":"students"))+' · '+esc(g.when)+'</span>'
+      +'<span class="rc">'+esc(rec)+(notYet.length?' <button type="button" class="who" data-who="'+i+'">'+(ar?"مين لسه مقراش":"Who has not read it")+'</button>':'')+'</span>'
       +'<button type="button" class="del" data-delg="'+i+'" title="Delete">&#10005;</button></div>';
   }).join("");
+  [].slice.call(host.querySelectorAll("[data-who]")).forEach(function(b){
+    b.onclick=function(){
+      var i=parseInt(b.getAttribute("data-who"),10), g=fbSentRows[i]; if(!g) return;
+      var names=(adminRows||[]).filter(function(r){ return !(r.readIds||[]).some(function(x){ return (g.ids||[]).indexOf(x)>=0; }); })
+        .map(function(r){ return r.name||r.email||r.uid; });
+      try{ toastAdmin((window.ML==="ar"?"لسه مقراش: ":"Not read yet: ")+(names.join(", ")||"—")); }catch(e){}
+    };
+  });
   [].slice.call(host.querySelectorAll("[data-delg]")).forEach(function(b){
     b.onclick=function(){ fbCastDelete(parseInt(b.getAttribute("data-delg"),10)); };
   });
@@ -13776,7 +13795,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2042";
+    var BUILD_ID="2027-01-01.2046";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
