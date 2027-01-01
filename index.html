@@ -8065,7 +8065,9 @@ function give(id){
   if(hasBadge(id))return false;
   G.badges.push(id);save(G);
   var b=BADGES.filter(function(x){return x.id===id})[0];
-  if(b){S.level();celebrate(b.ic,"إنجاز جديد — "+b.t,b.s,"تمام",null)}
+  /* an achievement the admin's numbers earn is still his achievement; only the
+     popup is skipped, so three numbers changed at once do not fire three popups */
+  if(b&&!window.__admApply){S.level();celebrate(b.ic,"إنجاز جديد — "+b.t,b.s,"تمام",null)}
   try{renderBadges()}catch(e){}
   return true;
 }
@@ -8451,6 +8453,38 @@ setInterval(function(){
   try{checkBadges()}catch(e){}
 },30000);
 
+/* ---- the numbers the admin sets on the record ----
+   They are applied here, beside the rule that works out the level and the
+   badges, so a value the admin sets behaves like a value the student earned.
+   Nothing is kept twice: the level and the badges come from the numbers. */
+window.__adminApply=function(changed,adminBadges){
+  try{
+    if(!changed||typeof changed!=="object") changed={};
+    var o={};
+    ["xp","streak","mins","credits"].forEach(function(k){
+      if(changed[k]!=null&&changed[k]!==""&&isFinite(Number(changed[k]))) o[k]=Number(changed[k]);
+    });
+    if(changed.level!=null&&changed.level!==""&&isFinite(Number(changed.level))&&Number(changed.level)>=1){
+      var want=Math.floor(Number(changed.level));
+      var xpNow=(o.xp!=null)?o.xp:(Number(G.xp)||0);
+      var have=levelOf(xpNow), need=levelFloor(want);
+      if(want>have) o.xp=Math.max(xpNow,need);
+      else if(want<have) o.xp=need;
+    }
+    for(var k2 in o) G[k2]=o[k2];
+    if(adminBadges&&adminBadges.length){
+      var cur=G.badges||[], miss=adminBadges.filter(function(b){return cur.indexOf(b)<0;});
+      if(miss.length) G.badges=cur.concat(miss);
+    }
+    save(G);
+    window.__admApply=1;
+    try{ checkBadges(); }catch(e){}
+    window.__admApply=0;
+    try{ hud(); }catch(e){}
+    try{ renderBadges(); }catch(e){}
+    return true;
+  }catch(e){ return false; }
+};
 window.FX={xp:function(n){return addXP(n)},badge:give,confetti:confetti,sound:S,
   credit:creditSpend,earnCredit:creditEarn,credits:credits,mins:function(){return G.mins||0},
   chap:function(){return chapList()},chapRefresh:renderChapProg,
@@ -10851,6 +10885,31 @@ async function loadMessages(){
   }catch(e){}
 }
 let userUnsub=null, msgUnsub=null;
+/* The admin writes into progress.adm on the same document this page already
+   listens to. Only the fields that actually changed are applied, so a number
+   the student earns after the admin's edit is never knocked back down. */
+function applyAdminNumbers(d){
+  try{
+    var pr=(d&&d.progress)||{};
+    var am=(pr.adm&&typeof pr.adm==="object")?pr.adm:null;
+    if(!am) return;
+    var prev=window.__admPrev||null;
+    var changed={}, any=false;
+    ["xp","level","streak","mins","credits","questions"].forEach(function(k){
+      var nowV=am[k];
+      if(nowV==null||nowV==="") return;
+      if(!prev||String(nowV)!==String(prev[k])){ changed[k]=nowV; any=true; }
+    });
+    var adminBadges=(pr.badges&&pr.badges.slice)?pr.badges.filter(function(b){return String(b).indexOf("Admin badge ")===0;}):[];
+    var badgesNew=(!prev)||JSON.stringify(adminBadges)!==JSON.stringify(window.__admBadges||[]);
+    window.__admPrev=Object.assign({},am);
+    window.__admBadges=adminBadges;
+    if(!any&&!badgesNew) return;
+    if(window.__adminApply) window.__adminApply(changed,adminBadges);
+    try{ softRefresh(); }catch(e){}
+  }catch(e){}
+}
+if(TESTBUILD) window.FB__applyAdmin=applyAdminNumbers;
 function onUserSnap(snap){
   try{
     if(!snap.exists()){
@@ -10868,6 +10927,8 @@ function onUserSnap(snap){
        here without a reload */
     profile=d;
     try{ syncRole(); }catch(e){}
+    /* a number the admin set arrives on this snapshot: it lands now, with no reload */
+    try{ applyAdminNumbers(d); }catch(e){}
     if(d.status==="blocked"){ hideGate(); blockedScreen(); }
     else{
       var bb=$("fbblocked");
@@ -11589,7 +11650,7 @@ function openDetail(uid){
       adminRows=adminRows.map(function(x){ return x.uid===r.uid?now:x; });
       toastAdmin("Saved.");
       refreshDetail();
-    }catch(e){ toastAdmin("Could not save the changes."); }
+    }catch(e){ adminFail(e); }
   });
   if($("fbRole")) $("fbRole").addEventListener("click",function(){
     if(!can("promote")||!canTouchRecord(r)){ toastAdmin("You cannot change roles here."); return; }
@@ -11724,10 +11785,26 @@ function quickVal(r,f){
   if(f==="questions") return num(r.questions);
   return num(r[f]);
 }
+function adminFail(e){
+  var c=String((e&&(e.code||e.name))||""), m=String((e&&e.message)||"");
+  var msg="Not saved. ";
+  if(c.indexOf("permission-denied")>=0||m.toLowerCase().indexOf("permission")>=0)
+    msg+="The database refused the change, so nothing was written. The security rules for the project have not been published yet.";
+  else if(c.indexOf("unavailable")>=0||c.indexOf("network")>=0||m.indexOf("offline")>=0)
+    msg+="The connection to the database is down, so nothing was written.";
+  else if(c.indexOf("not-found")>=0)
+    msg+="That student's record is no longer in the database.";
+  else
+    msg+="The database did not accept it"+(m?": "+m.slice(0,120):"")+".";
+  try{ toastAdmin(msg); }catch(x){}
+}
+if(TESTBUILD) window.FB__adminFail=adminFail;
 async function quickSet(r,f,val){
   if(!canTouchRecord(r)){ toastAdmin(isAdminRecord(r)?"The admin profile is a constant.":"You cannot change this account."); return; }
   if(!can(quickPerm(f))){ toastAdmin("You do not have permission to change that."); return; }
   var v=Number(val); if(!isFinite(v)||v<0) v=0;
+  var was={}, wasAdm=Object.assign({},r.adm||{});
+  ["xp","level","streak","days","hours","questions","badges","credits","earned"].forEach(function(k){ was[k]=r[k]; });
   var patch={}, p=(r.raw&&r.raw.progress)||{}, am=Object.assign({},r.adm||{});
   if(f==="hours"){ v=Math.round(v*10)/10; patch["progress.adm.mins"]=Math.round(v*60); am.mins=Math.round(v*60); r.hours=v; }
   else if(f==="questions"){
@@ -11758,7 +11835,13 @@ async function quickSet(r,f,val){
     adminRows=adminRows.map(function(x){ return x.uid===r.uid?r:x; });
     toastAdmin("Saved.");
     openDetail(r.uid);
-  }catch(e){ toastAdmin("Could not save that change."); }
+  }catch(e){
+    /* the panel must never keep a number the database did not take */
+    Object.keys(was).forEach(function(k){ r[k]=was[k]; });
+    r.adm=wasAdm;
+    adminFail(e);
+    try{ refreshDetail(); }catch(x){}
+  }
 }
 function quickRow(r,f,label,step){
   var v=quickVal(r,f);
@@ -12226,7 +12309,7 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.0624";
+    var BUILD_ID="2027-01-01.0627";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
