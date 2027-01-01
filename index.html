@@ -174,7 +174,7 @@ body.light #neb i{opacity:.12}
 .gitem{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;border:1px solid transparent;
   background:rgba(255,255,255,.035);color:var(--txt);font-family:inherit;font-size:12.5px;font-weight:600;
   cursor:pointer;text-align:start;transition:background .18s,border-color .18s,transform .18s}
-.gitem:hover{background:rgba(245,196,81,.13);border-color:var(--tac);transform:translateX(-3px)}
+.gitem:hover{background:rgba(245,196,81,.13);border-color:var(--tac)}
 .gdot{width:6px;height:6px;border-radius:50%;background:var(--tac);box-shadow:0 0 8px var(--tac);flex:none}
 .glab{flex:1;line-height:1.4}
 .gitem .cnt{font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.10);color:var(--dim)}
@@ -375,7 +375,7 @@ table.kv td{padding:8px 10px;border-top:1px solid rgba(126,161,201,.10);color:#d
 /* basma */
 .brow{display:grid;grid-template-columns:34px 1fr;gap:10px;padding:9px 12px;border-radius:12px;
   border:1px solid var(--line);background:rgba(14,22,32,.6);margin-bottom:7px;transition:.18s}
-.brow:hover{background:rgba(20,30,43,.9);border-color:rgba(245,196,81,.35);transform:translateX(-3px)}
+.brow:hover{background:rgba(20,30,43,.9);border-color:rgba(245,196,81,.35)}
 .brow .bn{font-family:var(--mono);font-size:11px;font-weight:800;color:#04121a;background:linear-gradient(140deg,#f5c451,#7c9cff);
   border-radius:8px;display:grid;place-items:center;height:24px;align-self:center}
 .brow .bt{font-size:13px;color:#dbe6f4}
@@ -1189,7 +1189,7 @@ body.light .nbubble .nbh{color:#26364f}
 .nitem{display:flex;gap:11px;padding:13px 14px;border-radius:15px;cursor:pointer;
   border:1px solid var(--line);background:linear-gradient(180deg,rgba(20,29,45,.9),rgba(10,16,26,.94));
   transition:border-color .2s,transform .2s}
-.nitem:hover{transform:translateY(-2px);border-color:rgba(124,156,255,.45)}
+.nitem:hover{border-color:rgba(124,156,255,.45)}
 .nitem .ndot{width:8px;height:8px;border-radius:50%;background:#2a3550;flex:none;margin-top:7px}
 .nitem.unread .ndot{background:#7c9cff;box-shadow:0 0 10px #7c9cff}
 .nitem.unread{border-color:rgba(124,156,255,.34);background:linear-gradient(180deg,rgba(24,34,56,.95),rgba(11,17,30,.96))}
@@ -2471,7 +2471,7 @@ body.light .tblwrap>table>tbody>tr>td:first-child{background:#fff;box-shadow:1px
 /* the swipe hint sits in its own strip under the table, never on top of a row */
 .tblwrap.scrollx,.tblwrap.zscroll{padding-bottom:26px}
 .tblwrap.scrollx::after,.tblwrap.zscroll::after{bottom:4px}
-.tblwrap.scrollx::after{content:"اسحب الجدول ←";position:absolute;inset-inline-end:8px;bottom:6px;
+.tblwrap.scrollx::after{content:"";position:absolute;inset-inline-end:8px;bottom:6px;
   font-size:10.5px;font-weight:800;color:var(--gold);background:rgba(8,13,22,.85);border:1px solid rgba(245,196,81,.35);
   border-radius:99px;padding:2px 8px;pointer-events:none}
 body.light .tblwrap.scrollx::after{background:#fff;color:#8a6a12;border-color:#e2cf94}
@@ -4439,7 +4439,7 @@ body .tblwrap.zscroll>table>tbody>tr>td:first-child{position:sticky;inset-inline
 body.light .tblwrap.zscroll>table>thead>tr>th:first-child,
 body.light .tblwrap.zscroll>table>tbody>tr>td:first-child{background:#fff;box-shadow:1px 0 0 #e6e0f2}
 body .tblwrap.zscroll{box-shadow:inset -18px 0 18px -18px rgba(245,196,81,.55)}
-body .tblwrap.zscroll::after{content:"اسحب الجدول ←";position:absolute;inset-inline-end:8px;bottom:6px;
+body .tblwrap.zscroll::after{content:"";position:absolute;inset-inline-end:8px;bottom:6px;
   font-size:10.5px;font-weight:800;color:#1a1200;background:rgba(245,196,81,.92);border:1px solid rgba(245,196,81,.9);
   padding:2px 8px;border-radius:99px;pointer-events:none;z-index:3}
 body.light .tblwrap.zscroll::after{background:#fff;color:#8a6a12;border-color:#e2cf94}
@@ -12138,7 +12138,7 @@ function adminCard(){
       +'<select id="fbFilter"><option value="all">All</option><option value="active">Active</option><option value="blocked">Blocked</option></select>'
       +'<button type="button" class="fbabtn" id="fbCsv">Export CSV</button>'
     +'</div>'
-    +'<p class="fbaswipe">Swipe the table sideways to see every column</p>'
+    +'<p class="fbaswipe"> sideways to see every column</p>'
     +'<div class="fbatable"><div class="fbathead" id="fbHead"></div><div class="fbarows" id="fbRows"></div></div>'
     +'<div class="fbadetail" id="fbDetail"></div>'
     +'</div>';
@@ -13651,7 +13651,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1724";
+    var BUILD_ID="2027-01-01.1728";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14146,5 +14146,70 @@ body .ptab td.pans,body .ecard .ptab td.pans{border:1px solid rgba(255,255,255,.
   background:rgba(255,255,255,.045)!important;border-radius:11px!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)!important;
   padding:7px 10px!important}
 body.light .ptab td.pans,body.light .ecard .ptab td.pans{background:#fff!important;border-color:rgba(0,0,0,.14)!important;box-shadow:none!important}
+<style id="practice-check">
+.chkbar{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
+.chkbtn{border:1px solid rgba(245,196,81,.5);background:rgba(245,196,81,.12);color:#f5c451;
+  font:inherit;font-weight:800;font-size:12px;padding:7px 14px;border-radius:11px;cursor:pointer}
+.chkbtn:hover{background:rgba(245,196,81,.2)}
+.chkout{font-size:12px;font-weight:800;color:var(--dim)}
+.pin.ok,.pin.bad{border-style:solid!important}
+.pin.ok{border-color:#34d399!important;box-shadow:0 0 0 2px rgba(52,211,153,.18)!important}
+.pin.bad{border-color:#f87171!important;box-shadow:0 0 0 2px rgba(248,113,113,.18)!important}
+.chkfix{display:block;margin-top:4px;font-size:11.5px;font-weight:800;color:#34d399}
+</style>
+<script id="practice-check-js">
+(function(){
+ if(window.__chkReady) return; window.__chkReady=1;
+ function norm(s){
+  return (s||'').replace(/[\u0660-\u0669]/g,function(d){return String(d.charCodeAt(0)-0x660);})
+   .replace(/[\u06F0-\u06F9]/g,function(d){return String(d.charCodeAt(0)-0x6F0);})
+   .replace(/[\u2212\u2013\u2014]/g,'-').replace(/[\u00D7xX]/g,'*')
+   .replace(/\s+/g,'').toLowerCase();
+ }
+ function parts(a){
+  var m=/stack\s*([^\u00B7]*)[\u00B7]\s*output\s*(.*)/i.exec(a||'');
+  return m?[m[1].trim(),m[2].trim()]:null;
+ }
+ function setup(t){
+  if(t.dataset.chk) return; t.dataset.chk='1';
+  var bar=document.createElement('div'); bar.className='chkbar';
+  var btn=document.createElement('button'); btn.type='button'; btn.className='chkbtn';
+  function label(){btn.textContent=(document.documentElement.getAttribute('dir')==='rtl')?'\u062A\u0635\u062D\u064A\u062D':'Check';}
+  label();
+  var out=document.createElement('span'); out.className='chkout';
+  bar.appendChild(btn); bar.appendChild(out);
+  if(t.nextSibling) t.parentNode.insertBefore(bar,t.nextSibling); else t.parentNode.appendChild(bar);
+  btn.addEventListener('click',function(){
+   label();
+   var right=0,total=0;
+   [].forEach.call(t.querySelectorAll('tbody tr'),function(tr){
+    var ins=[].slice.call(tr.querySelectorAll('input.pin,textarea.pin'));
+    var ans=tr.querySelector('td.pans');
+    if(!ins.length||!ans) return;
+    var p=parts(ans.textContent)||[];
+    ins.forEach(function(inp,i){
+     total++;
+     var want=(p[i]!==undefined)?p[i]:'';
+     var good=norm(inp.value)===norm(want);
+     inp.classList.remove('ok','bad'); inp.classList.add(good?'ok':'bad');
+     var old=inp.parentNode.querySelector('.chkfix'); if(old) old.parentNode.removeChild(old);
+     if(!good&&want){var sp=document.createElement('span'); sp.className='chkfix'; sp.textContent=want; inp.parentNode.appendChild(sp);}
+     if(good) right++;
+    });
+   });
+   out.textContent=right+' / '+total;
+  });
+ }
+ function run(){ [].forEach.call(document.querySelectorAll('table.ptab'),setup); }
+ run();
+ window.addEventListener('load',run);
+})();
+</script>
+<style id="table-wrapper-reset">
+/* nothing inside a table or its wrapper may change size or position in any
+   state: hovering a row changes its background and border only */
+.tblwrap,.tblwrap *,.mtab,.mtab *,.gtab,.gtab *,.ptab,.ptab *,table,table *{
+  transform:none!important;scale:1!important;translate:none!important;rotate:none!important}
+</style>
 </body>
 </html>
