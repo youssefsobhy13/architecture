@@ -3826,7 +3826,7 @@ body.light .contcard{background:linear-gradient(160deg,#fff8e6,#fffdf7);border-c
   .hcard{aspect-ratio:auto;min-height:0}
   .hcard .hin{position:relative;height:auto;display:flex;flex-direction:column}
   .hcard .hscene{position:relative;inset:auto;order:2;height:300px;margin-top:6px}
-  .hcard .hscene svg{position:absolute;inset:0;width:196%;height:auto;left:-50%;top:-4%}
+  .hcard .hscene svg{position:absolute;inset:0;width:196%;height:auto;left:auto;right:0;top:-4%}
   .hcard .hcopy{position:static;order:1;left:auto;top:auto;width:auto;padding:20px 18px 4px}
   .hcard h1{font-size:25px}
   .hcard .hsub{font-size:12.5px;max-width:100%}
@@ -3842,7 +3842,7 @@ body.light .contcard{background:linear-gradient(160deg,#fff8e6,#fffdf7);border-c
   .hcard .hbtns{flex-direction:column;align-items:stretch}
   .hcard .hb1,.hcard .hb2{justify-content:center}
   .hcard .hscene{height:250px}
-  .hcard .hscene svg{width:230%;left:-66%;top:-6%}
+  .hcard .hscene svg{width:230%;left:auto;right:0;top:-6%}
 }
 
 /* ============ menu drawer, his language ============ */
@@ -13651,7 +13651,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1641";
+    var BUILD_ID="2027-01-01.1709";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14120,5 +14120,10 @@ body .lexl{display:inline-flex!important;align-items:center!important;width:auto
 .mtab>thead,.mtab>tbody{max-width:100%}
 .mtab,.mtab tr,.mtab td,.mtab th,.mtab:hover,.mtab tr:hover,.mtab td:hover{transform:none!important}
 .mtab tbody tr:hover>td{background:rgba(245,196,81,.06)}
-</style></body>
+</style><style id="bar-shine-off">
+/* the slanted shine on the bar buttons painted a dark wedge across the
+   button next to it: the bar keeps its buttons plain */
+header.topbar .btn::after{display:none!important}
+</style>
+</body>
 </html>

@@ -3,7 +3,7 @@
    when there is no connection, so a new publish shows on the next open.
    The old worker kept a stale copy for up to the HTTP cache window and could
    serve an older build long after a publish. */
-var BUILD = "2027-01-01.1641";
+var BUILD = "2027-01-01.1709";
 var CACHE = "arch-" + BUILD;
 var DOC = "/architecture/index.html";
 var SHELL = [
