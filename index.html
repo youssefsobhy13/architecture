@@ -12536,7 +12536,15 @@ function openDetail(uid){
       await S.updateDoc(S.doc(db,"users",r.uid),built.patch);
       var now=Object.assign({},r,built.view||{});
       adminRows=adminRows.map(function(x){ return x.uid===r.uid?now:x; });
-      toastAdmin("Saved.");
+      /* the message he typed in this row goes out with the save, through the
+         same send path the block uses - one write, one recipient, one query */
+      var fld2=$("fbBlockMsg"), note2=fld2?String(fld2.value||"").trim():"";
+      if(note2){
+        var sent2=await sendNoteTo(r,note2);
+        toastAdmin(sent2?"Saved. Message sent.":"Saved, but the message did not go through.");
+      } else {
+        toastAdmin("Saved.");
+      }
       refreshDetail();
     }catch(e){ adminFail(e); }
   });
@@ -13744,7 +13752,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2016";
+    var BUILD_ID="2027-01-01.2020";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
