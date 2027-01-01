@@ -8551,7 +8551,9 @@ setInterval(function(){
    They are applied here, beside the rule that works out the level and the
    badges, so a value the admin sets behaves like a value the student earned.
    Nothing is kept twice: the level and the badges come from the numbers. */
-window.__adminApply=function(changed,adminBadges){
+window.__adminApply=function(changed,adminBadges,opt){
+    var quiet=!!(opt&&opt.quiet);
+    var fixedSig=(opt&&opt.sig)||null;
   try{
     if(!changed||typeof changed!=="object") changed={};
     var o={};
@@ -8578,6 +8580,9 @@ window.__adminApply=function(changed,adminBadges){
     var won=(window.__admAwarded||[]).slice(); window.__admAwarded=[];
     try{ hud(); }catch(e){}
     try{ renderBadges(); }catch(e){}
+    /* the first snapshot of a stored record is not an edit: the numbers are
+       applied and nothing is announced */
+    if(quiet) return true;
     /* one popup for one edit, naming what arrived: the achievements it earned
        and the numbers it moved. Three achievements are one popup, not three. */
     try{
@@ -8595,10 +8600,15 @@ window.__adminApply=function(changed,adminBadges){
       if(changed.level!=null){ var dlv=dt(levelOf(G.xp),PREV.xp!=null?levelOf(PREV.xp):null);
         if(dlv===null) moved.push(M("المستوى","Level")+" "+levelOf(G.xp));
         else if(dlv!==0) moved.push((dlv>0?"+":"")+dlv+" "+M("مستوى","level")+" · "+M("الآن","now")+" "+levelOf(G.xp)); }
+      /* a study counter ticks by fractions of a minute, so a difference under
+         half a minute is not a change and never prints as "-0.0 hours" */
       if(changed.mins!=null){ var dmn=dt(G.mins||0,PREV.mins);
         var hNow=((G.mins||0)/60).toFixed(1);
-        if(dmn===null) moved.push(hNow+" "+M("ساعة مذاكرة","hours studied"));
-        else if(dmn!==0) moved.push(((dmn>0?"+":"")+(dmn/60).toFixed(1))+" "+M("ساعة","hours")+" · "+M("الآن","now")+" "+hNow); }
+        if(dmn===null){ moved.push(hNow+" "+M("ساعة مذاكرة","hours studied")); }
+        else if(Math.abs(dmn)>=0.5){
+          var dh=(dmn/60).toFixed(1);
+          if(dh!=="0.0"&&dh!=="-0.0") moved.push(((dmn>0?"+":"")+dh)+" "+M("ساعة","hours")+" · "+M("الآن","now")+" "+hNow);
+        } }
       if(changed.credits!=null){ var dc=dt(G.credits==null?0:G.credits,PREV.credits==null?null:(PREV.credits||0));
         var cNow=(G.credits==null?0:G.credits);
         if(dc===null) moved.push(cNow+" "+M("رصيد التلميحات","hint credits"));
@@ -8607,8 +8617,9 @@ window.__adminApply=function(changed,adminBadges){
         if(ds===null) moved.push((G.streak||0)+" "+M("يوم متتابع","day streak"));
         else if(ds!==0) moved.push((ds>0?"+":"")+ds+" "+M("يوم","days")+" · "+M("الآن","now")+" "+(G.streak||0)); }
       if(changed.questions!=null){ var dq=dt(Number(changed.questions),PREV.questions==null?null:Number(PREV.questions));
-        if(dq===null) moved.push(Number(changed.questions)+" "+M("سؤال","questions"));
-        else if(dq!==0) moved.push((dq>0?"+":"")+dq+" "+M("سؤال","questions")+" · "+M("الآن","now")+" "+Number(changed.questions)); }
+        /* no earlier value means no delta, and a line with no delta says
+           nothing - it printed as a bare "18 questions" */
+        if(dq!==null&&dq!==0) moved.push((dq>0?"+":"")+dq+" "+M("سؤال","questions")+" · "+M("الآن","now")+" "+Number(changed.questions)); }
       /* the card names only what the admin actually touched, including the
          fields that are not numbers, and says when something was taken away */
       if(changed.name!=null) moved.push(M("الاسم","Name")+": "+(G.name||""));
@@ -8624,7 +8635,7 @@ window.__adminApply=function(changed,adminBadges){
           lines.push(ar?(bb?bb.t:id):(ENB[id]||id));
         });
         moved.forEach(function(mv){ lines.push(mv); });
-        var sig=JSON.stringify(changed)+"|"+adminBadges.join(",")+"|"+lines.join("~");
+        var sig=fixedSig||(JSON.stringify(changed)+"|"+adminBadges.join(","));
         var st0=(window.admEditState?window.admEditState():{});
         var seen=st0[(window.admEditUid?window.admEditUid():"local")]||null;
         /* one state per edit per student: an edit already seen, or already put
@@ -11679,18 +11690,31 @@ function applyAdminNumbers(d){
     var am=(pr.adm&&typeof pr.adm==="object")?pr.adm:null;
     if(!am) return;
     var prev=window.__admPrev||null;
+    var first=!prev;
     var changed={}, any=false;
     ["xp","level","streak","mins","credits","questions"].forEach(function(k){
       var nowV=am[k];
       if(nowV==null||nowV==="") return;
-      if(!prev||String(nowV)!==String(prev[k])){ changed[k]=nowV; any=true; }
+      if(first){ changed[k]=nowV; return; }
+      if(String(nowV)!==String(prev[k])){ changed[k]=nowV; any=true; }
     });
     var adminBadges=(pr.badges&&pr.badges.slice)?pr.badges.filter(function(b){return String(b).indexOf("Admin badge ")===0;}):[];
-    var badgesNew=(!prev)||JSON.stringify(adminBadges)!==JSON.stringify(window.__admBadges||[]);
+    /* one edit, one signature: it is built from the values the admin stored
+       and his badges, so drift in a recomputed difference can never invent a
+       new signature and resurrect a card he already dismissed */
+    var sig="adm|"+JSON.stringify(am)+"|"+JSON.stringify(adminBadges);
+    if(first){
+      window.__admPrev=Object.assign({},am);
+      window.__admBadges=adminBadges;
+      if(window.__adminApply) window.__adminApply(changed,adminBadges,{quiet:true,sig:sig});
+      try{ softRefresh(); }catch(e){}
+      return;
+    }
+    var badgesNew=JSON.stringify(adminBadges)!==JSON.stringify(window.__admBadges||[]);
     window.__admPrev=Object.assign({},am);
     window.__admBadges=adminBadges;
     if(!any&&!badgesNew) return;
-    if(window.__adminApply) window.__adminApply(changed,adminBadges);
+    if(window.__adminApply) window.__adminApply(changed,adminBadges,{sig:sig});
     try{ softRefresh(); }catch(e){}
   }catch(e){}
 }
@@ -13929,7 +13953,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2100";
+    var BUILD_ID="2027-01-01.2130";
     window.BUILD_ID=BUILD_ID;
     /* ---------- never show him an older build than the server has ----------
        His phone can keep serving a page the service worker saved before a
