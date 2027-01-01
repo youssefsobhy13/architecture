@@ -9181,6 +9181,112 @@ window.REC={tabs:function(){return R.tabs},last:function(){return R.last},apply:
   document.addEventListener('DOMContentLoaded',function(){try{window.mobileTables()}catch(e){}});
 })();
 </script>
+<script id="pt-scroll-fix-js">
+/* One rule for the whole platform: the document never scrolls sideways, the
+   table does. Every .ptwrap gets a shell that holds the edge fade, its
+   ancestors are stopped from stretching, and its held first column is painted
+   with the card's own colour so nothing shows through it. */
+(function(){
+  function opaqueBg(el){
+    var e=el;
+    while(e&&e!==document.documentElement){
+      var c='';
+      try{ c=getComputedStyle(e).backgroundColor||''; }catch(x){}
+      if(c&&c!=='rgba(0, 0, 0, 0)'&&c!=='transparent') return c;
+      e=e.parentNode;
+    }
+    try{ return getComputedStyle(document.body).backgroundColor||'#0b1220'; }catch(x){ return '#0b1220'; }
+  }
+  function isRTL(el){ try{ return getComputedStyle(el).direction==='rtl'; }catch(e){ return false; } }
+  function stopStretch(w){
+    var e=w.parentNode;
+    while(e&&e!==document.documentElement&&e!==document.body){
+      try{ e.style.minWidth='0'; e.style.maxWidth='100%'; }catch(x){}
+      e=e.parentNode;
+    }
+  }
+  function shellOf(w){
+    var p=w.parentNode;
+    if(p&&p.classList&&p.classList.contains('ptshell')) return p;
+    var sh=document.createElement('div');
+    sh.className='ptshell';
+    p.insertBefore(sh,w);
+    sh.appendChild(w);
+    return sh;
+  }
+  function paintSticky(w,bg){
+    var cells=w.querySelectorAll('tr>*:first-child');
+    for(var i=0;i<cells.length;i++){
+      try{ cells[i].style.setProperty('background',bg,'important'); }catch(e){}
+    }
+  }
+  function wire(w,sh){
+    if(sh.__ptw) return;
+    sh.__ptw=1;
+    function upd(){
+      var max=w.scrollWidth-w.clientWidth;
+      var x=Math.abs(w.scrollLeft||0);
+      sh.classList.toggle('more-r', max>4 && x<max-4);
+      sh.classList.toggle('more-l', max>4 && x>4);
+    }
+    w.addEventListener('scroll',upd,{passive:true});
+    sh.__ptupd=upd;
+    upd();
+  }
+  function fixAll(){
+    var ws=document.querySelectorAll('.ptwrap');
+    for(var i=0;i<ws.length;i++){
+      var w=ws[i];
+      stopStretch(w);
+      var sh=shellOf(w);
+      var bg=opaqueBg(sh.parentNode||w.parentNode||w);
+      try{
+        sh.style.setProperty('--fadecol',bg);
+        var rtl=isRTL(w);
+        sh.style.setProperty('--fdir',rtl?'left':'right');
+        sh.style.setProperty('--fdir2',rtl?'right':'left');
+      }catch(e){}
+      paintSticky(w,bg);
+      wire(w,sh);
+      try{ if(sh.__ptupd) sh.__ptupd(); }catch(e){}
+    }
+    /* nothing anywhere may be wider than the page */
+    try{
+      var doc=document.documentElement;
+      if(doc.scrollWidth>doc.clientWidth+1){
+        var bad=[],all=document.querySelectorAll('body *');
+        for(var k=0;k<all.length;k++){
+          var el=all[k];
+          if(el.closest&&el.closest('.ptwrap')) continue;
+          var r=el.getBoundingClientRect();
+          if(r.width>doc.clientWidth+2) bad.push(el);
+        }
+        for(var b=0;b<bad.length;b++){ try{ bad[b].style.maxWidth='100%'; }catch(e){} }
+      }
+    }catch(e){}
+  }
+  window.ptScrollFix=fixAll;
+  try{ fixAll(); }catch(e){}
+  document.addEventListener('DOMContentLoaded',function(){ try{fixAll();}catch(e){} });
+  [300,900,2000,4000].forEach(function(ms){ setTimeout(function(){ try{fixAll();}catch(e){} },ms); });
+  var t=null;
+  function later(){ clearTimeout(t); t=setTimeout(function(){ try{fixAll();}catch(e){} },250); }
+  window.addEventListener('resize',later);
+  window.addEventListener('orientationchange',later);
+  /* every tab change, every language change, every theme change */
+  try{
+    var st=window.setTab;
+    if(typeof st==='function'&&!st.__ptfix){
+      var wr=function(){ var r=st.apply(this,arguments); setTimeout(function(){ try{fixAll();}catch(e){} },120); return r; };
+      wr.__ptfix=1; window.setTab=wr;
+    }
+  }catch(e){}
+  try{
+    new MutationObserver(later).observe(document.documentElement,{attributes:true,attributeFilter:["lang","dir","class"]});
+    new MutationObserver(later).observe(document.body,{attributes:true,attributeFilter:["class","data-lang"]});
+  }catch(e){}
+})();
+</script>
 
 <script id="paper-solve-js">
 (function(){
@@ -13823,7 +13929,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2050";
+    var BUILD_ID="2027-01-01.2100";
     window.BUILD_ID=BUILD_ID;
     /* ---------- never show him an older build than the server has ----------
        His phone can keep serving a page the service worker saved before a
@@ -14569,6 +14675,40 @@ main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
 body.light .ptwrap th:first-child,body.light .ptwrap td:first-child{background:#fff}
 .ptwrap, .ptwrap *{transform:none!important;scale:1!important}
 @media print{.ptwrap{overflow:visible}}
+</style>
+<style id="ptwrap-scrollfix2">
+/* a wide child anywhere is clipped to its own box, never to the page */
+pre,code{max-width:100%}
+pre{overflow-x:auto}
+@media print{html,body{overflow-x:visible!important}}
+</style>
+<style id="ptwrap-scrollfix">
+/* The page must never move sideways: only the table scrolls. A wide table was
+   stretching its parents until the document itself was wider than the phone,
+   so a swipe moved the whole page instead of the table. */
+html,body{max-width:100%!important}
+@supports (overflow:clip){ html,body{overflow-x:clip!important} }
+@supports not (overflow:clip){ html,body{overflow-x:hidden!important} }
+.ptwrap{position:relative!important;max-width:100%!important;min-width:0!important;
+  overflow-x:auto!important;overflow-y:visible!important;overscroll-behavior-x:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  scrollbar-width:thin;scrollbar-color:rgba(245,196,81,.55) transparent}
+.ptwrap::-webkit-scrollbar{height:6px}
+.ptwrap::-webkit-scrollbar-track{background:rgba(255,255,255,.07);border-radius:99px}
+.ptwrap::-webkit-scrollbar-thumb{background:rgba(245,196,81,.55);border-radius:99px}
+/* the shell carries the fade, so the fade stays still while the table slides */
+.ptshell{position:relative;display:block;max-width:100%;min-width:0}
+.ptshell::after,.ptshell::before{content:"";position:absolute;top:0;bottom:0;width:26px;pointer-events:none;
+  opacity:0;transition:opacity .18s ease;z-index:3}
+.ptshell::after{inset-inline-end:0;background:linear-gradient(to var(--fdir,right),transparent,var(--fadecol,#0b1220))}
+.ptshell::before{inset-inline-start:0;background:linear-gradient(to var(--fdir2,left),transparent,var(--fadecol,#0b1220))}
+.ptshell.more-r::after{opacity:1}
+.ptshell.more-l::before{opacity:1}
+/* the held first column is opaque, so the cells sliding under it never show
+   through, and it carries a hairline so the edge reads as an edge */
+.ptwrap table tr>*:first-child{box-shadow:1px 0 0 rgba(255,255,255,.07),10px 0 12px -10px rgba(0,0,0,.9)!important}
+body.light .ptwrap table tr>*:first-child{box-shadow:1px 0 0 rgba(0,0,0,.09),10px 0 12px -10px rgba(0,0,0,.3)!important}
+@media print{.ptshell::after,.ptshell::before{display:none!important}}
 </style>
 <style id="ptwrap-nested">
 /* A table that sits inside a wrapper inside .ptwrap is still a table on a
