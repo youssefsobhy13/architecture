@@ -12214,7 +12214,8 @@ function adminStats(){
   var rows=adminRows||[];
   var now=Date.now(), live=0;
   rows.forEach(function(r){
-    var t=r.lastSeenMs||(r.lastSeen&&r.lastSeen.toMillis?r.lastSeen.toMillis():0);
+    var ls=r.lastSeen, t=r.lastSeenMs||0;
+    if(!t&&ls){ t = ls.toMillis?ls.toMillis():(ls.getTime?ls.getTime():Date.parse(ls)||0); }
     if(t&&(now-t)<120000) live++;
   });
   return {
@@ -12232,6 +12233,10 @@ function renderSummary(){
   el.innerHTML=[[st.total,"Accounts"],[st.online,"On the platform now"],[st.today,"Signed in today"],[st.blocked,"Blocked"],[st.questions,"Questions answered"],[st.avgXp,"Average XP"]]
     .map(function(pair){ return [pair[0],ADMT(pair[1])]; })
     .map(function(x){ return '<div class="fbasumc"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join("");
+  var we=window.__lastSaveError;
+  el.innerHTML += we
+    ? '<div class="fbasumc fbasumwarn"><b>!</b><span>'+ADMT("Last write refused")+": "+we.what+" ("+we.code+")</span></div>"
+    : '';
 }
 function avatarBlock(r){
   /* his admin photo is the framed, check-badged version everywhere it renders */
@@ -13676,7 +13681,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1814";
+    var BUILD_ID="2027-01-01.1820";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14271,5 +14276,19 @@ main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
 
 
 </style>
+<script id="panel-live-refresh">
+/* the control panel's numbers recompute on their own, so presence falls back
+   and new arrivals appear without a refresh */
+(function(){
+  if(window.__panelLive) return; window.__panelLive=1;
+  setInterval(function(){
+    try{
+      var a=document.getElementById("fbadmin");
+      if(!a||!a.classList.contains("on")) return;
+      if(typeof renderSummary==="function") renderSummary();
+    }catch(e){}
+  },30000);
+})();
+</script>
 </body>
 </html>
