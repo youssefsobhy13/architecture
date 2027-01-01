@@ -3072,6 +3072,84 @@ body.light .setgroup>h3{background:rgba(160,110,20,.06)}
 #auth:not([data-edit="1"]) .authcard{pointer-events:auto!important;width:min(430px,100%)}
 #auth:not([data-edit="1"]) .authlogo{display:flex!important}
 body.authopen{overflow:hidden!important}
+/* ---- Firebase accounts: gate, blocked, messages, admin ---- */
+.fbgate{position:fixed;inset:0;z-index:9600;display:none;align-items:center;justify-content:center;padding:18px;
+  background:radial-gradient(80% 60% at 50% 0%,rgba(245,196,81,.16),transparent 60%),rgba(4,8,14,.96);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.fbgate.on{display:flex}
+.fbcard{width:min(430px,100%);max-height:calc(100vh - 36px);overflow:auto;border-radius:20px;padding:22px 20px 18px;
+  background:linear-gradient(180deg,#0d1728,#070b13);border:1px solid rgba(245,196,81,.28);
+  box-shadow:0 40px 90px -40px #000,inset 0 1px 0 rgba(255,255,255,.05);color:#e8eefc}
+.fblogo{text-align:center;font-weight:900;letter-spacing:.22em;font-size:15px;color:#f5c451;margin:2px 0 14px}
+.fblogo span{display:block;letter-spacing:.3em;font-size:9.5px;color:#9fb0cc;margin-top:3px}
+.fbtabs{display:flex;gap:6px;background:rgba(255,255,255,.04);padding:4px;border-radius:12px;margin-bottom:14px}
+.fbtab{flex:1;padding:9px 8px;border:0;border-radius:9px;background:transparent;color:#9fb0cc;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.fbtab.on{background:linear-gradient(135deg,#f5c451,#ffd980);color:#1a1200}
+.fbpane{display:none;flex-direction:column;gap:11px}
+.fbpane.on{display:flex}
+.fbpane label{display:grid;gap:6px;font-size:11.5px;font-weight:800;color:#9fb0cc}
+.fbpane input{width:100%;padding:11px 12px;border-radius:11px;border:1px solid rgba(245,196,81,.3);
+  background:rgba(255,255,255,.05);color:#eef3ff;font:inherit;font-size:14px}
+.fbpane input:focus{outline:none;border-color:rgba(245,196,81,.8);box-shadow:0 0 0 3px rgba(245,196,81,.14)}
+.fbidrow{display:flex;gap:8px;align-items:center}
+.fbprefix{flex:none;padding:11px 10px;border-radius:11px;background:rgba(245,196,81,.12);color:#f5c451;font-weight:900;font-size:13px}
+.fbseg{display:flex;gap:6px}
+.fbseg button{flex:1;padding:9px;border-radius:10px;border:1px solid rgba(245,196,81,.25);background:rgba(255,255,255,.04);color:#cbd6ea;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.fbseg button.on{background:linear-gradient(135deg,#f5c451,#ffd980);color:#1a1200;border-color:transparent}
+.fbg{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:11px;margin-bottom:10px;
+  border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#fff;color:#1b2333;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.fbg:disabled{opacity:.6;cursor:default}
+.fbor{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:#7d8aa3;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.fbor:before,.fbor:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+.fboffline{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9400;display:none;align-items:center;gap:10px;
+  padding:8px 12px;border-radius:999px;border:1px solid rgba(245,196,81,.4);background:rgba(8,12,20,.96);color:#f5c451;
+  font-size:11.5px;font-weight:800;box-shadow:0 20px 44px -24px #000}
+.fboffline.on{display:flex}
+.fboffline button{border:0;border-radius:999px;padding:5px 10px;background:rgba(245,196,81,.16);color:#f5c451;font:inherit;font-size:11px;font-weight:900;cursor:pointer}
+.fbfinish{margin:0 0 6px;font-size:12px;line-height:1.7;color:#9fb0cc;text-align:center}
+.fbbtn{margin-top:4px;padding:12px;border-radius:12px;border:0;background:linear-gradient(135deg,#f5c451,#ffd980);
+  color:#1a1200;font:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
+.fbbtn:disabled{opacity:.55;cursor:default}
+.fberr{min-height:16px;margin:10px 0 0;color:#ff9a8a;font-size:12px;font-weight:700;text-align:center}
+body.fblockedpage{overflow:hidden!important}
+.fbblocked{position:fixed;inset:0;z-index:9800;display:none;align-items:center;justify-content:center;padding:20px;
+  background:rgba(4,8,14,.97);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fbblocked.on{display:flex}
+.fbbcard{max-width:420px;text-align:center;padding:26px 22px;border-radius:18px;border:1px solid rgba(255,120,110,.35);
+  background:linear-gradient(180deg,#1a1016,#0a0a10);color:#f2f5fb}
+.fbbt{font-size:18px;font-weight:900;color:#ff9a8a;margin-bottom:8px}
+.fbbm{font-size:13px;line-height:1.8;color:#c9d3e6;margin:0 0 16px}
+.fbbtn{padding:11px 18px;border-radius:11px;border:1px solid rgba(245,196,81,.4);background:rgba(245,196,81,.1);
+  color:#f5c451;font:inherit;font-size:13px;font-weight:900;cursor:pointer}
+.fbmsgs{position:fixed;right:16px;bottom:16px;z-index:9500;display:none;flex-direction:column;gap:8px;
+  width:min(360px,calc(100vw - 32px));padding:14px;border-radius:16px;border:1px solid rgba(245,196,81,.35);
+  background:linear-gradient(180deg,#0d1728,#070b13);box-shadow:0 30px 70px -30px #000;color:#e8eefc}
+.fbmsgs.on{display:flex}
+.fbmh{font-size:12px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#f5c451}
+.fbmrow p{margin:0;font-size:13px;line-height:1.8;color:#dfe7f6}
+.fbmf{display:flex;justify-content:flex-end}
+.fbmf .fbbtn{margin:0;padding:9px 14px;font-size:12px}
+.fbadmin{position:fixed;inset:0;z-index:9700;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,14,.9)}
+.fbadmin.on{display:flex}
+.fbacard{width:min(760px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;border-radius:18px;
+  border:1px solid rgba(245,196,81,.3);background:linear-gradient(180deg,#0d1728,#070b13);color:#e8eefc;overflow:hidden}
+.fbah{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.fbaClose{border:0;background:transparent;color:#9fb0cc;font-size:16px;cursor:pointer}
+.fbalist{flex:1;overflow:auto;padding:8px 10px;display:flex;flex-direction:column;gap:8px}
+.fbarow{padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.fbar1{display:flex;gap:10px;align-items:baseline;font-size:13px}
+.fbar1 span{color:#9fb0cc;font-size:11.5px}
+.fbar2{display:flex;flex-wrap:wrap;gap:10px;margin-top:5px;font-size:11.5px;color:#b9c6dc}
+.fbar3{display:flex;gap:8px;align-items:center;margin-top:8px}
+.fbast{font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px}
+.fbast.ok{background:rgba(80,220,140,.14);color:#5fe0a0}
+.fbast.bad{background:rgba(255,120,110,.16);color:#ff9a8a}
+.fbabtn{padding:7px 12px;border-radius:9px;border:1px solid rgba(245,196,81,.4);background:rgba(245,196,81,.12);color:#f5c451;font:inherit;font-size:11.5px;font-weight:900;cursor:pointer}
+.fbabtn.ghost{background:transparent;border-color:rgba(255,255,255,.16);color:#cbd6ea}
+.fbamsg{display:flex;gap:8px;padding:12px;border-top:1px solid rgba(255,255,255,.08)}
+.fbamsg input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(245,196,81,.3);background:rgba(255,255,255,.05);color:#eef3ff;font:inherit;font-size:13px}
+.fbamsg .fbbtn{margin:0;padding:10px 16px;font-size:12.5px}
+
 #focusbar{display:none;position:fixed;left:50%;transform:translateX(-50%);
   bottom:calc(14px + env(safe-area-inset-bottom));z-index:620;width:max-content;
   max-width:min(560px,calc(100vw - 20px));align-items:center;gap:12px;padding:10px 12px;
@@ -3794,6 +3872,16 @@ body.light .idrow .idfix{background:rgba(176,142,58,.14);border-color:rgba(176,1
 #panel-final .fqcard.mq:not(.show-ans) .fqo.ok .k{
   background:rgba(255,255,255,.07);color:var(--dim)}
 #panel-final .fqcard.mq:not(.show-ans) .fqwhy{display:none}
+/* the paper's questions are solvable: pick an option, get right or wrong plus the reason */
+#panel-final .fqcard.mq:not(.show-ans):not(.answered) .fqo{cursor:pointer;transition:border-color .18s,background .18s}
+#panel-final .fqcard.mq:not(.show-ans):not(.answered) .fqo:hover{border-color:rgba(245,196,81,.5);background:rgba(245,196,81,.06)}
+#panel-final .fqcard.mq.answered .fqo{pointer-events:none}
+#panel-final .fqcard.mq.answered:not(.show-ans) .fqwhy{display:block}
+#panel-final .fqcard.mq.answered:not(.show-ans) .fqo.ok{border-color:rgba(80,220,140,.55);background:rgba(80,220,140,.12);color:var(--txt);font-weight:700}
+#panel-final .fqcard.mq.answered:not(.show-ans) .fqo.ok .k{background:var(--ok);color:#04121a}
+#panel-final .fqcard.mq .fqo.bad{border-color:rgba(255,120,110,.6)!important;background:rgba(255,120,110,.13)!important;color:#ffb4a8!important}
+#panel-final .fqcard.mq .fqo.bad .k{background:rgba(255,120,110,.85)!important;color:#2a0b08!important}
+#panel-final .fqcard.mq.answered .paperans{opacity:.85}
 #panel-final .fqcard.mq:not(.show-ans) .fqans{display:none}
 body.light #panel-final .fqcard.mq:not(.show-ans) .fqo.ok{color:#33475f}
 .paperans{margin-top:10px;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:11px;cursor:pointer;
@@ -4530,6 +4618,9 @@ var VL_URL="https://docs.google.com/forms/d/e/1FAIpQLSfF88rEMgvlHx09RmawfbmpWxSh
 var VL_NAME="entry.1983596087", VL_ID="entry.2138274068", VL_GENDER="entry.919219601";
 var VL_XP="entry.2007520794", VL_LVL="entry.985138758", VL_STREAK="entry.1028564767",
     VL_MCQ="entry.1398644334", VL_HOURS="entry.2693832", VL_BADGES="entry.130489860";
+/* EMAIL COLUMN: paste the form's entry id here when he adds the question.
+   Leave it empty and the submission goes out exactly as it does today. */
+var VL_EMAIL="entry.339921870";
 var _vlSession={};
 function vlGender(g){ return g==="m"?"ذكر":(g==="f"?"أنثى":""); }
 /* the same numbers the page shows the student, read from the same state */
@@ -4554,10 +4645,12 @@ function vlStats(){
   }catch(e){}
   return out;
 }
-function vlSendVisit(name,id,gender){
+function vlSendVisit(name,id,gender,email){
   try{
     name=(name||"").trim(); id=(id||"").trim();
     var gen=vlGender(gender);
+    var em=(email||"").trim();
+    if(!em){ try{ var cu=window.FB&&window.FB.current&&window.FB.current(); if(cu&&cu.email) em=cu.email; }catch(e){} }
     if(!name||!id||!gen) return;
     var key=name+"|"+id+"|"+gen;
     if(_vlSession[key]) return;
@@ -4567,6 +4660,7 @@ function vlSendVisit(name,id,gender){
     var pairs=[[VL_NAME,name],[VL_ID,id],[VL_GENDER,gen],
       [VL_XP,st.xp],[VL_LVL,st.level],[VL_STREAK,st.streak],
       [VL_MCQ,st.mcq],[VL_HOURS,st.hours],[VL_BADGES,st.badges]];
+    if(VL_EMAIL&&em) pairs.push([VL_EMAIL,em]);
     try{ var us=new URLSearchParams(); for(var pi=0;pi<pairs.length;pi++) us.append(pairs[pi][0],pairs[pi][1]); body=us.toString(); }
     catch(e){ body=pairs.map(function(pp){return encodeURIComponent(pp[0])+"="+encodeURIComponent(pp[1]);}).join("&"); }
     fetch(VL_URL,{method:"POST",mode:"no-cors",credentials:"omit",keepalive:true,
@@ -4690,11 +4784,11 @@ function initAuth(){
     try{ paintAuthGo(); }catch(e){}
   };
   byId("auId").onpaste=function(e){ e.preventDefault(); var t=((e.clipboardData||window.clipboardData).getData("text")||"").replace(/[^0-9]/g,"").slice(0,3); this.value=t; try{ paintAuthGo(); }catch(err){} };
-  if(!USER && !seenWelcome()){
+  if(!USER && !seenWelcome() && !(window.FB&&window.FB.configured)){
     setTimeout(function(){ if(!USER) openAuth(false, true); }, 3000);
   }
   var _raw=rawUser();
-  if(_raw && !reauthSeen()){
+  if(_raw && !reauthSeen() && !(window.FB&&window.FB.configured)){
     setTimeout(function(){
       try{
         var r=rawUser();
@@ -5629,7 +5723,7 @@ function p2(n){return (n<10?"0":"")+n}
 function todayKey(){var d=new Date();return d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate())}
 function stLoad(){try{var o=JSON.parse(localStorage.getItem(SK)||"{}");
   ST.srs=o.srs||{};ST.read=o.read||{};ST.days=o.days||{};ST.streak=o.streak||0;ST.last=o.last||"";ST.font=o.font||100;
-  ST.answers=o.answers||{}}catch(e){}}
+  ST.answers=o.answers||{};ST.fq=o.fq||{}}catch(e){}}
 function stSave(){try{localStorage.setItem(SK,JSON.stringify(ST))}catch(e){}}
 function dayRec(){var k=todayKey();if(!ST.days[k])ST.days[k]={cards:0,q:0,parts:0};return ST.days[k]}
 function touch(){var k=todayKey();dayRec();
@@ -8013,6 +8107,48 @@ window.REC={tabs:function(){return R.tabs},last:function(){return R.last},apply:
 })();
 </script>
 
+<script id="paper-solve-js">
+(function(){
+  /* the doctor's paper behaves like the quiz: every question starts empty, the
+     student picks an option, gets right or wrong plus the reason, and the
+     "Show the answer" button still reveals everything on demand. */
+  function cards(){
+    var p=document.getElementById("panel-final"); if(!p) return [];
+    return [].slice.call(p.querySelectorAll(".fqcard.mq"));
+  }
+  function keyOf(c){ var i=cards().indexOf(c); return "fq"+i; }
+  function store(){ try{ if(!ST.fq) ST.fq={}; stSave(); }catch(e){} }
+  function paint(c,pick){
+    var opts=[].slice.call(c.querySelectorAll(".fqo"));
+    var okIdx=-1;
+    opts.forEach(function(o,i){ if(o.classList.contains("ok")) okIdx=i; o.classList.remove("bad","pick"); });
+    c.classList.add("answered");
+    if(pick!=null&&pick>=0){
+      if(pick!==okIdx) opts[pick].classList.add("bad","pick");
+      else opts[pick].classList.add("pick");
+    }
+    try{ if(!ST.fq) ST.fq={}; ST.fq[keyOf(c)]={ok:pick===okIdx,pick:pick}; stSave(); }catch(e){}
+  }
+  function restore(){
+    try{ if(!ST.fq) return; }catch(e){ return; }
+    cards().forEach(function(c){
+      var rec=ST.fq[keyOf(c)];
+      if(rec&&rec.pick!=null){ paint(c,rec.pick); }
+    });
+  }
+  document.addEventListener("click",function(e){
+    var o=e.target&&e.target.closest?e.target.closest("#panel-final .fqcard.mq .fqo"):null;
+    if(!o) return;
+    var c=o.closest(".fqcard.mq"); if(!c) return;
+    if(c.classList.contains("answered")||c.classList.contains("show-ans")) return;
+    var opts=[].slice.call(c.querySelectorAll(".fqo"));
+    paint(c,opts.indexOf(o));
+  },false);
+  function boot(){ restore(); }
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(boot,400) });
+  else setTimeout(boot,400);
+})();
+</script>
 <script id="paper-reveal-js">
 (function(){
   /* the reveal button for the doctor's paper.
@@ -8844,6 +8980,492 @@ body.light #shareCard .shnote{color:#33475f}
   function later(){setTimeout(function(){try{build();}catch(e){}},2400);}
   if(document.readyState==='complete') later();
   else window.addEventListener('load',later);
+})();
+
+</script>
+<script type="module">
+/* ================= Firebase: accounts, progress, messages, admin =================
+   Loaded as a module. Everything the inline page needs is exposed on window.FB,
+   so the existing non-module code keeps working unchanged. If the CDN is
+   unreachable the import fails quietly and the page stays on its local copy. */
+const FB_CFG = {
+  apiKey: "AIzaSyCtNualJLxHbJ26B7xPUsni3mn1YomID-E",
+  authDomain: "my-server-arc.firebaseapp.com",
+  projectId: "my-server-arc",
+  storageBucket: "my-server-arc.firebasestorage.app",
+  messagingSenderId: "890414667810",
+  appId: "1:890414667810:web:916a15fc974eca098c927b"
+};
+const ADMIN_EMAIL = "youssef13sobhy2008@gmail.com";
+const USER_KEY = "csa_user_v1", FX_KEY = "fx_v1", MSG_KEY = "csa_msg_seen", UID_KEY = "csa_fb_uid";
+const HYDRATED = "csa_fb_hydrated";
+
+window.FB = { ready:false, configured:true, admin:false };
+
+let app=null, auth=null, db=null, S=null;
+let currentUser=null, profile=null, isAdmin=false, adminOpen=false;
+
+function $(id){ return document.getElementById(id); }
+function mk(t,c,h){ var e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e; }
+function ls(k){ try{ return JSON.parse(localStorage.getItem(k)||"null"); }catch(e){ return null; } }
+function lss(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+function lsraw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+/* ---------- small UI pieces ---------- */
+function gateEl(){
+  var g=$("fbgate"); if(g) return g;
+  g=mk("div","fbgate"); g.id="fbgate";
+  g.innerHTML='<div class="fbcard">'
+    +'<div class="fblogo">S P H I N X<span>UNIVERSITY</span></div>'
+    +'<button type="button" class="fbg" id="fbGoogle"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg> Sign in with Google</button>'
+    +'<div class="fbor"><span>or</span></div>'
+    +'<div class="fbtabs"><button type="button" class="fbtab on" data-fbtab="login">Log in</button>'
+    +'<button type="button" class="fbtab" data-fbtab="create">Create account</button></div>'
+    +'<div class="fbpane on" data-fbpane="login">'
+      +'<label>Email<input id="fbLoginEmail" type="email" autocomplete="username" dir="ltr" placeholder="you@example.com"></label>'
+      +'<label>Password<input id="fbLoginPass" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••••"></label>'
+      +'<button type="button" class="fbbtn" id="fbLoginGo">Log in</button>'
+    +'</div>'
+    +'<div class="fbpane" data-fbpane="create">'
+      +'<label>Name<input id="fbName" type="text" autocomplete="name" placeholder="Your name"></label>'
+      +'<label>ID<div class="fbidrow"><span class="fbprefix">42510</span><input id="fbId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div></label>'
+      +'<label>Gender<div class="fbseg" id="fbGender"><button type="button" data-g="m">ذكر</button><button type="button" data-g="f">أنثى</button></div></label>'
+      +'<label>Email<input id="fbEmail" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com"></label>'
+      +'<label>Password<input id="fbPass" type="password" autocomplete="new-password" dir="ltr" placeholder="At least 6 characters"></label>'
+      +'<button type="button" class="fbbtn" id="fbCreateGo">Create account</button>'
+    +'</div>'
+    +'<div class="fbpane" data-fbpane="finish">'
+      +'<p class="fbfinish">Your Google name and email are ready. Add your student ID and gender to finish.</p>'
+      +'<label>Name<input id="fbFName" type="text" readonly dir="ltr"></label>'
+      +'<label>ID<div class="fbidrow"><span class="fbprefix">42510</span><input id="fbFId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div></label>'
+      +'<label>Gender<div class="fbseg" id="fbFGender"><button type="button" data-g="m">ذكر</button><button type="button" data-g="f">أنثى</button></div></label>'
+      +'<button type="button" class="fbbtn" id="fbFinishGo">Finish</button>'
+    +'</div>'
+    +'<p class="fberr" id="fbErr"></p>'
+    +'</div>';
+  document.body.appendChild(g);
+  g.addEventListener("click",function(e){
+    var t=e.target.closest?e.target.closest("[data-fbtab]"):null;
+    if(t){
+      var id=t.getAttribute("data-fbtab");
+      g.querySelectorAll(".fbtab").forEach(function(b){ b.classList.toggle("on",b===t); });
+      g.querySelectorAll(".fbpane").forEach(function(p){ p.classList.toggle("on",p.getAttribute("data-fbpane")===id); });
+      err("");
+    }
+    var gb=e.target.closest?e.target.closest("[data-g]"):null;
+    if(gb){ g.querySelectorAll("#fbGender [data-g]").forEach(function(b){ b.classList.toggle("on",b===gb); }); }
+  });
+  $("fbId").addEventListener("input",function(){ var v=(this.value||"").replace(/[^0-9]/g,"").slice(0,3); if(this.value!==v) this.value=v; });
+  $("fbGoogle").addEventListener("click",doGoogle);
+  $("fbFinishGo").addEventListener("click",doFinishGoogle);
+  $("fbFId").addEventListener("input",function(){ var v=(this.value||"").replace(/[^0-9]/g,"").slice(0,3); if(this.value!==v) this.value=v; });
+  $("fbLoginGo").addEventListener("click",doLogin);
+  $("fbCreateGo").addEventListener("click",doCreate);
+  $("fbLoginPass").addEventListener("keydown",function(e){ if(e.key==="Enter") doLogin(); });
+  $("fbPass").addEventListener("keydown",function(e){ if(e.key==="Enter") doCreate(); });
+  return g;
+}
+function err(m){ var e=$("fbErr"); if(e) e.textContent=m||""; }
+function showGate(){
+  var g=gateEl(); g.classList.add("on");
+  document.body.classList.add("fblockedpage");
+  try{ var a=$("auth"); if(a) a.classList.remove("show"); }catch(e){}
+}
+function hideGate(){
+  var g=$("fbgate"); if(g) g.classList.remove("on");
+  document.body.classList.remove("fblockedpage");
+}
+function blockedScreen(msg){
+  var b=$("fbblocked");
+  if(!b){
+    b=mk("div","fbblocked"); b.id="fbblocked";
+    b.innerHTML='<div class="fbbcard"><div class="fbbt">Account stopped</div>'
+      +'<p class="fbbm"></p><button type="button" class="fbbtn" id="fbBlockOut">Sign out</button></div>';
+    document.body.appendChild(b);
+    $("fbBlockOut").addEventListener("click",function(){ FB.signOut(); });
+  }
+  b.querySelector(".fbbm").textContent=msg||"Your account has been stopped. Ask your instructor if you think this is a mistake.";
+  b.classList.add("on");
+  document.body.classList.add("fblockedpage");
+}
+
+/* ---------- auth flows ---------- */
+function fbError(e){
+  var c=(e&&e.code)||"";
+  if(c.indexOf("invalid-credential")>=0||c.indexOf("wrong-password")>=0||c.indexOf("user-not-found")>=0) return "Wrong email or password.";
+  if(c.indexOf("email-already-in-use")>=0) return "This email already has an account.";
+  if(c.indexOf("invalid-email")>=0) return "That email does not look right.";
+  if(c.indexOf("weak-password")>=0) return "Password needs at least 6 characters.";
+  if(c.indexOf("too-many-requests")>=0) return "Too many tries. Wait a minute and try again.";
+  if(c.indexOf("network")>=0) return "No connection. Try again.";
+  return "Something went wrong. Try again.";
+}
+async function doLogin(){
+  if(!S) return;
+  var em=($("fbLoginEmail").value||"").trim(), pw=$("fbLoginPass").value||"";
+  if(!em||!pw){ err("Enter your email and password."); return; }
+  err(""); $("fbLoginGo").disabled=true;
+  try{ await S.signInWithEmailAndPassword(auth,em,pw); }
+  catch(e){ err(fbError(e)); }
+  finally{ $("fbLoginGo").disabled=false; }
+}
+async function doCreate(){
+  if(!S) return;
+  var name=($("fbName").value||"").trim();
+  var tail=($("fbId").value||"").replace(/[^0-9]/g,"");
+  var g=(document.querySelector("#fbGender [data-g].on")||{}).getAttribute?document.querySelector("#fbGender [data-g].on").getAttribute("data-g"):"";
+  var em=($("fbEmail").value||"").trim(), pw=$("fbPass").value||"";
+  if(!name){ err("Enter your name."); return; }
+  if(tail.length!==3){ err("Type the last 3 digits of your student ID."); return; }
+  if(!g){ err("Pick ذكر or أنثى."); return; }
+  if(!em){ err("Enter your email."); return; }
+  if(pw.length<6){ err("Password needs at least 6 characters."); return; }
+  err(""); $("fbCreateGo").disabled=true;
+  var full="42510"+tail;
+  try{
+    var cred=await S.createUserWithEmailAndPassword(auth,em,pw);
+    var uid=cred.user.uid;
+    var doc={
+      name:name, id:full, gender:(g==="m"?"ذكر":"أنثى"), email:em,
+      createdAt:S.serverTimestamp(), status:"active", lastSeen:S.serverTimestamp(),
+      progress:(ls(FX_KEY)||{})
+    };
+    await S.setDoc(S.doc(db,"users",uid),doc);
+    lss(USER_KEY,{name:name,id:full,g:g,uid:uid,email:em});
+    try{ if(window.vlSendVisit) window.vlSendVisit(name,full,g,em); }catch(e){}
+    try{ sessionStorage.setItem(HYDRATED,uid); }catch(e){}
+    /* let the form post and the document write leave before the page reloads */
+    setTimeout(function(){ location.reload(); },1200);
+  }catch(e){ err(fbError(e)); }
+  finally{ $("fbCreateGo").disabled=false; }
+}
+async function doGoogle(){
+  if(!S) return;
+  err(""); $("fbGoogle").disabled=true;
+  var provider=new S.GoogleAuthProvider();
+  try{
+    await S.signInWithPopup(auth,provider);
+  }catch(e){
+    var c=(e&&e.code)||"";
+    if(c.indexOf("popup-blocked")>=0||c.indexOf("popup-closed-by-user")>=0||c.indexOf("cancelled-popup-request")>=0){
+      try{ await S.signInWithRedirect(auth,provider); }
+      catch(e2){ err(fbError(e2)); }
+    }else if(c.indexOf("operation-not-allowed")>=0){
+      err("Google sign-in is not switched on yet. Use email and password for now.");
+    }else if(c.indexOf("unauthorized-domain")>=0){
+      err("This address is not allowed to sign in with Google yet.");
+    }else{
+      err(fbError(e));
+    }
+  }finally{ $("fbGoogle").disabled=false; }
+}
+async function doFinishGoogle(){
+  if(!S||!currentUser) return;
+  var tail=($("fbFId").value||"").replace(/[^0-9]/g,"");
+  var gb=document.querySelector("#fbFGender [data-g].on");
+  var g=gb?gb.getAttribute("data-g"):"";
+  if(tail.length!==3){ err("Type the last 3 digits of your student ID."); return; }
+  if(!g){ err("Pick ذكر or أنثى."); return; }
+  var full="42510"+tail;
+  var name=($("fbFName").value||"").trim()||(currentUser.displayName||"");
+  $("fbFinishGo").disabled=true;
+  try{
+    await S.setDoc(S.doc(db,"users",currentUser.uid),{
+      name:name, id:full, gender:(g==="m"?"ذكر":"أنثى"), email:currentUser.email||"",
+      createdAt:S.serverTimestamp(), status:"active", lastSeen:S.serverTimestamp(),
+      progress:(ls(FX_KEY)||{})
+    });
+    lss(USER_KEY,{name:name,id:full,g:g,uid:currentUser.uid,email:currentUser.email||""});
+    try{ if(window.vlSendVisit) window.vlSendVisit(name,full,g,currentUser.email||""); }catch(e){}
+    try{ sessionStorage.setItem(HYDRATED,currentUser.uid); }catch(e){}
+    setTimeout(function(){ location.reload(); },1200);
+  }catch(e){ err("Could not save your details. Try again."); }
+  finally{ $("fbFinishGo").disabled=false; }
+}
+function showOfflineBar(){
+  var b=$("fboffline");
+  if(!b){
+    b=mk("div","fboffline"); b.id="fboffline";
+    b.innerHTML='<span>Offline — your last saved progress</span><button type="button" id="fbOffSign">Sign in</button>';
+    document.body.appendChild(b);
+    $("fbOffSign").addEventListener("click",function(){ hideOfflineBar(); showGate(); });
+  }
+  b.classList.add("on");
+  document.body.classList.remove("fblockedpage");
+}
+function hideOfflineBar(){ var b=$("fboffline"); if(b) b.classList.remove("on"); }
+function showFinishPane(){
+  var g=gateEl(); g.classList.add("on");
+  document.body.classList.add("fblockedpage");
+  g.querySelectorAll(".fbtab").forEach(function(b){ b.style.display="none"; });
+  g.querySelectorAll(".fbtabs").forEach(function(b){ b.style.display="none"; });
+  var gb=$("fbGoogle"); if(gb) gb.style.display="none";
+  var or=$("fbgate .fbor"); if(or) or.style.display="none";
+  g.querySelectorAll(".fbpane").forEach(function(p){ p.classList.toggle("on",p.getAttribute("data-fbpane")==="finish"); });
+  var nm=currentUser&&(currentUser.displayName||""); if($("fbFName")) $("fbFName").value=nm||"";
+}
+function signOutNow(){
+  try{ if(auth&&S) S.signOut(auth); }catch(e){}
+  try{ localStorage.removeItem(UID_KEY); sessionStorage.removeItem(HYDRATED); }catch(e){}
+  var b=$("fbblocked"); if(b) b.classList.remove("on");
+  document.body.classList.remove("fblockedpage");
+  showGate();
+}
+
+/* ---------- profile + progress ---------- */
+async function loadProfile(user){
+  var ref=S.doc(db,"users",user.uid);
+  var snap=await S.getDoc(ref);
+  if(!snap.exists()) return null;
+  return snap.data();
+}
+function hydrate(prof,uid){
+  var u={name:prof.name||"",id:prof.id||"",g:(prof.gender==="أنثى"?"f":"m"),uid:uid,email:prof.email||""};
+  lss(USER_KEY,u);
+  if(prof.progress&&typeof prof.progress==="object"){
+    var pr=prof.progress;
+    var cur=ls(FX_KEY)||{};
+    var gsrc=pr.game||pr;
+    lss(FX_KEY,Object.assign({},cur,gsrc));
+    try{
+      var st=JSON.parse(localStorage.getItem("csa_study_v1")||"{}");
+      if(pr.answers) st.answers=pr.answers;
+      if(pr.read) st.read=pr.read;
+      localStorage.setItem("csa_study_v1",JSON.stringify(st));
+    }catch(e){}
+  }
+  try{ sessionStorage.setItem(HYDRATED,uid); }catch(e){}
+  location.reload();
+}
+
+let lastPushed="";
+/* everything the page keeps for a student, in one map, so more can be added
+   later without touching what is already stored */
+function progressDoc(){
+  var g=(window.FX&&window.FX.state)?window.FX.state():{};
+  var st=null; try{ st=JSON.parse(localStorage.getItem("csa_study_v1")||"null"); }catch(e){}
+  return {
+    xp:g.xp||0,
+    level:(window.FX&&window.FX.level)?window.FX.level():1,
+    streak:g.streak||0,
+    days:g.days||{},
+    mins:g.mins||0,
+    hours:+(((g.mins||0)/60).toFixed(1)),
+    badges:g.badges||[],
+    credits:(g.credits==null?0:g.credits),
+    earned:g.earned||{},
+    answers:(st&&st.answers)||{},
+    read:(st&&st.read)||{},
+    updatedAt:new Date().toISOString(),
+    game:g
+  };
+}
+function progressSnapshot(){
+  try{ return JSON.stringify((window.FX&&window.FX.state)?window.FX.state():(ls(FX_KEY)||{})); }catch(e){ return ""; }
+}
+let pushTimer=null;
+async function pushProgress(force){
+  if(!currentUser||!S||!db) return;
+  var doc=progressDoc();
+  var snap=JSON.stringify(doc);
+  if(!force&&snap===lastPushed) return;
+  lastPushed=snap;
+  try{
+    await S.setDoc(S.doc(db,"users",currentUser.uid),
+      {progress:doc,lastSeen:S.serverTimestamp()},{merge:true});
+  }catch(e){}
+}
+function startProgressSync(){
+  if(pushTimer) clearInterval(pushTimer);
+  pushTimer=setInterval(function(){ pushProgress(false); },20000);
+  window.addEventListener("pagehide",function(){ pushProgress(true); });
+  document.addEventListener("visibilitychange",function(){ if(document.visibilityState==="hidden") pushProgress(true); });
+}
+
+/* ---------- messages ---------- */
+async function loadMessages(){
+  if(!currentUser||!S) return;
+  try{
+    var q=S.query(S.collection(db,"messages"),S.where("to","==",currentUser.uid));
+    var res=await S.getDocs(q);
+    var seen=ls(MSG_KEY)||[];
+    var list=[];
+    res.forEach(function(d){ var m=d.data(); if(seen.indexOf(d.id)<0) list.push({id:d.id,text:m.text||"",at:m.createdAt}); });
+    if(list.length) showMessages(list);
+  }catch(e){}
+}
+function showMessages(list){
+  var box=$("fbmsgs");
+  if(!box){ box=mk("div","fbmsgs"); box.id="fbmsgs"; document.body.appendChild(box); }
+  box.innerHTML="";
+  var head=mk("div","fbmh","Messages");
+  box.appendChild(head);
+  list.forEach(function(m){
+    var row=mk("div","fbmrow"); row.appendChild(mk("p","",m.text)); box.appendChild(row);
+  });
+  var foot=mk("div","fbmf");
+  var b=mk("button","fbbtn","Dismiss"); b.type="button";
+  b.addEventListener("click",function(){
+    var seen=ls(MSG_KEY)||[];
+    list.forEach(function(m){ if(seen.indexOf(m.id)<0) seen.push(m.id); });
+    lss(MSG_KEY,seen); box.classList.remove("on");
+  });
+  foot.appendChild(b); box.appendChild(foot);
+  box.classList.add("on");
+}
+
+/* ---------- admin ---------- */
+function adminButton(){
+  if($("fbAdminBtn")) return;
+  var bar=document.querySelector(".topbar"); if(!bar) return;
+  var b=mk("button","topbtn","Admin"); b.id="fbAdminBtn"; b.type="button"; b.title="Admin panel";
+  b.addEventListener("click",openAdmin);
+  var cog=$("setBtn");
+  if(cog&&cog.parentNode) cog.parentNode.insertBefore(b,cog); else bar.appendChild(b);
+}
+async function openAdmin(){
+  if(!isAdmin||!S) return;
+  var box=$("fbadmin");
+  if(!box){
+    box=mk("div","fbadmin"); box.id="fbadmin";
+    box.innerHTML='<div class="fbacard"><div class="fbah"><b>Students</b><button type="button" class="fbaClose" id="fbAdminClose">✕</button></div>'
+      +'<div class="fbalist" id="fbAdminList">Loading…</div>'
+      +'<div class="fbamsg"><input id="fbMsgText" placeholder="Message to the selected student"><button type="button" class="fbbtn" id="fbMsgSend">Send</button></div>'
+      +'</div>';
+    document.body.appendChild(box);
+    $("fbAdminClose").addEventListener("click",function(){ box.classList.remove("on"); });
+  }
+  box.classList.add("on");
+  await renderAdmin();
+}
+let adminSel=null;
+async function renderAdmin(){
+  var listEl=$("fbAdminList"); if(!listEl) return;
+  listEl.textContent="Loading…";
+  try{
+    var res=await S.getDocs(S.collection(db,"users"));
+    var rows=[];
+    res.forEach(function(d){ rows.push({uid:d.id,data:d.data()||{}}); });
+    rows.sort(function(a,b){ return String(a.data.name||"").localeCompare(String(b.data.name||"")); });
+    listEl.innerHTML="";
+    if(!rows.length){ listEl.textContent="No students yet."; return; }
+    rows.forEach(function(r){
+      var d=r.data, p=d.progress||{};
+      var mcq=(p.answered!=null&&p.total!=null)?(p.answered+"/"+p.total):(p.mcq||"—");
+      var when=d.lastSeen&&d.lastSeen.toDate?d.lastSeen.toDate().toLocaleString():(d.lastSeen?"—":"—");
+      var row=mk("div","fbarow");
+      row.innerHTML='<div class="fbar1"><b>'+esc(d.name||"—")+'</b><span>'+esc(d.id||"")+'</span><span>'+esc(d.gender||"")+'</span></div>'
+        +'<div class="fbar2"><span>XP '+(p.xp||0)+'</span><span>Lv '+(p.level||1)+'</span><span>Q '+esc(String(mcq))+'</span>'
+        +'<span>'+((p.mins||0)/60).toFixed(1)+' h</span><span>'+esc(when)+'</span></div>'
+        +'<div class="fbar3"><span class="fbast '+(d.status==="blocked"?"bad":"ok")+'">'+esc(d.status||"active")+'</span></div>';
+      var blk=mk("button","fbabtn",d.status==="blocked"?"Unblock":"Block"); blk.type="button";
+      blk.addEventListener("click",async function(){
+        try{ await S.updateDoc(S.doc(db,"users",r.uid),{status:(d.status==="blocked"?"active":"blocked")}); await renderAdmin(); }catch(e){}
+      });
+      var pick=mk("button","fbabtn ghost","Select"); pick.type="button";
+      pick.addEventListener("click",function(){ adminSel=r.uid; $("fbMsgText").placeholder="Message to "+(d.name||"this student"); $("fbMsgText").focus(); });
+      row.querySelector(".fbar3").appendChild(blk); row.querySelector(".fbar3").appendChild(pick);
+      listEl.appendChild(row);
+    });
+  }catch(e){ listEl.textContent="Could not load students."; }
+}
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];}); }
+async function sendAdminMessage(){
+  var t=($("fbMsgText").value||"").trim();
+  if(!t){ return; }
+  if(!adminSel){ alert("Pick a student first."); return; }
+  try{
+    await S.addDoc(S.collection(db,"messages"),{to:adminSel,text:t,from:"admin",createdAt:S.serverTimestamp()});
+    $("fbMsgText").value="";
+  }catch(e){ alert("Could not send."); }
+}
+
+/* ---------- boot ---------- */
+(async function boot(){
+  try{
+    var A=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+    var AU=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
+    var FS=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    S=Object.assign({},AU,FS,{serverTimestamp:FS.serverTimestamp});
+    app=A.initializeApp(FB_CFG);
+    auth=AU.getAuth(app);
+    try{ await AU.setPersistence(auth,AU.browserLocalPersistence); }catch(e){}
+    db=FS.getFirestore(app);
+    window.FB.ready=true;
+    window.FB.signOut=signOutNow;
+    window.FB.push=pushProgress;
+
+    AU.onAuthStateChanged(auth,async function(user){
+      currentUser=user||null;
+      if(!user){
+        profile=null; isAdmin=false; adminSel=null;
+        var ab=$("fbAdminBtn"); if(ab) ab.remove();
+        hideGate();
+        /* no connection but a saved student on this device: open on the last
+           saved state instead of locking them out */
+        if(!navigator.onLine && ls(USER_KEY)){
+          showOfflineBar(); return;
+        }
+        showGate();
+        return;
+      }
+      isAdmin=((user.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase());
+      window.FB.admin=isAdmin;
+      var prof=null;
+      try{ prof=await loadProfile(user); }catch(e){}
+      profile=prof||null;
+      if(prof&&prof.status==="blocked"){
+        hideGate(); blockedScreen();
+        return;
+      }
+      var b=$("fbblocked"); if(b) b.classList.remove("on");
+      document.body.classList.remove("fblockedpage");
+      hideGate();
+      var already="";
+      try{ already=sessionStorage.getItem(HYDRATED)||""; }catch(e){}
+      if(!prof){
+        /* signed in but no document yet: create a minimal one from what we have */
+        var fallback=ls(USER_KEY)||{};
+        try{
+          await S.setDoc(S.doc(db,"users",user.uid),{
+            name:fallback.name||"", id:fallback.id||"", gender:fallback.g==="f"?"أنثى":(fallback.g==="m"?"ذكر":""),
+            email:user.email||"", createdAt:S.serverTimestamp(), status:"active", lastSeen:S.serverTimestamp(),
+            progress:(ls(FX_KEY)||{})
+          });
+          prof=await loadProfile(user);
+        }catch(e){}
+      }
+      if(!prof){
+        var isGoogle=false;
+        try{ isGoogle=(user.providerData||[]).some(function(p){ return p.providerId==="google.com"; }); }catch(e){}
+        if(isGoogle){ showFinishPane(); return; }
+        /* signed in but the document could not be read or created: do not drop
+           the student into a platform with no identity */
+        err("Could not load your account. Check your connection and try again.");
+        showGate();
+        try{ await S.signOut(auth); }catch(e){}
+        return;
+      }
+      if(prof&&already!==user.uid){ hydrate(prof,user.uid); return; }
+      if(prof&&already===user.uid){
+        lss(USER_KEY,{name:prof.name||"",id:prof.id||"",g:(prof.gender==="أنثى"?"f":"m"),uid:user.uid,email:prof.email||user.email||""});
+      }
+      if(isAdmin) adminButton();
+      startProgressSync();
+      loadMessages();
+    });
+
+    /* expose a couple of helpers the inline page may want */
+    window.FB.current=function(){ return currentUser?{uid:currentUser.uid,email:currentUser.email,admin:isAdmin}:null; };
+    /* test hook: what the admin panel actually calls */
+    window.FB.rawList=async function(){ var r=await S.getDocs(S.collection(db,"users")); var n=0; r.forEach(function(){n++}); return n; };
+    window.FB.rawBlock=async function(uid,status){ await S.updateDoc(S.doc(db,"users",uid),{status:status}); return true; };
+    window.FB.rawMsg=async function(uid,text){ await S.addDoc(S.collection(db,"messages"),{to:uid,text:text,from:"admin",createdAt:S.serverTimestamp()}); return true; };
+    window.FB.openAdmin=openAdmin;
+  }catch(e){
+    /* offline or blocked CDN: leave the page on its local copy */
+    window.FB.ready=false; window.FB.error=String(e&&e.message||e);
+  }
 })();
 
 </script>
