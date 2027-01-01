@@ -2471,6 +2471,7 @@ body.light .tblwrap.scrollx::after{background:#fff;color:#8a6a12;border-color:#e
 .hrow .ht small{font-size:11.5px;color:var(--dim2)}
 .hrow .hgo{flex:0 0 auto;font-size:12px;font-weight:800;color:var(--gold)}
 .hrow:hover{background:rgba(255,255,255,.03)}
+[dir="ltr"] .hrow .hgoa{transform:scaleX(-1)}
 body.light .hcard{background:#fff;border-color:#e6e2f0}
 body.light .hrow:hover{background:#faf8ff}
 body.light .hrow .ht b{color:#12102a}
@@ -5336,6 +5337,8 @@ function langApply(lang){
   try{ if(window.paintSwitches) paintSwitches(); }catch(e){}
   try{ if(window.renderNotifs) renderNotifs(); }catch(e){}
   try{ if(window.labelIcons) labelIcons(); }catch(e){}
+  /* the plan card is written, not translated: redraw it in the new language */
+  try{ if(window.renderHome) window.renderHome(); }catch(e){}
   try{ window.__langDone=lang; }catch(e){}
   try{ if(window.__termChips) window.__termChips(); }catch(e){}
   return lang;
@@ -7489,7 +7492,9 @@ function renderHome(){
   var cs=(window.chapterStats?chapterStats():[]);
   var due=(window.srsDue?srsDue().length:0);
   /* the five steps he asked for, in his order, each one opening the page it names */
-  var rows=[
+  /* the plan card speaks the page language; both wordings say the same thing */
+  var AR=(typeof ML!=="undefined"&&ML)?(ML==="ar"):(document.body.getAttribute("data-lang")!=="en");
+  var rows= AR ? [
     {ic:(window.ICX?ICX.book:""),t:"المحاضرات — Lectures",
      s:"ابدأ Chapter 4، اقرا الشرح بترتيب السلايدز، وبعد كل جزء اختبر نفسك في أسئلته. بعدها Chapter 12، وبعدها 13. متعديش شابتر قبل ما تختبر نفسك فيه.",go:"ch4"},
     {ic:(window.ICX?ICX.grad:""),t:"ورقة الدكتور — Exam ← Doctor's paper",
@@ -7504,24 +7509,40 @@ function renderHome(){
      s:"63 سؤال مقسمين على الشباتر، والسبب بعد كل إجابة.",go:"quiz"},
     {ic:(window.ICX?ICX.print:""),t:"قبل الامتحان — Formulas & Rules",
      s:"ومعاهم Quick rules و Flashcards للمراجعة السريعة.",go:"laws"}
+  ] : [
+    {ic:(window.ICX?ICX.book:""),t:"Lectures",
+     s:"Start with Chapter 4: read the explanation in the order of the slides, and after each part test yourself on its questions. Then Chapter 12, then 13. Do not move on to a chapter before you have tested yourself on it.",go:"ch4"},
+    {ic:(window.ICX?ICX.grad:""),t:"Doctor's paper (Exam)",
+     s:"This is last year's final paper, 23 questions. Solve it as if you were in the exam, and look at the answer when you finish.",go:"final"},
+    {ic:(window.ICX?ICX.target:""),t:"Mapping",
+     s:"The questions solved with Mapping, 25% of the final, and they come in the essay part.",go:"mapping",
+     acts:[{t:"Mapping",go:"mapping"}]},
+    {ic:(window.ICX?ICX.target:""),t:"Stack",
+     s:"The questions solved with Stack, 25% of the final, and they come in the essay part.",go:"stack",
+     acts:[{t:"Stack",go:"stack"}]},
+    {ic:(window.ICX?ICX.deck:""),t:"MCQ practice",
+     s:"63 questions split across the chapters, with the reason after every answer.",go:"quiz"},
+    {ic:(window.ICX?ICX.print:""),t:"Formulas & Rules",
+     s:"With Quick rules and Flashcards for fast revision.",go:"laws"}
   ];
   function nb(x){return String(x).replace(/([A-Za-z]) (?=[A-Za-z])/g,'$1\u00a0')}
-  var h='<div class="hcard stepcard"><div class="shead"><div class="stx">'
-      +'<h4>خطة اليوم</h4><span class="skick">ابدأ الآن</span></div>'
-      +'<span class="scount">'+rows.length+' خطوات</span></div><div class="slist">';
+  var h='<div class="hcard stepcard" dir="'+(AR?"rtl":"ltr")+'"><div class="shead"><div class="stx">'
+      +'<h4 data-notrans>'+(AR?"خطة اليوم":"Today's plan")+'</h4><span class="skick" data-notrans>'+(AR?"ابدأ الآن":"Start now")+'</span></div>'
+      +'<span class="scount" data-notrans>'+(AR?rows.length+' خطوات':rows.length+' steps')+'</span></div><div class="slist">';
   rows.forEach(function(r){
     h+='<div class="hrow" data-pgo="'+r.go+'"><span class="hic">'+r.ic+'</span>'
-      +'<span class="ht"><b data-notrans>'+nb(r.t)+'</b><small data-notrans>'+nb(r.s)+'</small></span>'
+      +'<span class="ht"><b data-notrans>'+(AR?nb(r.t):r.t)+'</b><small data-notrans>'+(AR?nb(r.s):r.s)+'</small></span>'
       +(r.acts
         ? '<span class="hacts">'+r.acts.map(function(a){
             return '<button type="button" class="hbtn" data-pgo="'+a.go+'">'+a.t+'</button>';
           }).join("")+'</span>'
-        : '<span class="hgo" role="button">افتح<svg class="hgoa" viewBox="0 0 24 24" aria-hidden="true">'
+        : '<span class="hgo" role="button" data-notrans>'+(AR?"افتح":"Open")+'<svg class="hgoa" viewBox="0 0 24 24" aria-hidden="true">'
           +'<path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" '
           +'stroke-linecap="round" stroke-linejoin="round"/></svg></span>')+'</div>';
   });
   h+='</div></div>';
   box.innerHTML=h;
+  window.renderHome=renderHome;
   // chapter rows on home get a live progress bar
   $$('#panel-home article.rule[data-goto^="ch"]').forEach(function(row){
     var id=row.getAttribute("data-goto");
@@ -13419,7 +13440,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1538";
+    var BUILD_ID="2027-01-01.1546";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
