@@ -8582,11 +8582,16 @@ window.__adminApply=function(changed,adminBadges){
       function dt(nowV,prevV){ if(prevV==null||isNaN(prevV)) return null; var d=Number(nowV)-Number(prevV); return d; }
       if(changed.xp!=null){ var dxp=dt(G.xp,PREV.xp);
         moved.push(dxp==null?("XP "+G.xp):((dxp>=0?"+":"")+dxp+" XP · "+M("الآن","now")+" "+G.xp)); }
-      if(changed.level!=null) moved.push(M("المستوى","Level")+" "+levelOf(G.xp));
-      if(changed.mins!=null) moved.push((((G.mins||0)/60).toFixed(1))+" "+M("ساعة مذاكرة","hours studied"));
-      if(changed.credits!=null) moved.push((G.credits==null?0:G.credits)+" "+M("رصيد التلميحات","hint credits"));
-      if(changed.streak!=null) moved.push((G.streak||0)+" "+M("يوم متتابع","day streak"));
-      if(changed.questions!=null) moved.push(Number(changed.questions)+" "+M("سؤال","questions"));
+      if(changed.level!=null){ var dlv=dt(levelOf(G.xp),PREV.xp!=null?levelOf(PREV.xp):null);
+        moved.push(dlv==null?(M("المستوى","Level")+" "+levelOf(G.xp)):((dlv>=0?"+":"")+dlv+" "+M("مستوى","level")+" · "+M("الآن","now")+" "+levelOf(G.xp))); }
+      if(changed.mins!=null){ var dhr=dt(((G.mins||0)/60).toFixed(1),PREV.mins!=null?((PREV.mins||0)/60).toFixed(1):null);
+        moved.push(dhr==null?((((G.mins||0)/60).toFixed(1))+" "+M("ساعة مذاكرة","hours studied")):((dhr>=0?"+":"")+dhr.toFixed(1)+" "+M("ساعة","hours")+" · "+M("الآن","now")+" "+((G.mins||0)/60).toFixed(1))); }
+      if(changed.credits!=null){ var dc=dt(G.credits==null?0:G.credits,PREV.credits==null?null:(PREV.credits||0));
+        moved.push(dc==null?((G.credits==null?0:G.credits)+" "+M("رصيد التلميحات","hint credits")):((dc>=0?"+":"")+dc+" "+M("تلميح","hints")+" · "+M("الآن","now")+" "+(G.credits==null?0:G.credits))); }
+      if(changed.streak!=null){ var ds=dt(G.streak||0,PREV.streak==null?null:(PREV.streak||0));
+        moved.push(ds==null?((G.streak||0)+" "+M("يوم متتابع","day streak")):((ds>=0?"+":"")+ds+" "+M("يوم","days")+" · "+M("الآن","now")+" "+(G.streak||0))); }
+      if(changed.questions!=null){ var dq=dt(Number(changed.questions),PREV.questions==null?null:Number(PREV.questions));
+        moved.push(dq==null?(Number(changed.questions)+" "+M("سؤال","questions")):((dq>=0?"+":"")+dq+" "+M("سؤال","questions")+" · "+M("الآن","now")+" "+Number(changed.questions))); }
       /* the card names only what the admin actually touched, including the
          fields that are not numbers, and says when something was taken away */
       if(changed.name!=null) moved.push(M("الاسم","Name")+": "+(G.name||""));
@@ -13756,7 +13761,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2028";
+    var BUILD_ID="2027-01-01.2030";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
