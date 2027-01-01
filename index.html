@@ -12208,13 +12208,29 @@ function renderNotes(){
     });
   });
 }
+/* one source for every number on the control panel: the tiles, the footer and
+   the send-to-all count all read this, so two counts can never disagree */
+function adminStats(){
+  var rows=adminRows||[];
+  var now=Date.now(), live=0;
+  rows.forEach(function(r){
+    var t=r.lastSeenMs||(r.lastSeen&&r.lastSeen.toMillis?r.lastSeen.toMillis():0);
+    if(t&&(now-t)<120000) live++;
+  });
+  return {
+    total: rows.length,
+    today: todayCount(rows),
+    online: live,
+    blocked: rows.filter(function(r){return r.status==="blocked";}).length,
+    questions: rows.reduce(function(a,r){return a+(r.questions||0);},0),
+    avgXp: rows.length?Math.round(rows.reduce(function(a,r){return a+(r.xp||0);},0)/rows.length):0
+  };
+}
 function renderSummary(){
   var el=$("fbSum"); if(!el) return;
-  var total=adminRows.length, today=todayCount(adminRows);
-  var blocked=adminRows.filter(function(r){return r.status==="blocked";}).length;
-  var qs=adminRows.reduce(function(a,r){return a+r.questions;},0);
-  var avg=total?Math.round(adminRows.reduce(function(a,r){return a+r.xp;},0)/total):0;
-  el.innerHTML=[[total,"Accounts"],[today,"Signed in today"],[blocked,"Blocked"],[qs,"Questions answered"],[avg,"Average XP"]].map(function(pair){ return [pair[0],ADMT(pair[1])]; })
+  var st=adminStats();
+  el.innerHTML=[[st.total,"Accounts"],[st.online,"On the platform now"],[st.today,"Signed in today"],[st.blocked,"Blocked"],[st.questions,"Questions answered"],[st.avgXp,"Average XP"]]
+    .map(function(pair){ return [pair[0],ADMT(pair[1])]; })
     .map(function(x){ return '<div class="fbasumc"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join("");
 }
 function avatarBlock(r){
@@ -13660,7 +13676,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1800";
+    var BUILD_ID="2027-01-01.1808";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14241,5 +14257,21 @@ table,.chkbar,.tblwrap{scroll-margin-top:92px}
 main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
 .ctabig,.langbtn,.btn,.shbtn,#shareCard *{scale:auto!important}
 </style>
+<style id="avatar-geometry">
+/* one avatar geometry everywhere: the photo fills its frame and is centred,
+   the gold ring hugs the photo, and the tick sits on the photo's edge. The
+   frame is never larger than the picture inside it. */
+.oavw,.avwrap,.av{position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;overflow:visible}
+.oavw>img,.oavw>.oavph,.av img,.avimg,.avwrap img{
+  position:static!important;inset:auto!important;margin:0!important;
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
+  object-fit:cover!important;object-position:center center!important;border-radius:50%!important;display:block!important}
+.oavck{inset-inline-end:0!important;bottom:0!important;transform:translate(20%,20%)!important}
+.avwrap .avring,.avwrap .avring2{inset:0!important;width:auto!important;height:auto!important}
+</style>
+/* the admin profile frame was 72px while the avatar inside it was forced to
+   96px: the frame must follow the photo, never the other way round */
+.fbaprofav{width:auto!important;height:auto!important;display:inline-flex;align-items:center;justify-content:center}
+.oavw{min-width:36px;min-height:36px}
 </body>
 </html>
