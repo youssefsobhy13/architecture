@@ -10937,18 +10937,45 @@ function blockedScreen(msg){
   var b=$("fbblocked");
   if(!b){
     b=mk("div","fbblocked"); b.id="fbblocked";
-    /* nothing actionable: no sign out, no way to the sign-in page, no second
-       account from here. The block message and nothing else. */
-    var waSvg='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.03c-.24.68-1.4 1.3-1.93 1.35-.5.05-1.08.15-3.13-.65-2.46-.97-4.03-3.5-4.15-3.66-.12-.16-.99-1.32-.99-2.52s.63-1.79.85-2.03c.22-.24.48-.3.64-.3.16 0 .32 0 .46.01.15.01.35-.06.55.42.2.48.68 1.66.74 1.78.06.12.1.26.02.42-.08.16-.12.26-.24.4-.12.14-.25.31-.36.42-.12.12-.24.25-.1.49.14.24.62 1.02 1.33 1.65.91.81 1.68 1.06 1.92 1.18.24.12.38.1.52-.06.14-.16.6-.7.76-.94.16-.24.32-.2.54-.12.22.08 1.4.66 1.64.78.24.12.4.18.46.28.06.1.06.58-.18 1.26z"/></svg>';
-    b.innerHTML='<div class="fbbcard2">'
-      +'<div class="fbbart" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5.2c0 4.2-2.9 7.6-7 9.3-4.1-1.7-7-5.1-7-9.3V6l7-3z" fill="rgba(245,196,81,.16)"/><path d="M9.6 10.4v3.2M12 10.4v3.2M14.4 10.4v3.2" stroke="#f5c451" stroke-width="1.9" stroke-linecap="round"/></svg></div>'
-      +'<div class="fbbcol">'
-      +'<div class="fbbt2"></div>'
-      +'<p class="fbbm2"></p>'
-      +'<div class="fbbnote2" hidden><span class="fbbi" aria-hidden="true">i</span><div><b class="fbbnlab2"></b><p class="fbbnbody2"></p></div></div>'
-      +'<a class="fbbwa2" href="#" target="_blank" rel="noopener"><span class="fbbwav2"></span><span class="fbbwai">'+waSvg+'</span><span class="fbbwat"></span><span class="fbbwar" aria-hidden="true">&rsaquo;</span></a>'
-      +'</div></div>';
+    /* his four pieces, in the order his file draws them: the striped banner,
+       then the student row, then the paused card. Nothing actionable: no sign
+       out, no way to the sign-in page, no second account from here. */
+    var tick='<svg class="tick" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#4a90d0" stroke="#0b1424" stroke-width="4"/><path d="m11 19.5 5.5 5.5L28 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var stop='<span class="stop" role="img" aria-label="Paused"></span>';
+    b.innerHTML='<div class="ysn ysn-page">'
+      +'<div class="ysn-status">'
+        +'<div class="bar" role="status"><span class="ysn-bartx"></span></div>'
+        +'<div class="profile"><div class="av off"><img alt="">'+tick+stop+'</div>'
+          +'<div class="ysn-who"><strong></strong><span class="chip"></span></div></div>'
+      +'</div>'
+      +'<section class="card paused" role="alertdialog" aria-labelledby="ysnPt">'
+        +'<button class="x" type="button" aria-label="Close">&times;</button>'
+        +'<div class="av off"><img alt="">'+tick+stop+'</div>'
+        +'<div class="ysn-pcol">'
+          +'<h2 id="ysnPt"></h2>'
+          +'<p class="ysn-ptext"></p>'
+          +'<div class="msg" hidden><b class="ysn-msglab"></b><div class="ysn-msgtx" dir="auto"></div></div>'
+          +'<a class="btn wa" href="https://wa.me/201066781530" target="_blank" rel="noopener"><span class="ysn-watx"></span></a>'
+        +'</div>'
+      +'</section>'
+      +'</div>';
     document.body.appendChild(b);
+    /* the corner sparks his file draws inside the card */
+    var pc=b.querySelector(".card.paused");
+    if(pc){
+      for(var si=0;si<14;si++){
+        var sp=document.createElement("i");
+        sp.className="spark";
+        sp.style.left=((si*37)%96+2)+"%";
+        sp.style.top=(55+(si*23)%42)+"%";
+        sp.style.animationDelay=(si*0.37)+"s";
+        pc.appendChild(sp);
+      }
+    }
+    /* the × closes the card itself; the banner and the row stay, so the state
+       is never hidden - it only stops taking the whole screen */
+    var xb=b.querySelector(".card.paused .x");
+    if(xb) xb.onclick=function(){ var c=b.querySelector(".card.paused"); if(c) c.hidden=true; };
   }
   var ar0=(window.ML==="ar");
   var note="";
@@ -10956,22 +10983,37 @@ function blockedScreen(msg){
      one this scope can actually see */
   try{ if(typeof profile!=="undefined"&&profile&&profile.blockMsg) note=profile.blockMsg; }catch(e){}
   if(!note){ try{ note=(window.profile&&window.profile.blockMsg)||""; }catch(e){} }
-  var head=b.querySelector(".fbbt2"), body=b.querySelector(".fbbm2");
-  if(head) head.innerHTML=ar0?('الحساب <b>موقوف</b> مؤقتًا'):('Your account is <b>paused</b>');
+  var nm="";
+  try{ if(typeof profile!=="undefined"&&profile&&profile.name) nm=profile.name; }catch(e){}
+  if(!nm){ try{ nm=(window.profile&&window.profile.name)||((window.USER&&window.USER.name)||""); }catch(e){} }
+  nm=String(nm||"").trim()||(ar0?"طالب":"Student");
+  var src="";
+  try{ if(typeof currentAvatar==="function") src=currentAvatar(); }catch(e){}
+  if(!src||/^data:image\/gif/i.test(String(src))) src=(window.OWNER_PHOTO||"");
+  var bar=b.querySelector(".bar .ysn-bartx");
+  if(bar) bar.textContent=ar0?"⏸ حسابك موقوف. بعض الميزات غير متاحة.":"⏸ Your account is paused. Some features are unavailable.";
+  var strong=b.querySelector(".profile strong");
+  if(strong) strong.textContent=nm;
+  var chip=b.querySelector(".profile .chip");
+  if(chip) chip.textContent=ar0?"⏸ موقوف":"⏸ Paused";
+  var imgs=b.querySelectorAll(".av img");
+  for(var i=0;i<imgs.length;i++){ imgs[i].alt=nm; if(imgs[i].getAttribute("src")!==src) imgs[i].src=src; }
+  var head=b.querySelector(".card.paused h2");
+  if(head) head.innerHTML=ar0?('الحساب <span>موقوف</span> مؤقتًا'):('Your account is <span>paused</span>');
+  var body=b.querySelector(".card.paused .ysn-ptext");
   if(body) body.textContent=msg||(ar0?"حسابك متوقف دلوقتي. كلّم الأونر لو فاكر إن ده غلط.":"Your account is paused right now. Message the Owner if you think this is a mistake.");
-  var box=b.querySelector(".fbbnote2");
+  var box=b.querySelector(".card.paused .msg");
   if(box){
     box.hidden=!note;
-    var lab=box.querySelector(".fbbnlab2"), nb=box.querySelector(".fbbnbody2");
-    if(lab) lab.textContent=ar0?"رسالة من الإدارة:":"Message from Youssef:";
+    var lab=box.querySelector(".ysn-msglab"), nb=box.querySelector(".ysn-msgtx");
+    /* the line says who wrote it: him, never "the admin" */
+    if(lab) lab.textContent=ar0?"رسالة من يوسف":"Message from Youssef";
     if(nb) nb.textContent=note||"";
   }
-  var wa=b.querySelector(".fbbwa2");
+  var wa=b.querySelector(".card.paused .wa");
   if(wa){
     wa.href="https://wa.me/201066781530?text="+encodeURIComponent(ar0?"أهلاً، بكتبلك بخصوص حسابي على المنصة اللي اتقفل.":"Hello, I am writing about my account on the platform, which has been paused.");
-    var av=wa.querySelector(".fbbwav2");
-    if(av&&!av.innerHTML){ av.innerHTML='<span class="oavw"><img class="oavph" alt="" src="'+(window.OWNER_PHOTO||"")+'"><span class="oavck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span></span>'; }
-    var tx=wa.querySelector(".fbbwat");
+    var tx=wa.querySelector(".ysn-watx");
     if(tx) tx.textContent=ar0?"كلّم الأونر على واتساب":"Message the Owner on WhatsApp";
   }
   b.classList.add("on");
@@ -11487,57 +11529,63 @@ function whoEdited(){
 }
 function admEditPopup(lines,sig,ar,totalXp){
   var arp=(ar!=null)?!!ar:(window.ML==="ar");
-  var C=window.__celebrate||window.celebrate;
-  if(!C) return;
-  var star=(window.IC&&window.IC.star)||"";
-  C(star,whoEdited(),"","OK",null);   /* his own word for the button, in both languages */
-  var cel=document.getElementById("celebrate"); if(!cel) return;
-  var h3=cel.querySelector("h3"); if(h3) h3.textContent=whoEdited();
-  var cx=cel.querySelector(".celx");
-  if(cx){
-    /* the row under the name shows the same total the line above it was built
-       from, so a card can never print two different XP numbers */
-    var xpNow=null;
-    if(totalXp!=null&&isFinite(Number(totalXp))) xpNow=Number(totalXp);
-    else { try{ xpNow=(window.FX&&window.FX.state)?window.FX.state().xp:null; }catch(e){} }
-    var digits=(cx.textContent||"").replace(/[^\d]/g,"");
-    cx.innerHTML='<span dir="'+(arp?"rtl":"ltr")+'">'+(arp?"مجموع النقاط: ":"Total XP: ")+'<bdi dir="ltr">'+((xpNow!=null)?xpNow:(digits||""))+'</bdi></span>';
+  /* his edit card, from the Platform file: the crown over the avatar, the gold
+     ring and the tick, the XP row, then the gold OK and the outlined Remind me
+     later. The payload, the XP number and the signature are this platform's
+     own - the same stable signature, so one edit can never raise a second card. */
+  var box=document.getElementById("ysnEdit");
+  if(!box){
+    box=document.createElement("div"); box.id="ysnEdit";
+    document.body.appendChild(box);
   }
-  var ci=cel.querySelector(".ci"); if(ci) ci.innerHTML=(window.oavHtml?window.oavHtml(104):'');
-  var pEl=cel.querySelector("p");
-  if(pEl){
-    pEl.textContent="";
-    (lines||[]).forEach(function(t){
-      var d=document.createElement("span");
-      d.className="celline"; d.setAttribute("dir",arp?"rtl":"ltr"); d.setAttribute("lang",arp?"ar":"en");
-      d.textContent=t; pEl.appendChild(d);
-    });
-  }
+  var xpNow=null;
+  if(totalXp!=null&&isFinite(Number(totalXp))) xpNow=Number(totalXp);
+  else { try{ xpNow=(window.FX&&window.FX.state)?window.FX.state().xp:null; }catch(e){} }
+  if(xpNow==null) xpNow=0;
+  var src="";
+  try{ if(typeof currentAvatar==="function") src=currentAvatar(); }catch(e){}
+  if(!src||/^data:image\/gif/i.test(String(src))) src=(window.OWNER_PHOTO||"");
+  function escx(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  /* one line per thing the edit really changed; his own sentence when the
+     payload carries none */
+  var list=(lines&&lines.length)?lines:[(arp?"تم تحديث بياناتك بنجاح":"Your profile has been updated successfully")];
+  var noteHtml="";
+  list.forEach(function(t){
+    noteHtml+='<span class="celline" dir="'+(arp?"rtl":"ltr")+'" lang="'+(arp?"ar":"en")+'">'+escx(t)+'</span>';
+  });
+  box.innerHTML='<div class="ysn">'
+    +'<section class="card edit" role="dialog" aria-modal="true" aria-labelledby="ysnEt">'
+      +'<button class="x" type="button" aria-label="Close">&times;</button>'
+      +'<div class="av"><img alt="" src="'+escx(src)+'">'
+        +'<svg class="tick" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#4a90d0" stroke="#0b1424" stroke-width="4"/><path d="m11 19.5 5.5 5.5L28 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        +'<svg class="crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M6 38 2 10l17 12L32 3l13 19 17-12-4 28Z" fill="#ffd15c" stroke="#ff9f2e" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="28" r="5" fill="#ff5d72"/></svg>'
+      +'</div>'
+      /* his own title, exactly as he drew it */
+      +'<h2 id="ysnEt">Edited by the admin</h2>'
+      +'<p class="ysn-note">'+noteHtml+'</p>'
+      +'<div class="xp"><div dir="ltr">XP<b>'+escx(xpNow)+'</b></div><div>'+(arp?"مجموع النقاط":"Total XP")+'<b>'+escx(xpNow)+'</b></div></div>'
+      +'<div class="row"><button class="btn ok" type="button"><span dir="ltr">✓ OK</span></button><button class="btn later" type="button">Remind me later</button></div>'
+    +'</section></div>';
+  function close(){ box.classList.remove("on"); box.innerHTML=""; }
+  var xb=box.querySelector(".x"); if(xb) xb.onclick=close;
+  box.onclick=function(e){ if(e.target===box) close(); };
+  var later=box.querySelector(".later");
+  if(later) later.onclick=function(){
+    var st=admEditState(); st[admEditUid()]={sig:sig,state:"later",lines:lines}; admEditSave(st);
+    close();
+  };
+  var ok=box.querySelector(".ok");
+  if(ok) ok.onclick=function(){
+    var st=admEditState(); st[admEditUid()]={sig:sig,state:"seen",lines:lines}; admEditSave(st);
+    close();
+  };
   try{
     window.__pushNotif({id:"adm-"+String(sig).replace(/[^A-Za-z0-9]/g,"").slice(0,60),
       title:whoEdited(),
       body:(lines||[]).join(" · "), ts:Date.now(), admin:true,
       from:"Youssef Sobhy", photo:(typeof OWNER_PHOTO==="string"?OWNER_PHOTO:"")});
   }catch(e){}
-  var row=cel.querySelector(".celrow");
-  if(row){
-    var later=row.querySelector(".cellater");
-    if(!later){
-      later=document.createElement("button");
-      later.type="button"; later.className="btn ghost cellater";
-      later.textContent="Remind me later";   /* his wording, in English, on both languages */
-      row.appendChild(later);
-    }
-    later.onclick=function(){
-      var st=admEditState(); st[admEditUid()]={sig:sig,state:"later",lines:lines}; admEditSave(st);
-      cel.classList.remove("on");
-    };
-    var ok=row.querySelector(".celok");
-    if(ok) ok.onclick=function(){
-      var st=admEditState(); st[admEditUid()]={sig:sig,state:"seen",lines:lines}; admEditSave(st);
-      cel.classList.remove("on");
-    };
-  }
+  box.classList.add("on");
 }
 /* the reminder: an edit he put off shows once, on the next open, and only then */
 function admEditResume(){
@@ -13983,7 +14031,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0140";
+    var BUILD_ID="2027-01-02.0141";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -14891,6 +14939,119 @@ body.light .ptwrap table th:first-child,body.light .ptwrap table td:first-child{
 .ptwrap>table th,.ptwrap>table td{display:table-cell!important;width:auto!important;white-space:normal!important;border:1px solid rgba(255,255,255,.10)!important;padding:8px 10px!important;font-size:12.5px!important;text-align:start!important}
 .ptwrap>table th:first-child,.ptwrap>table td:first-child{position:sticky!important;inset-inline-start:0!important;z-index:2!important;background:#0b1220!important}
 body.light .ptwrap>table th:first-child,body.light .ptwrap>table td:first-child{background:#fff!important}
+</style>
+<style id="notices-port">
+/* ---- his notices, ported from the Platform file -------------------------
+   The markup and the CSS are his. Every selector sits under .ysn so nothing
+   here can reach a rule the platform already has, and every @keyframes is
+   prefixed ysn- for the same reason (his file calls one of them "spin", which
+   this platform already uses for its own loading ring). */
+.ysn,.ysn *{box-sizing:border-box}
+.ysn *{margin:0;padding:0}
+.ysn{--a:#6ea8d8;--b:#4aa8ff;color:#e8eef7;text-align:start;
+  font:16px/1.55 "Segoe UI",Inter,Arial,sans-serif}
+.ysn .card{--a:#6ea8d8;width:min(680px,100%);background:#0b1424;border:1px solid #213752;border-top:3px solid var(--a);border-radius:18px;padding:28px;position:relative;box-shadow:0 18px 50px #0008}
+.ysn .x{position:absolute;top:16px;inset-inline-end:16px;width:36px;height:36px;border-radius:50%;border:1px solid #2b4566;background:none;color:#b9c8da;font-size:20px;cursor:pointer}
+.ysn h2{font-size:28px;line-height:1.25}
+.ysn p{color:#a9bad0;text-align:inherit}
+.ysn .paused{--a:#c9767e;display:grid;grid-template-columns:120px 1fr;gap:24px;align-items:center;border-color:#4a2c38;border-top-color:var(--a)}
+.ysn .icon{width:120px;height:120px;border-radius:50%;background:#c9767e1a;display:grid;place-items:center}
+.ysn .paused .av{width:120px;height:120px;margin:0}
+.ysn .paused .av img{border-color:var(--a)}
+.ysn .paused h2{padding-inline-end:36px}
+.ysn .paused h2 span{color:#e29aa0}
+.ysn .msg{margin-top:16px;padding:12px 16px;border-radius:12px;background:#c9767e17;border:1px solid #c9767e55}
+.ysn .msg b{display:block;color:#eaa8ae}
+/* the platform ships its own .btn with !important, so his button states what it
+   wants at the same weight; his values are unchanged */
+.ysn .card .btn{display:inline-block!important;border:1px solid transparent!important;border-radius:40px!important;
+  padding:11px 24px!important;font-family:inherit!important;font-weight:400!important;
+  letter-spacing:0!important;gap:0!important;cursor:pointer;text-decoration:none;
+  position:relative;overflow:hidden;transition:transform .2s;min-height:0!important}
+/* his file sets no size on the control: the link reads at the page's size and
+   the two buttons at the browser's own button size, exactly as it renders */
+.ysn .card a.btn{font-size:16px!important;line-height:1.55!important}
+.ysn .card button.btn{font-size:13.3333px!important;line-height:normal!important}
+.ysn .card .wa{margin-top:18px;background:linear-gradient(90deg,#128c52,#25c878)!important;color:#fff!important;
+  border-color:transparent!important;box-shadow:0 0 20px #25c87866}
+.ysn .card .ok{background:linear-gradient(90deg,#ffb52e,#ffe27a)!important;color:#171106!important;
+  border-color:transparent!important;box-shadow:0 0 20px #ffc23c66}
+.ysn .card .later{background:none!important;border-color:#33557c!important;color:#cfe0f3!important}
+.ysn .card .btn:hover{transform:translateY(-3px)}
+.ysn .card .wa:hover{box-shadow:0 0 20px #25c87866!important}
+.ysn .card .ok:hover{box-shadow:0 0 20px #ffc23c66!important}
+.ysn .av{background:none;box-shadow:none}
+.ysn .edit{text-align:center;--a:#d9b56a}
+.ysn .av{width:128px;height:128px;margin:0 auto 18px;position:relative}
+.ysn .av img{width:100%;height:100%;border-radius:50%;border:3px solid #d9b56a;object-fit:cover}
+.ysn .tick{position:absolute;right:0;bottom:2px;width:38px;height:38px}
+.ysn .xp{display:flex;justify-content:space-around;margin:20px 0;padding:14px;border:1px solid #24405f;border-radius:14px;background:#081020}
+.ysn .xp b{font-size:26px;color:#e6c67f;margin-inline-start:8px}
+.ysn .row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.ysn button:focus-visible,.ysn a:focus-visible,.ysn textarea:focus-visible{outline:2px solid #8cc4f2;outline-offset:2px}
+.ysn [hidden]{display:none!important}
+@media(max-width:560px){.ysn .paused{grid-template-columns:1fr;justify-items:center;text-align:center;padding-top:56px}.ysn .paused h2{padding:0}}
+
+.ysn .card{--b:#4aa8ff;overflow:hidden;isolation:isolate;border:2px solid transparent;border-radius:24px;background:radial-gradient(circle at 12% 0,#1d4f9e66,transparent 45%) padding-box,radial-gradient(circle at 95% 100%,#6b3fa055,transparent 50%) padding-box,linear-gradient(#0a1430,#081022) padding-box,conic-gradient(from var(--ysn-r),var(--b),var(--a),#8f6bff,var(--b)) border-box;animation:ysn-spin 7s linear infinite,ysn-pop .6s cubic-bezier(.2,1.4,.4,1);box-shadow:0 0 34px #2f7fff44,0 20px 60px #000a}
+@property --ysn-r{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes ysn-spin{to{--ysn-r:360deg}}
+@keyframes ysn-pop{from{opacity:0;transform:scale(.9) translateY(20px)}}
+.ysn .paused{--a:#ff6b7d;--b:#ffb35c;background:radial-gradient(circle at 10% 30%,#a8324a55,transparent 50%) padding-box,radial-gradient(circle at 100% 100%,#1d4f9e66,transparent 50%) padding-box,linear-gradient(#131230,#0b0f22) padding-box,conic-gradient(from var(--ysn-r),var(--a),var(--b),#8f6bff,var(--a)) border-box}
+.ysn .edit{--a:#ffd15c;padding-top:44px}
+.ysn .card::before,.ysn .card::after{content:"";position:absolute;z-index:-1;width:190px;height:54px;background:linear-gradient(90deg,var(--a) 0 34%,transparent 34% 42%,var(--b) 42% 70%,transparent 70% 78%,#8f6bff 78%);transform:rotate(-45deg)}
+.ysn .card::before{top:6px;left:-68px}
+.ysn .card::after{bottom:6px;right:-68px}
+.ysn .av{filter:drop-shadow(0 0 14px var(--a))}
+.ysn .av img{position:relative}
+.ysn .av::before{content:"";position:absolute;inset:-11px;border-radius:50%;background:conic-gradient(var(--a),transparent 30%,var(--b) 55%,transparent 80%,var(--a));-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 5px),#000 0);mask:radial-gradient(farthest-side,#0000 calc(100% - 5px),#000 0);animation:ysn-turn 4s linear infinite}
+@keyframes ysn-turn{to{transform:rotate(1turn)}}
+.ysn .tick{animation:ysn-beat 2s ease-in-out infinite}
+@keyframes ysn-beat{50%{transform:scale(1.18)}}
+.ysn .crown{position:absolute;width:62px;left:50%;top:-36px;margin-left:-31px;animation:ysn-float 2.6s ease-in-out infinite;z-index:2}
+@keyframes ysn-float{50%{transform:translateY(-6px) rotate(4deg)}}
+.ysn .edit h2{background:linear-gradient(90deg,#fff,#ffd15c,#ff9f6b,#fff);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ysn-shine 4s linear infinite}
+@keyframes ysn-shine{to{background-position:-250% 0}}
+.ysn .xp{background:linear-gradient(110deg,#132b55,#241b4d);border-color:#4a6fc0}
+.ysn .xp b{color:#ffd15c;text-shadow:0 0 12px #ffb30088}
+.ysn .xp div+div b{color:#5ee6c5;text-shadow:0 0 12px #1ad6a888}
+.ysn .card .wa::after,.ysn .card .ok::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:#fff6;transform:skewX(-20deg);animation:ysn-sweep 3s infinite}
+@keyframes ysn-sweep{60%,100%{left:120%}}
+.ysn .paused h2 span{color:#ff7d8c;text-shadow:0 0 16px #ff4d6588}
+.ysn .msg{background:linear-gradient(110deg,#ff5d7230,#ffb35c18);border-color:#ff7d8c88;animation:ysn-glow 2.4s ease-in-out infinite}
+@keyframes ysn-glow{50%{box-shadow:0 0 18px #ff5d7255}}
+.ysn .spark{position:absolute;z-index:-1;width:5px;height:5px;border-radius:50%;background:var(--a);box-shadow:0 0 10px var(--a);animation:ysn-rise 5s linear infinite;opacity:0}
+@keyframes ysn-rise{20%{opacity:1}to{transform:translateY(-120px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.ysn *,.ysn *::before,.ysn *::after{animation:none!important}}
+
+.ysn .stop{position:absolute;left:-2px;bottom:0;width:36%;aspect-ratio:1;border-radius:50%;background:linear-gradient(135deg,#ff6b7d,#d92f4b);border:3px solid #0b1424;z-index:3;animation:ysn-ring 1.8s infinite}
+.ysn .stop::before{content:"";position:absolute;inset:28% 32%;border-inline:4px solid #fff}
+@keyframes ysn-ring{0%{box-shadow:0 0 0 0 #ff5d72aa}100%{box-shadow:0 0 0 12px #ff5d7200}}
+.ysn .off img{filter:grayscale(.7) brightness(.85)}
+.ysn .ysn-status{width:min(680px,100%);display:grid;gap:12px}
+.ysn .bar{padding:11px 16px;border-radius:12px;font-weight:600;text-align:center;color:#ffe3e6;border:1px solid #ff7d8c88;background:repeating-linear-gradient(-45deg,#5a1a2b 0 14px,#47142a 14px 28px);background-size:200% 100%;animation:ysn-slide 12s linear infinite}
+@keyframes ysn-slide{to{background-position:-200% 0}}
+.ysn .profile{display:flex;align-items:center;gap:16px;padding:16px 20px;border-radius:18px;background:#0b1424;border:1px solid #4a2c38}
+.ysn .profile .av{width:72px;height:72px;margin:0}
+.ysn .profile .av .stop{border-width:2px}
+.ysn .profile strong{font-size:20px;display:block}
+.ysn .profile .tick{width:24px;height:24px}
+.ysn .profile .av .stop{width:32px}
+.ysn .profile .stop::before{inset:7px 8px;border-inline-width:3px}
+.ysn .chip{display:inline-block;padding:2px 12px;border-radius:20px;background:#ff5d7226;border:1px solid #ff7d8c;color:#ff9aa6!important;font-size:14px;font-weight:400}
+
+/* his page: the banner, the row and the card, one column, in that order */
+.ysn.ysn-page{width:100%;display:grid;gap:28px;justify-items:center;margin:auto;padding:32px 16px}
+.ysn .ysn-who{min-width:0;display:grid;gap:2px;justify-items:start}
+/* the edit card's own line of text, one line per thing that changed */
+.ysn .ysn-note{display:block;margin:0 0 6px}
+.ysn .ysn-note .celline{display:block;text-align:inherit}
+
+/* the two shells these cards live in */
+#fbblocked{display:none;place-items:start center;padding:0;overflow:auto;background:#04070c}
+#fbblocked.on{display:grid}
+#ysnEdit{position:fixed;inset:0;z-index:9998;display:none;place-items:center;padding:16px;overflow:auto;background:rgba(3,6,12,.72)}
+#ysnEdit.on{display:grid}
+#ysnEdit .ysn{width:min(680px,100%)}
 </style>
 <script id="sw-update-reload">
 (function(){
