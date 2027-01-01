@@ -12332,19 +12332,104 @@ function fbCastRecipients(){
 async function fbCastSend(){
   var box=document.getElementById("fbCast"); if(!box) return false;
   var ta=box.querySelector("#fbCastText"), text=(ta.value||"").trim();
+  /* the recipients are worked out first: everything below depends on them */
   var uids=fbCastRecipients();
-  if(!text||!uids.length) return false;
+  /* A send keeps its id across a retry. The pending send lives on the device:
+     the same words resume the same documents and only the missing students are
+     written again. Once everything is sent the entry is cleared, so pressing
+     send again later with the same words is a new message. */
+  var PEND="csa_cast_pending_v1";
+  function pendRead(){ try{ return JSON.parse(localStorage.getItem(PEND)||"null"); }catch(e){ return null; } }
+  function pendWrite(o){ try{ localStorage.setItem(PEND,JSON.stringify(o)); return true; }catch(e){ return false; } }
+  function pendClear(){ try{ localStorage.removeItem(PEND); }catch(e){} }
+  var pend=pendRead();
+  var target=null;                       /* the only students a retry may touch */
+  if(pend&&pend.text===text&&(pend.remaining||[]).length){
+    window.__castSendId=pend.sendId;
+    /* the shape of the send is decided once, by the first attempt, and travels
+       with it: a retry is still the same broadcast even if it writes one doc */
+    window.__castIsBroadcast=(pend.broadcast===true);
+    target=(pend.remaining||[]).slice();
+  }else{
+    if(pend) pendClear();
+    window.__castSendId=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+    window.__castIsBroadcast=null;   /* decided once the roster has settled */
+  }
+  function onlyTarget(list){
+    if(!target) return list;
+    var want={}; target.forEach(function(u){ want[u]=1; });
+    return list.filter(function(u){ return want[u]; });
+  }
+  uids=onlyTarget(uids);
+  var done0=box.querySelector("#fbCastDone");
+  function say(msg){ if(done0) done0.textContent=msg; }
+  /* the list of students is what this sends to: if it is empty the press used
+     to do nothing at all and said nothing. It now says why. */
+  if(!uids.length){
+    try{ if(window.FB&&window.FB.refreshStudents) await window.FB.refreshStudents(); }catch(e){}
+    /* the roster comes back whole: the retry filter is applied again so a
+       refresh can never re-send to someone who already has the message */
+    uids=onlyTarget(fbCastRecipients());
+  }
+  if(!text){ say(window.ML==="ar"?"اكتب الرسالة الأول.":"Write the message first."); return false; }
+  if(!uids.length){ say(window.ML==="ar"?"مفيش طلبة في القايمة — افتح لوحة الطلبة الأول.":"No students in the list — open the student list first."); return false; }
+  /* a new send takes its shape from the roster it actually has; a retry keeps
+     the shape stored with it and never recomputes */
+  if(window.__castIsBroadcast===null||window.__castIsBroadcast===undefined)
+    window.__castIsBroadcast=(uids.length>1);
   var ok=await new Promise(function(res){
     try{ confirmDo((window.ML==="ar"?"هترسل الرسالة دي لـ ":"This will be sent to ")+uids.length+(window.ML==="ar"?" طالب. متأكد؟":" students. Send it?"),
       function(){ res(true); }, function(){ res(false); }); }catch(e){ res(false); }
   });
   if(!ok) return false;
-  var sent=0;
-  try{ sent=await window.FB.broadcast(text,uids); }catch(e){ sent=0; }
+  /* the record goes down before the first write: a closed tab or a crashed send
+     then still knows which message it was and who is left */
+  /* if this cannot be recorded on the device, nothing is sent: a send we cannot
+     remember is a send that will duplicate on the next press */
+  var recorded=pendWrite({sendId:window.__castSendId,text:text,remaining:uids.slice(),
+        broadcast:(window.__castIsBroadcast===true),when:Date.now()});
+  if(!recorded){
+    say(window.ML==="ar"
+      ? "الرسالة ما اتبعتتش: المتصفح مش سامح للمنصة إنها تسجّل الإرسال على الجهاز ده، ولو بعتنا من غير التسجيل هيتبعت مرتين لو حاولت تاني."
+      : "Nothing was sent: this browser will not let the platform record the send on this device, and sending without that record would duplicate it on the next press.");
+    return false;
+  }
+  var sent=0, err="", total=uids.length, failed=0;
+  /* the ids this attempt is responsible for; only replaced by the server's own
+     report, never inherited from a previous send */
+  var failedIds=(target?target.slice():uids.slice());
+  try{
+    if(!window.FB||typeof window.FB.broadcast!=="function") throw new Error("the server connection is not ready yet");
+    var res=await window.FB.broadcast(text,uids);
+    if(res&&typeof res==="object"){
+      sent=res.sent||0; total=res.total||uids.length; failed=res.failed||0; err=res.error||"";
+      failedIds=(res.failedIds&&res.failedIds.length)?res.failedIds.slice():[];
+      if(!failed) failedIds=[];
+    }
+    else sent=Number(res)||0;
+  }catch(e){ sent=0; err=String((e&&e.message)||e||""); }
+  /* what is left to send, kept for the retry */
+  try{
+    var left=failedIds.slice();
+    if(left.length){
+      var kept=pendWrite({sendId:window.__castSendId,text:text,remaining:left,
+        broadcast:(window.__castIsBroadcast===true),when:Date.now()});
+      if(!kept) err=(err?err+" · ":"")+"the retry record could not be saved on this device";
+    }
+    else pendClear();
+  }catch(e){}
   var done=box.querySelector("#fbCastDone");
   if(done){
     var when=new Date().toLocaleTimeString();
-    done.textContent=(window.ML==="ar"?"اتبعتت لـ ":"Sent to ")+sent+(window.ML==="ar"?" طالب الساعة ":" students at ")+when;
+    if(!sent){
+      done.textContent=(window.ML==="ar"?"مفيش حاجة اتبعتت — السبب: ":"Nothing was sent — reason: ")+(err||"unknown");
+    }else if(failed){
+      done.textContent=(window.ML==="ar"
+        ? ("اتبعتت لـ "+sent+" من "+total+" — فشل "+failed+". السبب: "+err)
+        : ("Sent to "+sent+" of "+total+" — "+failed+" failed. Reason: "+err))+" · "+when;
+    }else{
+      done.textContent=(window.ML==="ar"?"اتبعتت لـ ":"Sent to ")+sent+(window.ML==="ar"?" طالب الساعة ":" students at ")+when;
+    }
   }
   try{ ta.value=""; ta.dispatchEvent(new Event("input")); }catch(e){}
   setTimeout(function(){ try{ fbCastLogRender(); }catch(e){} },600);
@@ -12368,19 +12453,24 @@ function fbCastLogRender(){
       });
     }catch(e){}
     var ar=(window.ML==="ar");
-    var rec = g.count ? (readers ? ((ar?"قرأها ":"Read by ")+readers+(ar?" من ":" of ")+g.count)
-                                : (ar?"لسه محدش قراها":"Nobody has read it yet")) : "";
+    /* a message sent to one person has no "seen by" figure at all: it went to
+       him and that is the whole story. The count is for a send to everyone,
+       and it names only the people who saw it, never the ones who did not. */
+    var many=(Number(g.count)||0)>1;
+    var rec = many ? (readers ? ((ar?"قرأها ":"Read by ")+readers+(ar?" من ":" of ")+g.count)
+                             : (ar?"لسه محدش قراها":"Nobody has read it yet")) : "";
     return '<div class="row" data-g="'+i+'"><span class="t">'+esc(g.text)+'</span>'
-      +'<span class="m">'+esc(g.count+" "+(ar?"طالب":"students"))+' · '+esc(g.when)+'</span>'
-      +'<span class="rc">'+esc(rec)+(notYet.length?' <button type="button" class="who" data-who="'+i+'">'+(ar?"مين لسه مقراش":"Who has not read it")+'</button>':'')+'</span>'
+      +'<span class="m">'+esc(castCountLabel(g.count,ar))+' · '+esc(g.when)+'</span>'
+      +'<span class="rc">'+esc(rec)+(many&&readers?' <button type="button" class="who" data-who="'+i+'">'+(ar?"مين اللي قراها":"Who has read it")+'</button>':'')+'</span>'
       +'<button type="button" class="del" data-delg="'+i+'" title="Delete">&#10005;</button></div>';
   }).join("");
   [].slice.call(host.querySelectorAll("[data-who]")).forEach(function(b){
     b.onclick=function(){
       var i=parseInt(b.getAttribute("data-who"),10), g=fbSentRows[i]; if(!g) return;
-      var names=(adminRows||[]).filter(function(r){ return !(r.readIds||[]).some(function(x){ return (g.ids||[]).indexOf(x)>=0; }); })
+      /* only the people who did read it */
+      var names=(adminRows||[]).filter(function(r){ return (r.readIds||[]).some(function(x){ return (g.ids||[]).indexOf(x)>=0; }); })
         .map(function(r){ return r.name||r.email||r.uid; });
-      try{ toastAdmin((window.ML==="ar"?"لسه مقراش: ":"Not read yet: ")+(names.join(", ")||"—")); }catch(e){}
+      try{ toastAdmin((window.ML==="ar"?"اللي قراها: ":"Read by: ")+(names.join(", ")||"—")); }catch(e){}
     };
   });
   [].slice.call(host.querySelectorAll("[data-delg]")).forEach(function(b){
@@ -12402,13 +12492,22 @@ async function fbCastDelete(i){
   return gone;
 }
 window.fbCastDelete=fbCastDelete;
+/* one student is a student, not "1 students" */
+function castCountLabel(n,ar){
+  n=Number(n)||0;
+  if(ar) return n+" "+(n===1?"طالب":"طلبة");
+  return n+" "+(n===1?"student":"students");
+}
 function fbCastFromDocs(docs){
   var groups={};
   (docs||[]).forEach(function(d){
     var m=d.data?d.data():d; if(!m||!m.text) return;
     var t=(m.createdAt&&m.createdAt.toDate)?m.createdAt.toDate().getTime():Date.now();
-    var key=m.text+"|"+Math.round(t/60000);
-    if(!groups[key]) groups[key]={text:m.text,count:0,ids:[],ts:t};
+    /* grouping is explicit, never inferred from the words or the minute: a
+       message belongs to the send it was written under, and only a press that
+       went to more than one person is a broadcast */
+    var key = m.broadcast===true ? ("send:"+String(m.sendId||"")) : ("one:"+String(d.id||m.id||t));
+    if(!groups[key]) groups[key]={text:m.text,count:0,ids:[],ts:t,broadcast:(m.broadcast===true)};
     groups[key].count++; groups[key].ids.push(d.id||m.id);
   });
   fbSentRows=Object.keys(groups).map(function(k){ return groups[k]; })
@@ -13612,13 +13711,32 @@ async function initFB(_m){
     window.FB.current=function(){ return currentUser?{uid:currentUser.uid,email:currentUser.email,admin:isAdmin}:null; };
     /* test hook: what the admin panel actually calls */
     if(TESTBUILD) window.FB.rawList=async function(){ var r=await S.getDocs(S.collection(db,"users")); var n=0; r.forEach(function(){n++}); return n; };
+    /* the count and the first real error come back together: a failed write is
+       never hidden, and the reason is the string the server actually gave */
+    /* a message has one document per student, and its id comes from the text
+       and the student: pressing send twice with the same words cannot create a
+       second copy, and a retry only fills in the ones that failed. */
+    function castMsgId(text,uid){
+      var h=2166136261, str=String(text)+"\u0001"+String(uid)+"\u0001"+String(window.__castSendId||"");
+      for(var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=(h*16777619)>>>0; }
+      return "cast-"+h.toString(36)+"-"+String(uid).slice(-6);
+    }
     window.FB.broadcast=async function(text,uids){
-      var sent=0, list=uids||[];
+      var sent=0, list=uids||[], firstErr="", failed=[];
       for(var i=0;i<list.length;i++){
-        try{ await S.addDoc(S.collection(db,"messages"),{to:list[i],text:text,from:"owner",
-          fromName:(window.FIXED_NAME||instructorName()),fromPhoto:OWNER_PHOTO,createdAt:S.serverTimestamp()}); sent++; }catch(e){}
+        try{
+          var id=castMsgId(text,list[i]);
+          await S.setDoc(S.doc(db,"messages",id),{to:list[i],text:text,from:"owner",
+            fromName:(window.FIXED_NAME||instructorName()),fromPhoto:OWNER_PHOTO,createdAt:S.serverTimestamp(),
+            sendId:String(window.__castSendId||""),
+            broadcast:(window.__castIsBroadcast===true)},{merge:true});
+          sent++;
+        }catch(e){
+          failed.push(list[i]);
+          if(!firstErr) firstErr=String((e&&(e.code?e.code+": ":"")+(e.message||e))||e||"unknown");
+        }
       }
-      return sent;
+      return {sent:sent,total:list.length,failed:failed.length,failedIds:failed,error:firstErr};
     };
     if(TESTBUILD) window.FB__rawMsg=async function(uid,text){ var face=await senderFace(); await S.addDoc(S.collection(db,"messages"),{to:uid,text:text,from:"owner",fromName:face.name||instructorName(),fromPhoto:face.photo||OWNER_PHOTO,createdAt:S.serverTimestamp()}); return true; };
     window.FB.delMsg=async function(id){
@@ -14031,7 +14149,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0190";
+    var BUILD_ID="2027-01-02.0330";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -14841,6 +14959,23 @@ html body table.gtab tr>th,html body table.gtab tr>td,
 html body table.mtab tr>th,html body table.mtab tr>td{
   position:static!important;inset:auto!important;top:auto!important;left:auto!important;
   right:auto!important;bottom:auto!important;z-index:auto!important;box-shadow:none!important}
+</style>
+<style id="cast-log-fit">
+/* the sent list on a phone: the words get the full width and wrap normally,
+   the figures sit under them, nothing floats over the row */
+.fbcastlog .row{display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px}
+.fbcastlog .row .t{flex:1 1 100%;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:break-word;line-height:1.65}
+.fbcastlog .row .m,.fbcastlog .row .rc{flex:0 1 auto;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.fbcastlog .row .rc{position:static!important;float:none!important}
+.fbcastlog .row .del{flex:0 0 auto;margin-inline-start:auto}
+@media(max-width:640px){
+  .fbcastlog .row{display:block}
+  .fbcastlog .row .t,.fbcastlog .row .m,.fbcastlog .row .rc{display:block;width:100%;max-width:100%}
+  .fbcastlog .row .m{margin-top:4px}
+  .fbcastlog .row .rc{margin-top:6px}
+  .fbcastlog .row .del{position:absolute;inset-inline-end:8px;top:8px}
+  .fbcastlog .row{position:relative;padding-inline-end:34px}
+}
 </style>
 <style id="head-row-fix">
 /* a header button must never sit on top of another control: the chapter print
