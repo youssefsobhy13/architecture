@@ -2538,9 +2538,9 @@ body.light .exbar2 b{color:#12102a}
 .panel .block{content-visibility:auto;contain-intrinsic-size:1px 1200px}
 @media print{.panel .block{content-visibility:visible}}
 /* ============ 16. misc small fixes ============ */
-.skip{position:absolute;inset-inline-start:-9999px;top:8px;background:#f5c451;color:#12102a;padding:9px 14px;
+.skip{position:fixed;inset-inline-start:8px;top:-120px;background:#f5c451;color:#12102a;padding:9px 14px;
   border-radius:10px;font-weight:800;z-index:9999}
-.skip:focus{inset-inline-start:8px}
+.skip:focus{top:8px}
 .bhead h3,.finhero h2{scroll-margin-top:150px}
 @media(max-width:820px){.bhead h3,.finhero h2{scroll-margin-top:250px}}
 .sechead-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
@@ -5331,6 +5331,9 @@ function langApply(lang){
   ML=lang; try{ window.ML=lang; }catch(e){}
   try{ document.body.setAttribute("data-lang",lang); }catch(e){}
   try{ document.documentElement.setAttribute("lang",lang==="ar"?"ar":"en"); }catch(e){}
+  /* the whole document follows the language: English is left to right, Arabic
+     is right to left, and every card, row and button order follows from this */
+  try{ document.documentElement.setAttribute("dir",lang==="ar"?"rtl":"ltr"); }catch(e){}
   try{ langRestore(); }catch(e){}
   try{ heroLang(); }catch(e){}
   try{ langPass(); }catch(e){}
@@ -7936,7 +7939,10 @@ var KEY="fx_v1";
 function $(s,r){return (r||document).querySelector(s)}
 function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
 function load(){try{var o=JSON.parse(localStorage.getItem(KEY)||"{}");return o||{}}catch(e){return {}}}
-function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function save(o){try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}
+  /* a number that just changed is pushed within a moment, so a level, an XP
+     count or a badge reaches the panel while the student is still on the page */
+  try{ if(window.__pushSoon) window.__pushSoon(); }catch(e){}}
 var G=load();
 G.xp=G.xp||0; G.badges=G.badges||[]; G.streak=G.streak||0; G.last=G.last||""; G.days=G.days||{};
 G.mins=G.mins||0; if(G.credits===undefined)G.credits=3; G.earned=G.earned||{};
@@ -10692,6 +10698,8 @@ try{
   }
 }catch(e){}
 function showGate(){
+  /* a blocked account never sees the sign-in page again, whatever asked for it */
+  if(profile&&profile.status==="blocked"){ try{ blockedScreen(); }catch(e){} return; }
   var g=gateEl(); g.classList.add("on");
   document.body.classList.add("fblockedpage");
   try{ var a=$("auth"); if(a) a.classList.remove("show"); }catch(e){}
@@ -10700,18 +10708,31 @@ function hideGate(){
   var g=$("fbgate"); if(g) g.classList.remove("on");
   document.body.classList.remove("fblockedpage");
 }
+/* a blocked student is held on the block screen: the menu, the account entries
+   and the sign-out are all gone while that state lasts */
+function lockBlockedChrome(on){
+  try{
+    var ids=["menuBtn","menuDrawer","menuScrim","toTop","langBtn"];
+    for(var i=0;i<ids.length;i++){ var e=document.getElementById(ids[i]); if(e) e.style.display=on?"none":""; }
+    var nav=document.querySelector(".topbar nav, .topwrap nav");
+    if(nav) nav.style.display=on?"none":"";
+    document.body.classList.toggle("fblockedpage",!!on);
+  }catch(e){}
+}
 function blockedScreen(msg){
   var b=$("fbblocked");
   if(!b){
     b=mk("div","fbblocked"); b.id="fbblocked";
+    /* nothing actionable: no sign out, no way to the sign-in page, no second
+       account from here. The block message and nothing else. */
     b.innerHTML='<div class="fbbcard"><div class="fbbt">Account stopped</div>'
-      +'<p class="fbbm"></p><button type="button" class="fbbtn" id="fbBlockOut">Sign out</button></div>';
+      +'<p class="fbbm"></p></div>';
     document.body.appendChild(b);
-    $("fbBlockOut").addEventListener("click",function(){ FB.signOut(); });
   }
   b.querySelector(".fbbm").textContent=msg||"Your account has been stopped. Ask the Owner if you think this is a mistake.";
   b.classList.add("on");
   document.body.classList.add("fblockedpage");
+  lockBlockedChrome(true);
 }
 
 /* ---------- auth flows ---------- */
@@ -10899,6 +10920,9 @@ function showFinishPane(){
     : "Add your name, your student ID and your gender to finish.";
 }
 function signOutNow(){
+  /* a blocked account cannot sign out of itself: there is no way out of it from
+     inside the page, and no path to a second account */
+  if(profile&&profile.status==="blocked"){ try{ blockedScreen(); }catch(e){} return; }
   try{ if(auth&&S) S.signOut(auth); }catch(e){}
   try{ localStorage.removeItem(UID_KEY); sessionStorage.removeItem(HYDRATED); }catch(e){}
   var b=$("fbblocked"); if(b) b.classList.remove("on");
@@ -11317,17 +11341,35 @@ async function pushProgress(force){
   try{
     await S.setDoc(S.doc(db,"users",currentUser.uid),
       {progress:doc,lastSeen:S.serverTimestamp()},{merge:true});
-  }catch(e){}
+    window.__lastSaveError=null;
+  }catch(e){ noteWriteError("progress",e); }
 }
 /* lastSeen is its own fact: it is written while he is on the page, whether or
    not a number changed. Progress pushes still carry it; this is the heartbeat
    that makes "Last seen" mean the last time he was actually here. */
+/* a refused write leaves a trace instead of disappearing: the code goes to the
+   console once and onto window.__lastSaveError, so a silent denial can be seen */
+function noteWriteError(what,e){
+  var code=String((e&&(e.code||e.name))||"unknown");
+  try{ window.__lastSaveError={what:what,code:code,message:String((e&&e.message)||e).slice(0,220),at:Date.now()}; }catch(_){}
+  try{ if(!window.__writeWarned) window.__writeWarned={};
+       if(!window.__writeWarned[what+code]){ window.__writeWarned[what+code]=1;
+         console.warn("[sync] the server refused the "+what+" write:",code,(e&&e.message)||e); } }catch(_){}
+}
+window.FB__writeError=function(){ return window.__lastSaveError||null; };
 async function touchSeen(){
   if(!S||!db||!currentUser) return;
   try{ if(document.visibilityState==="hidden") return; }catch(e){}
-  try{ await S.updateDoc(S.doc(db,"users",currentUser.uid),{lastSeen:S.serverTimestamp()}); }catch(e){}
+  try{ await S.updateDoc(S.doc(db,"users",currentUser.uid),{lastSeen:S.serverTimestamp()}); window.__lastSaveError=null; }
+  catch(e){ noteWriteError("lastSeen",e); }
 }
 window.FB__touchSeen=touchSeen;
+/* one debounce for every change, so a burst of points is one write */
+var pushSoonTimer=null;
+window.__pushSoon=function(){
+  if(pushSoonTimer) clearTimeout(pushSoonTimer);
+  pushSoonTimer=setTimeout(function(){ pushSoonTimer=null; try{ pushProgress(false); }catch(e){} },1200);
+};
 function startProgressSync(){
   if(pushTimer) clearInterval(pushTimer);
   if(seenTimer) clearInterval(seenTimer);
@@ -13533,7 +13575,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1602";
+    var BUILD_ID="2027-01-01.1612";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
