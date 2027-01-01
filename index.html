@@ -5465,6 +5465,21 @@ function setTab(id, scroll){
 var UKEY="csa_user_v1", NKEY="csa_notifs_v1";
 var FIXED_NAME="Youssef Sobhy Mohammed";
 var USER=null, NOTIFS=[];
+/* which messages this account has read: stored on the record, not in the page,
+   so a refresh or another device cannot make them unread again */
+var READ_IDS=[];
+function readIdsFromProfile(pf){
+  try{ var r=(pf&&pf.extra&&pf.extra.readIds); READ_IDS=Array.isArray(r)?r.slice():[]; }catch(e){ READ_IDS=[]; }
+  return READ_IDS;
+}
+function persistRead(id){
+  try{ if(READ_IDS.indexOf(String(id))<0) READ_IDS.push(String(id)); }catch(e){}
+  try{
+    if(typeof S!=="undefined"&&S&&typeof db!=="undefined"&&db&&typeof currentUser!=="undefined"&&currentUser){
+      S.setDoc(S.doc(db,"users",currentUser.uid),{extra:{readIds:READ_IDS}},{merge:true}).catch(function(e){ try{ noteWriteError("readIds",e); }catch(_){}});
+    }
+  }catch(e){}
+}
 function loadUser(){ try{ var u=JSON.parse(localStorage.getItem(UKEY)||"null"); if(u&&u.name&&u.name!==FIXED_NAME) USER=u; }catch(e){} }
 function rawUser(){ try{ var u=JSON.parse(localStorage.getItem(UKEY)||"null"); return (u&&u.name&&u.id)?u:null; }catch(e){ return null; } }
 function saveUser(u){ USER=u; try{ localStorage.setItem(UKEY,JSON.stringify(u)); }catch(e){} }
@@ -5761,6 +5776,7 @@ function fbCard(name,photo,cls,role){
   return "";
 }
 function renderNotifs(){
+  try{ for(var ri=0;ri<NOTIFS.length;ri++){ if(READ_IDS.indexOf(String(NOTIFS[ri].id))>=0) NOTIFS[ri].read=true; } }catch(e){}
   var f=byId("nPopList")||byId("feed"); if(!f) return;
   var out=[], unread=0;
   for(var i=0;i<NOTIFS.length;i++){
@@ -6561,6 +6577,7 @@ function openNotif(id){
   for(i=0;i<NOTIFS.length;i++){ if(String(NOTIFS[i].id)===String(id)){ n=NOTIFS[i]; break; } }
   if(!n) return;
   n.read=true;
+  try{ persistRead(n.id); }catch(e){}
   if(String(n.id).indexOf("msg-")===0){
     try{ var seen=ls(MSG_KEY)||[]; var mid=String(n.id).slice(4); if(seen.indexOf(mid)<0){ seen.push(mid); lss(MSG_KEY,seen); } }catch(e){}
   }
@@ -11532,7 +11549,7 @@ function onUserSnap(snap){
     var d=snap.data()||{};
     /* the record is the source: a role, permission or status change lands
        here without a reload */
-    profile=d;
+    profile=d; try{ readIdsFromProfile(d); if(typeof renderNotifs==="function") renderNotifs(); }catch(e){}
     try{ syncRole(); }catch(e){}
     /* a number the admin set arrives on this snapshot: it lands now, with no reload */
     try{ applyAdminNumbers(d); }catch(e){}
@@ -13720,7 +13737,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1856";
+    var BUILD_ID="2027-01-01.1900";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
