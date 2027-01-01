@@ -13651,7 +13651,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1728";
+    var BUILD_ID="2027-01-01.1736";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14178,7 +14178,7 @@ body.light .ptab td.pans,body.light .ecard .ptab td.pans{background:#fff!importa
   label();
   var out=document.createElement('span'); out.className='chkout';
   bar.appendChild(btn); bar.appendChild(out);
-  if(t.nextSibling) t.parentNode.insertBefore(bar,t.nextSibling); else t.parentNode.appendChild(bar);
+  t.parentNode.insertBefore(bar,t);
   btn.addEventListener('click',function(){
    label();
    var right=0,total=0;
@@ -14210,6 +14210,11 @@ body.light .ptab td.pans,body.light .ecard .ptab td.pans{background:#fff!importa
    state: hovering a row changes its background and border only */
 .tblwrap,.tblwrap *,.mtab,.mtab *,.gtab,.gtab *,.ptab,.ptab *,table,table *{
   transform:none!important;scale:1!important;translate:none!important;rotate:none!important}
+</style>
+<style id="scroll-margin-tables">
+/* a table and its Check bar never land under the fixed bar when something
+   jumps to them */
+table,.chkbar,.tblwrap{scroll-margin-top:72px}
 </style>
 </body>
 </html>
