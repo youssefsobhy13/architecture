@@ -2334,13 +2334,8 @@ mark.shl{background:rgba(245,196,81,.35);color:#fff;border-radius:3px;padding:0 
 body.fs1 .lbody p,body.fs1 .esol,body.fs1 .rule .answ{font-size:15px}
 body.fs2 .lbody p,body.fs2 .esol,body.fs2 .rule .answ{font-size:17.5px}
 body.fs3 .lbody p,body.fs3 .esol,body.fs3 .rule .answ{font-size:20px}
-body.focus .sitefoot,body.focus #snow,body.focus #toTop{display:none!important}
-body.focus main{padding-top:14px}
-body.focus .panel:not(.active){display:none!important}
-body.focus .chead{margin-top:0}
 body.print-one .panel:not(.printing){display:none!important}
 body.print-one .topwrap,body.print-one .toolbar,body.print-one .sitefoot{display:none!important}
-.focusbtn.on{border-color:var(--gold);color:var(--gold)}
 /* exam result */
 .exresult{border:1px solid rgba(245,196,81,.4);background:linear-gradient(160deg,rgba(245,196,81,.10),rgba(10,16,27,.6));
   border-radius:18px;padding:20px 22px;margin:14px 0;display:grid;grid-template-columns:200px 1fr;gap:18px 26px;align-items:start}
@@ -2876,23 +2871,6 @@ body.light .fxrow{color:#12102a}
 @media(max-width:560px){#setBtn{gap:0!important;padding:0!important;min-width:47px!important;width:47px!important;height:44px}}
 .fxclose svg{display:block}
 #sndBtn.muted{opacity:.55}
-/* ================= focus mode button (every panel) ================= */
-#focusBtn{min-width:44px;display:inline-flex;align-items:center;justify-content:center;gap:0!important;padding:0!important;
-  width:47px!important;min-width:47px!important;height:44px;box-sizing:border-box;position:relative}
-#focusBtn svg{display:block;flex:0 0 auto!important;width:19px;height:19px}
-#focusBtn.on{border-color:rgba(245,196,81,.9)!important;color:#f5c451!important;
-  background:linear-gradient(180deg,rgba(245,196,81,.22),rgba(245,196,81,.07))!important;
-  box-shadow:0 0 0 1px rgba(245,196,81,.35),0 10px 24px -14px rgba(245,196,81,.95)}
-#focusBtn.on::before{content:"";position:absolute;top:5px;inset-inline-end:5px;width:6px;height:6px;border-radius:50%;
-  background:#f5c451;box-shadow:0 0 8px rgba(245,196,81,.9)}
-body.light #focusBtn.on{color:#8a6a1e!important;border-color:rgba(160,110,20,.85)!important;
-  background:linear-gradient(180deg,rgba(245,196,81,.3),rgba(245,196,81,.14))!important}
-@media(max-width:560px){
-  #focusBtn{width:40px!important;min-width:40px!important;height:40px}
-  #focusBtn svg{width:17px;height:17px}
-  #focusBtn.on::before{width:5px;height:5px;top:4px;inset-inline-end:4px}
-}
-@media print{#focusBtn{display:none!important}}
 
 @media print{#splash,#fxhud,#celebrate,#confetti,#fxset,#sndBtn,#setBtn,#snowfall,#nPop,#nModal,#toast,#rprog,.blob,#toTop{display:none!important}}
 @media print{#snowfall,.blob{position:static!important;height:0!important;overflow:hidden!important}}
@@ -2960,7 +2938,6 @@ body.light .mitem:hover{background:rgba(160,110,20,.1)}
 body.light .mitem .mic{background:rgba(160,110,20,.1);color:#8a5b00}
 body.light .mitem .mcnt{background:rgba(90,50,140,.09);color:#5b4b7a}
 body.light #menuDrawer .mfoot{color:#6b6480;border-top-color:rgba(90,50,140,.12)}
-body.focus #menuBtn{display:inline-flex!important;box-shadow:0 0 0 2px rgba(245,196,81,.5),0 14px 30px -18px rgba(245,196,81,.9)!important}
 @media(max-width:640px){
   #menuBtn{padding:10px 14px;font-size:12px}
   #menuDrawer{width:min(320px,92vw)}
@@ -3071,8 +3048,7 @@ body.light .setgroup>h3{background:rgba(160,110,20,.06)}
   .setrow .sl{flex:1 1 100%}
   .vol{width:100%;max-width:200px}
 }
-@media print{.pagebar,.secwrap,#focusbar{display:none!important}}
-/* focus mode: always an obvious way out, plus what it actually does */
+@media print{.pagebar,.secwrap{display:none!important}}
 #auth .areauth{margin:12px 0 0;padding:10px 12px;border-radius:11px;border:1px solid rgba(245,196,81,.4);
   background:rgba(245,196,81,.08);color:var(--gold);font-size:12.5px;font-weight:800;line-height:1.6;text-align:center}
 #auth[data-reauth="1"] .abtn.ghost{display:inline-flex}
@@ -3622,7 +3598,7 @@ body[data-curtab="admin"] .sitefoot{display:none!important}
   direction:ltr;text-align:left}
 body.adminmode #topspacer,body.adminmode .topwrap,body.adminmode .toolbar,body.adminmode main#main,
 body.adminmode footer.sitefoot,body.adminmode #menuScrim,body.adminmode #menuDrawer,
-body.adminmode #snowfall,body.adminmode .blob,body.adminmode #focusbar,
+body.adminmode #snowfall,body.adminmode .blob,
 body.adminmode a.skip,body.adminmode #rprog,body.adminmode #nPop{display:none!important}
 body.adminmode .fbadmin{position:static;display:block;padding:0;min-height:100vh;
   background:radial-gradient(80% 42% at 50% 0%,rgba(245,196,81,.08),transparent 62%),#05080f}
@@ -3662,43 +3638,6 @@ body.adminmode .fbadetail{position:fixed;top:78px}
 .fbamsg input{flex:1;padding:10px 12px;border-radius:10px;border:1px solid rgba(245,196,81,.3);background:rgba(255,255,255,.05);color:#eef3ff;font:inherit;font-size:13px}
 .fbamsg .fbbtn{margin:0;padding:10px 16px;font-size:12.5px}
 
-#focusbar{display:none;position:fixed;left:50%;transform:translateX(-50%);
-  bottom:calc(14px + env(safe-area-inset-bottom));z-index:620;width:max-content;
-  max-width:min(640px,calc(100vw - 20px));align-items:center;gap:10px;padding:10px 12px;
-  border-radius:16px;border:1px solid rgba(245,196,81,.55);background:rgba(8,12,20,.985);
-  box-shadow:0 24px 50px -26px #000,inset 0 0 0 1px rgba(245,196,81,.10);
-  transition:box-shadow .3s ease,transform .3s ease}
-body.focus #focusbar{display:flex}
-body.focus.hasbar{padding-bottom:136px}
-#focusbar.remind{border-color:rgba(245,196,81,.95);
-  box-shadow:0 24px 50px -26px #000,0 0 0 3px rgba(245,196,81,.24),0 0 34px rgba(245,196,81,.38)}
-#focusbar .fdot{flex:none;width:9px;height:9px;border-radius:50%;background:#f5c451;
-  box-shadow:0 0 10px rgba(245,196,81,.95);animation:fbpulse 2.2s ease-in-out infinite}
-@keyframes fbpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
-#focusbar .ftx{display:grid;gap:2px;font-size:11.5px;line-height:1.5;color:var(--dim);font-weight:600;min-width:0}
-#focusbar .ftx b{font-size:12px;font-weight:900;color:var(--gold);letter-spacing:.04em}
-#focusbar .fbtns{flex:none;display:flex;align-items:center;gap:7px}
-#focusbar .fmenu,#focusbar .fexit{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  padding:9px 13px;border-radius:11px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:900;white-space:nowrap}
-#focusbar .fmenu{color:#f5c451;border:1px solid rgba(245,196,81,.5);background:rgba(245,196,81,.1)}
-#focusbar .fexit{color:#1a1200;border:0;background:linear-gradient(135deg,#f5c451,#ffd980)}
-#focusbar .fmenu:active,#focusbar .fexit:active{transform:scale(.97)}
-#focusbar .fmenu svg,#focusbar .fexit svg{width:15px;height:15px;display:block}
-body.light #focusbar{background:#fff;border-color:rgba(160,110,20,.55);box-shadow:0 22px 44px -26px rgba(60,30,110,.5)}
-body.light #focusbar .fmenu{color:#8a5b00;border-color:rgba(160,110,20,.45);background:rgba(160,110,20,.08)}
-@media(max-width:640px){
-  #focusbar{flex-wrap:wrap;justify-content:space-between;gap:8px;width:calc(100vw - 16px);
-    bottom:calc(8px + env(safe-area-inset-bottom));padding:9px 10px}
-  #focusbar .ftx{font-size:10.5px;line-height:1.4;flex:1 1 120px}
-  #focusbar .ftx b{font-size:11px}
-  #focusbar .fbtns{width:100%;gap:8px}
-  #focusbar .fmenu,#focusbar .fexit{flex:1 1 0;padding:10px 8px;font-size:12px}
-}
-body.focus #toast{bottom:calc(176px + env(safe-area-inset-bottom))!important}
-body.focus #focusbar{z-index:9600}
-@media(max-width:560px){
-  body.focus .fbbubble{bottom:calc(150px + env(safe-area-inset-bottom))!important}
-}
 
 
 /* ================= history (back / forward) ================= */
@@ -4527,7 +4466,7 @@ body.fs3 .qcard .opt span,body.fs3 .fqcard .fqo span,body.fs3 .qcard .fb,body.fs
   @page{size:A4;margin:13mm 11mm}
   html,body{background:#fff!important;color:#111!important}
   .topwrap,#toTop,#loader,#splash,.blob,#snowfall,#confetti,#nPop,#nModal,#toast,#fxset,#fxhud,
-  #celebrate,#nbubble,#nBubble,.nbubble,.noprint,#shareCard,#installCard,#focusbar,.loader,#auth{display:none!important}
+  #celebrate,#nbubble,#nBubble,.nbubble,.noprint,#shareCard,#installCard,.loader,#auth{display:none!important}
   /* the cover is the first page */
   #printCover{display:block!important;break-after:page;page-break-after:always;text-align:center;
     padding:6mm 0 0;color:#111!important}
@@ -5107,7 +5046,7 @@ th.pans{background:color-mix(in srgb,var(--ac) 18%,#fff);color:#0b1533;text-alig
 </div>
 </div>
 <div class="block" id="installCard"><div class="bhead"><span class="ric">◆</span><h3>Install the app</h3></div><div class="scard sharebox"><div class="shbtns"><button class="btn solid shb" type="button" id="instBtn">Install the app</button></div><p class="ar shnote" id="instHint" dir="rtl" hidden></p><p class="ar shnote" dir="rtl">تثبيت المنصة على الموبايل أو اللاب تخليها تفتح من غير نت زي أي أبليكيشن.</p></div></div>
-<div class="block"><div class="bhead"><span class="ric">◆</span><h3>About this file</h3></div><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Everything comes from the slides</span></div><div class="why">The explanation, formulas and questions are all taken from Dr. Islam's slides, in his order and notation — nothing from outside.</div></div></article><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Works offline too</span></div><div class="why">One single file — open it on a laptop or a phone, online or with no connection at all.</div></div></article><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Print and PDF</span></div><div class="why">Hit Print or PDF — pages come out white and readable, and every quiz answer is printed with it.</div></div></article></div></section><div class="npop" id="nPop" role="dialog" aria-label="Notifications" aria-hidden="true"><div class="npophead"><b>Notifications</b><span class="npopcnt" id="nUnread">0 new</span><button class="npopx" type="button" id="nPopClose" aria-label="Close"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18'/></svg></button></div><div class="npoplist" id="nPopList"></div><div class="npopfoot"><button class="btn" type="button" id="nReadAll"><span class="bi">✓</span>Mark all read</button><span class="npophint">Saved on this device</span></div></div><div class="nmodal" id="nModal" aria-hidden="true"><div class="nmcard" role="dialog" aria-label="Message"><button class="nmx" type="button" id="nBack" aria-label="Close"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18'/></svg></button><h3 id="nvTitle"></h3><div class="nvmeta" id="nvTime"></div><div class="nvbody" id="nvBody"></div></div></div><section class="panel noprint" id="panel-settings" style="--ac:#9aa7ff"><div class="chead"><div class="bignum">⚙</div><h2><span class="ic">⚙</span>Settings</h2><p dir="ltr" style="text-align:left">Everything that controls how the platform looks, sounds and prints — all of it saved on this device only.</p></div><div class="setwrap"><div class="setgroup"><h3>Appearance</h3><div class="setrow"><div class="sl"><b>Theme</b><small>Light matches the printed paper; dark is easier at night.</small></div><div class="sc"><button class="btn" type="button" id="themeBtn">Light</button></div></div><div class="setrow"><div class="sl"><b>Text size</b><small>Lesson text, answers, rule lines and the questions.</small></div><div class="sc seg" id="setFont"><button type="button" data-font="100">100%</button><button type="button" data-font="110">110%</button><button type="button" data-font="125">125%</button><button type="button" data-font="140">140%</button></div></div><div class="setrow"><div class="sl"><b>Animations</b><small>Card flips, reveals and page transitions.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="anim" aria-label="anim"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Focus mode</b><small>Dims everything except the section you are reading.</small></div><div class="sc"><button class="fxsw" type="button" data-sw="focus" aria-label="focus"><i></i></button></div></div></div><div class="setgroup"><h3>Sound and messages</h3><div class="setrow"><div class="sl"><b>Language</b><small>AR / EN — switches the whole app: the menu, the buttons and the main headings, not just the messages.</small></div><div class="sc seg" id="setLang"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div></div><div class="setrow"><div class="sl"><b>Sound</b><small>Every sound is generated in the browser — nothing is downloaded.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="sound" aria-label="sound"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Volume</b><small>Applies to every click, chime and tick.</small></div><div class="sc"><input class="vol" id="setVol" type="range" min="0" max="100" step="5" aria-label="Volume"><b class="volnum" id="setVolNum">50</b></div></div><div class="setrow"><div class="sl"><b>Toast messages</b><small>The small line that appears at the bottom of the screen.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="toasts" aria-label="toasts"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Celebration popups</b><small>Level-ups and new badges. Points are still counted when this is off.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="celebs" aria-label="celebs"><i></i></button></div></div></div><div class="setgroup"><h3>Print</h3><div class="setrow"><div class="sl"><b>Print the section you are on</b><small>Only the section open right now, with its answers.</small></div><div class="sc"><button class="btn" type="button" id="setPrintSec">Print section</button></div></div><div class="setrow"><div class="sl"><b>Print everything</b><small>The whole revision pack, white background, cards never split.</small></div><div class="sc"><button class="btn" type="button" id="printBtn">Print all</button><button class="btn" type="button" id="pdfBtn">Save as PDF</button></div></div></div><div class="setgroup"><h3>Progress on this device</h3><div class="setrow"><div class="sl"><b>Reset points and badges</b><small>Level, XP, streak and badges go back to zero. Your answers stay.</small></div><div class="sc"><button class="btn danger" type="button" id="setResetProg">Reset progress</button></div></div><div class="setrow"><div class="sl"><b>Reset every answer</b><small>Clears the quiz answers and the flashcards schedule.</small></div><div class="sc"><button class="btn danger" type="button" id="setResetAns">Reset answers</button></div></div></div><div class="setgroup"><h3>About</h3><div class="setrow"><div class="sl"><b>Build</b><small>Which version this phone is running. It changes with every publish.</small></div><div class="sc"><span class="setver" id="setBuildV">&mdash;</span></div></div><div class="setrow"><div class="sl"><b>Computer Organization &amp; Architecture</b><small dir="ltr">One file · 3 lectures · 17 formulas · 63 questions · 9 solved · 51 quick rules · built from the doctor’s slides only.</small></div><div class="sc"><span class="setver">v3 · Open final</span></div></div></div></div></section></main><footer class="sitefoot"><div class="who"><b>Youssef Sobhy Mohammed</b> · Level 2 — Faculty of Computers &amp; Artificial Intelligence, Sphinx University</div><div class="wholine" dir="ltr">Everything here comes from the doctor’s slides — nothing from outside.</div><div class="fstats"><span><b>3</b> lectures</span><span><b>17</b> formulas</span><span><b>63</b> questions</span><span><b>9</b> solved</span><span><b>51</b> quick rules</span></div><div class="lkfoot"><a class="lkf gh" href="https://github.com/youssefsobhy13" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.39 1.24-3.23-.12-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.23 0 4.63-2.81 5.65-5.49 5.95.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z"/></svg></span>GitHub</a><a class="lkf li" href="https://www.linkedin.com/in/eng-youssef-sobhy" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></span>LinkedIn</a><a class="lkf yt" href="https://www.youtube.com/@youssefsobhy1" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></span>YouTube</a><a class="lkf fb" href="https://www.facebook.com/profile.php?id=61561317600994" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.96.93-1.96 1.89v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg></span>Facebook</a><a class="lkf wa" href="https://wa.me/201066781530?text=Hello%2C%20Eng.%20Youssef" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.19-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.03 1.01-1.03 2.46 0 1.45 1.06 2.85 1.2 3.05.15.2 2.08 3.18 5.04 4.46.7.3 1.25.48 1.68.62.71.23 1.35.19 1.86.12.57-.08 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.8h-.01a9.8 9.8 0 0 1-4.99-1.37l-.36-.21-3.7.97.99-3.61-.23-.37a9.8 9.8 0 0 1-1.5-5.23c0-5.42 4.41-9.83 9.84-9.83a9.78 9.78 0 0 1 9.83 9.84c0 5.42-4.41 9.81-9.87 9.81zM20.5 3.49A11.8 11.8 0 0 0 12.05 0C5.53 0 .22 5.31.22 11.84c0 2.09.55 4.13 1.59 5.93L0 24l6.36-1.67a11.8 11.8 0 0 0 5.68 1.45h.01c6.52 0 11.83-5.31 11.83-11.84 0-3.16-1.23-6.13-3.38-8.45z"/></svg></span>WhatsApp</a></div></footer><button id="toTop" type="button" title="Back to top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19.5V5.5M5.6 11.9 12 5.5l6.4 6.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="menuScrim" class="noprint" aria-hidden="true"></div><aside id="menuDrawer" class="noprint" role="dialog" aria-modal="true" aria-label="Menu"><div class="mhead"><b>Menu</b><button class="mclose" type="button" id="menuClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div class="mbody"><div class="mgroup mpin"><h4><span class="mwho" id="menuWho">الحساب</span></h4><button class="mitem" type="button" data-mtab="home"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10.6 12 3.4l8.8 7.2"/><path d="M5.4 9.6V19a1.6 1.6 0 0 0 1.6 1.6h3.1v-5.2h3.8v5.2H17a1.6 1.6 0 0 0 1.6-1.6V9.6"/></svg></span><span class="mlab">Home</span></button><button class="mitem" type="button" data-mtab="account" id="menuAccount"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.4c0-3.5 3.2-5.6 7.2-5.6s7.2 2.1 7.2 5.6"/></svg></span><span class="mlab">My account</span></button><button class="mitem" type="button" data-mtab="info"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.4h16"/><path d="M7.2 20.4v-5.6"/><path d="M12 20.4V6.6"/><path d="M16.8 20.4v-9"/></svg></span><span class="mlab">My progress</span></button><button class="mitem" type="button" data-mtab="settings"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.2h4.4M12.6 7.2H20"/><path d="M4 16.8h7.4M15.6 16.8H20"/><circle cx="10.5" cy="7.2" r="2.1"/><circle cx="13.5" cy="16.8" r="2.1"/></svg></span><span class="mlab">Settings</span></button><button class="mitem" type="button" data-mtab="admin" id="menuAdmin" style="display:none"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 6v5.7c0 4.4-3 7.5-7 9.1-4-1.6-7-4.7-7-9.1V6z"/><path d="m9.1 12.1 2.1 2.1 3.7-3.9"/></svg></span><span class="mlab">Control panel</span></button></div><div class="mgroup"><h4>Lectures</h4><button class="mitem" type="button" data-mtab="ch4"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 4 — Cache Memory</span><span class="mcnt">46</span></button><button class="mitem" type="button" data-mtab="ch12"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 12 — Instruction Sets: Characteristics &amp; Functions</span><span class="mcnt">27</span></button><button class="mitem" type="button" data-mtab="ch13"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 13 — Addressing Modes &amp; Formats</span><span class="mcnt">27</span></button></div><div class="mgroup"><h4>Practice</h4><button class="mitem" type="button" data-mtab="mapping"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="6.2" height="6.2" rx="1.4"/><rect x="14.2" y="14.2" width="6.2" height="6.2" rx="1.4"/><path d="M9.8 6.7h3.6a2 2 0 0 1 2 2v3.6"/></svg></span><span class="mlab">Mapping — the doctor&#39;s example</span><em class="mtag">25%</em></button><button class="mitem" type="button" data-mtab="stack"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.4 8.4 4.4L12 12.2 3.6 7.8z"/><path d="m3.6 12.2 8.4 4.4 8.4-4.4"/><path d="m3.6 16.4 8.4 4.4 8.4-4.4"/></svg></span><span class="mlab">Stack &mdash; postfix conversion</span><em class="mtag">3</em></button><button class="mitem" type="button" data-mtab="solved"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.2h3.4L19.6 8 16 4.4 3.8 16.6z"/><path d="m14.2 6.2 3.6 3.6"/></svg></span><span class="mlab">Problems — worked solutions</span><em class="mtag">50%</em><span class="mcnt">9</span></button><button class="mitem" type="button" data-mtab="final"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.4h6.6l4 4v13.2H6.6z"/><path d="M13.2 3.4v4h4"/><path d="M9.4 12.4h5.2M9.4 16h3.4"/></svg></span><span class="mlab">Doctor’s paper — open final</span><span class="mcnt">23</span></button><button class="mitem" type="button" data-mtab="quiz"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.4h16M4 12h16M4 17.6h9"/><path d="m15.2 17.2 1.9 1.9 3.2-3.6"/></svg></span><span class="mlab">MCQ practice</span><em class="mtag">25%</em><span class="mcnt">63</span></button></div><div class="mgroup"><h4>Review</h4><button class="mitem" type="button" data-mtab="laws"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 4.2H6.8l5.6 7.8-5.6 7.8h10.6"/></svg></span><span class="mlab">Formulas &amp; Rules</span><span class="mcnt">17</span></button><button class="mitem" type="button" data-mtab="basma"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 2.8 5.4 13.6h5.2l-1.4 7.6 8.4-11.4h-5.2z"/></svg></span><span class="mlab">Quick rules</span><span class="mcnt">51</span></button><button class="mitem" type="button" data-mtab="study"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="3.6" width="12.8" height="13.6" rx="2.2"/><path d="M8.2 20.4h8.6a2.6 2.6 0 0 0 2.6-2.6V6.6"/></svg></span><span class="mlab">Flashcards</span></button></div><div class="mgroup"><h4>Platform</h4><button class="mitem" type="button" id="menuShare"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16.4V4.2"/><path d="m7.4 8.8 4.6-4.6 4.6 4.6"/><path d="M4.8 14.6v4.2a1.6 1.6 0 0 0 1.6 1.6h11.2a1.6 1.6 0 0 0 1.6-1.6v-4.2"/></svg></span><span class="mlab">Share the platform</span></button><button class="mitem" type="button" id="menuInstall"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v11.2"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.4 20.4h15.2"/></svg></span><span class="mlab">Install app</span></button><div class="mnote ar" id="menuInstHint" dir="rtl" hidden></div></div></div><div class="mfoot"><span dir="ltr">3 lectures · 63 questions</span></div></aside><button id="menuBtn" class="noprint" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
+<div class="block"><div class="bhead"><span class="ric">◆</span><h3>About this file</h3></div><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Everything comes from the slides</span></div><div class="why">The explanation, formulas and questions are all taken from Dr. Islam's slides, in his order and notation — nothing from outside.</div></div></article><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Works offline too</span></div><div class="why">One single file — open it on a laptop or a phone, online or with no connection at all.</div></div></article><article class="rule"><div class="n">✓</div><div class="body"><div class="line1"><span class="trig">Print and PDF</span></div><div class="why">Hit Print or PDF — pages come out white and readable, and every quiz answer is printed with it.</div></div></article></div></section><div class="npop" id="nPop" role="dialog" aria-label="Notifications" aria-hidden="true"><div class="npophead"><b>Notifications</b><span class="npopcnt" id="nUnread">0 new</span><button class="npopx" type="button" id="nPopClose" aria-label="Close"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18'/></svg></button></div><div class="npoplist" id="nPopList"></div><div class="npopfoot"><button class="btn" type="button" id="nReadAll"><span class="bi">✓</span>Mark all read</button><span class="npophint">Saved on this device</span></div></div><div class="nmodal" id="nModal" aria-hidden="true"><div class="nmcard" role="dialog" aria-label="Message"><button class="nmx" type="button" id="nBack" aria-label="Close"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M6 6l12 12M18 6L6 18'/></svg></button><h3 id="nvTitle"></h3><div class="nvmeta" id="nvTime"></div><div class="nvbody" id="nvBody"></div></div></div><section class="panel noprint" id="panel-settings" style="--ac:#9aa7ff"><div class="chead"><div class="bignum">⚙</div><h2><span class="ic">⚙</span>Settings</h2><p dir="ltr" style="text-align:left">Everything that controls how the platform looks, sounds and prints — all of it saved on this device only.</p></div><div class="setwrap"><div class="setgroup"><h3>Appearance</h3><div class="setrow"><div class="sl"><b>Theme</b><small>Light matches the printed paper; dark is easier at night.</small></div><div class="sc"><button class="btn" type="button" id="themeBtn">Light</button></div></div><div class="setrow"><div class="sl"><b>Text size</b><small>Lesson text, answers, rule lines and the questions.</small></div><div class="sc seg" id="setFont"><button type="button" data-font="100">100%</button><button type="button" data-font="110">110%</button><button type="button" data-font="125">125%</button><button type="button" data-font="140">140%</button></div></div><div class="setrow"><div class="sl"><b>Animations</b><small>Card flips, reveals and page transitions.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="anim" aria-label="anim"><i></i></button></div></div></div><div class="setgroup"><h3>Sound and messages</h3><div class="setrow"><div class="sl"><b>Language</b><small>AR / EN — switches the whole app: the menu, the buttons and the main headings, not just the messages.</small></div><div class="sc seg" id="setLang"><button type="button" data-lang="ar">AR</button><button type="button" data-lang="en">EN</button></div></div><div class="setrow"><div class="sl"><b>Sound</b><small>Every sound is generated in the browser — nothing is downloaded.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="sound" aria-label="sound"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Volume</b><small>Applies to every click, chime and tick.</small></div><div class="sc"><input class="vol" id="setVol" type="range" min="0" max="100" step="5" aria-label="Volume"><b class="volnum" id="setVolNum">50</b></div></div><div class="setrow"><div class="sl"><b>Toast messages</b><small>The small line that appears at the bottom of the screen.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="toasts" aria-label="toasts"><i></i></button></div></div><div class="setrow"><div class="sl"><b>Celebration popups</b><small>Level-ups and new badges. Points are still counted when this is off.</small></div><div class="sc"><button class="fxsw on" type="button" data-sw="celebs" aria-label="celebs"><i></i></button></div></div></div><div class="setgroup"><h3>Print</h3><div class="setrow"><div class="sl"><b>Print the section you are on</b><small>Only the section open right now, with its answers.</small></div><div class="sc"><button class="btn" type="button" id="setPrintSec">Print section</button></div></div><div class="setrow"><div class="sl"><b>Print everything</b><small>The whole revision pack, white background, cards never split.</small></div><div class="sc"><button class="btn" type="button" id="printBtn">Print all</button><button class="btn" type="button" id="pdfBtn">Save as PDF</button></div></div></div><div class="setgroup"><h3>Progress on this device</h3><div class="setrow"><div class="sl"><b>Reset points and badges</b><small>Level, XP, streak and badges go back to zero. Your answers stay.</small></div><div class="sc"><button class="btn danger" type="button" id="setResetProg">Reset progress</button></div></div><div class="setrow"><div class="sl"><b>Reset every answer</b><small>Clears the quiz answers and the flashcards schedule.</small></div><div class="sc"><button class="btn danger" type="button" id="setResetAns">Reset answers</button></div></div></div><div class="setgroup"><h3>About</h3><div class="setrow"><div class="sl"><b>Build</b><small>Which version this phone is running. It changes with every publish.</small></div><div class="sc"><span class="setver" id="setBuildV">&mdash;</span></div></div><div class="setrow"><div class="sl"><b>Computer Organization &amp; Architecture</b><small dir="ltr">One file · 3 lectures · 17 formulas · 63 questions · 9 solved · 51 quick rules · built from the doctor’s slides only.</small></div><div class="sc"><span class="setver">v3 · Open final</span></div></div></div></div></section></main><footer class="sitefoot"><div class="who"><b>Youssef Sobhy Mohammed</b> · Level 2 — Faculty of Computers &amp; Artificial Intelligence, Sphinx University</div><div class="wholine" dir="ltr">Everything here comes from the doctor’s slides — nothing from outside.</div><div class="fstats"><span><b>3</b> lectures</span><span><b>17</b> formulas</span><span><b>63</b> questions</span><span><b>9</b> solved</span><span><b>51</b> quick rules</span></div><div class="lkfoot"><a class="lkf gh" href="https://github.com/youssefsobhy13" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M12 .5C5.37.5 0 5.87 0 12.5c0 5.3 3.44 9.8 8.21 11.39.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.75.08-.73.08-.73 1.2.08 1.84 1.24 1.84 1.24 1.07 1.84 2.81 1.31 3.5 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.34-5.47-5.96 0-1.32.47-2.39 1.24-3.23-.12-.3-.54-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.77.84 1.24 1.91 1.24 3.23 0 4.63-2.81 5.65-5.49 5.95.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58A12 12 0 0 0 24 12.5C24 5.87 18.63.5 12 .5z"/></svg></span>GitHub</a><a class="lkf li" href="https://www.linkedin.com/in/eng-youssef-sobhy" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.45v6.29zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></span>LinkedIn</a><a class="lkf yt" href="https://www.youtube.com/@youssefsobhy1" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.2 3.6-6.2 3.6z"/></svg></span>YouTube</a><a class="lkf fb" href="https://www.facebook.com/profile.php?id=61561317600994" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M24 12.07C24 5.4 18.63 0 12 0S0 5.4 0 12.07C0 18.1 4.39 23.1 10.13 24v-8.44H7.08v-3.49h3.05V9.41c0-3.02 1.79-4.69 4.53-4.69 1.31 0 2.68.24 2.68.24v2.95h-1.51c-1.49 0-1.96.93-1.96 1.89v2.27h3.33l-.53 3.49h-2.8V24C19.61 23.1 24 18.1 24 12.07z"/></svg></span>Facebook</a><a class="lkf wa" href="https://wa.me/201066781530?text=Hello%2C%20Eng.%20Youssef" target="_blank" rel="noopener"><span class="lkfi"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="currentColor" d="M17.47 14.38c-.3-.15-1.75-.86-2.02-.96-.27-.1-.47-.15-.67.15-.2.3-.77.96-.94 1.16-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.6-.92-2.19-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.03 1.01-1.03 2.46 0 1.45 1.06 2.85 1.2 3.05.15.2 2.08 3.18 5.04 4.46.7.3 1.25.48 1.68.62.71.23 1.35.19 1.86.12.57-.08 1.75-.72 2-1.41.25-.69.25-1.28.17-1.41-.07-.13-.27-.2-.57-.35zM12.05 21.8h-.01a9.8 9.8 0 0 1-4.99-1.37l-.36-.21-3.7.97.99-3.61-.23-.37a9.8 9.8 0 0 1-1.5-5.23c0-5.42 4.41-9.83 9.84-9.83a9.78 9.78 0 0 1 9.83 9.84c0 5.42-4.41 9.81-9.87 9.81zM20.5 3.49A11.8 11.8 0 0 0 12.05 0C5.53 0 .22 5.31.22 11.84c0 2.09.55 4.13 1.59 5.93L0 24l6.36-1.67a11.8 11.8 0 0 0 5.68 1.45h.01c6.52 0 11.83-5.31 11.83-11.84 0-3.16-1.23-6.13-3.38-8.45z"/></svg></span>WhatsApp</a></div></footer><button id="toTop" type="button" title="Back to top" aria-label="Back to top"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19.5V5.5M5.6 11.9 12 5.5l6.4 6.4" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="menuScrim" class="noprint" aria-hidden="true"></div><aside id="menuDrawer" class="noprint" role="dialog" aria-modal="true" aria-label="Menu"><div class="mhead"><b>Menu</b><button class="mclose" type="button" id="menuClose" aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><div class="mbody"><div class="mgroup mpin"><h4><span class="mwho" id="menuWho">الحساب</span></h4><button class="mitem" type="button" data-mtab="home"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 10.6 12 3.4l8.8 7.2"/><path d="M5.4 9.6V19a1.6 1.6 0 0 0 1.6 1.6h3.1v-5.2h3.8v5.2H17a1.6 1.6 0 0 0 1.6-1.6V9.6"/></svg></span><span class="mlab">Home</span></button><button class="mitem" type="button" data-mtab="account" id="menuAccount"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20.4c0-3.5 3.2-5.6 7.2-5.6s7.2 2.1 7.2 5.6"/></svg></span><span class="mlab">My account</span></button><button class="mitem" type="button" data-mtab="info"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.4h16"/><path d="M7.2 20.4v-5.6"/><path d="M12 20.4V6.6"/><path d="M16.8 20.4v-9"/></svg></span><span class="mlab">My progress</span></button><button class="mitem" type="button" data-mtab="settings"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7.2h4.4M12.6 7.2H20"/><path d="M4 16.8h7.4M15.6 16.8H20"/><circle cx="10.5" cy="7.2" r="2.1"/><circle cx="13.5" cy="16.8" r="2.1"/></svg></span><span class="mlab">Settings</span></button><button class="mitem" type="button" data-mtab="admin" id="menuAdmin" style="display:none"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2 19 6v5.7c0 4.4-3 7.5-7 9.1-4-1.6-7-4.7-7-9.1V6z"/><path d="m9.1 12.1 2.1 2.1 3.7-3.9"/></svg></span><span class="mlab">Control panel</span></button></div><div class="mgroup"><h4>Lectures</h4><button class="mitem" type="button" data-mtab="ch4"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 4 — Cache Memory</span><span class="mcnt">46</span></button><button class="mitem" type="button" data-mtab="ch12"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 12 — Instruction Sets: Characteristics &amp; Functions</span><span class="mcnt">27</span></button><button class="mitem" type="button" data-mtab="ch13"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8A1.8 1.8 0 0 1 7 3h11.2v18H7a1.8 1.8 0 0 1-1.8-1.8z"/><path d="M9.2 3v18"/></svg></span><span class="mlab">Chapter 13 — Addressing Modes &amp; Formats</span><span class="mcnt">27</span></button></div><div class="mgroup"><h4>Practice</h4><button class="mitem" type="button" data-mtab="mapping"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.6" y="3.6" width="6.2" height="6.2" rx="1.4"/><rect x="14.2" y="14.2" width="6.2" height="6.2" rx="1.4"/><path d="M9.8 6.7h3.6a2 2 0 0 1 2 2v3.6"/></svg></span><span class="mlab">Mapping — the doctor&#39;s example</span><em class="mtag">25%</em></button><button class="mitem" type="button" data-mtab="stack"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3.4 8.4 4.4L12 12.2 3.6 7.8z"/><path d="m3.6 12.2 8.4 4.4 8.4-4.4"/><path d="m3.6 16.4 8.4 4.4 8.4-4.4"/></svg></span><span class="mlab">Stack &mdash; postfix conversion</span><em class="mtag">3</em></button><button class="mitem" type="button" data-mtab="solved"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20.2h3.4L19.6 8 16 4.4 3.8 16.6z"/><path d="m14.2 6.2 3.6 3.6"/></svg></span><span class="mlab">Problems — worked solutions</span><em class="mtag">50%</em><span class="mcnt">9</span></button><button class="mitem" type="button" data-mtab="final"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.6 3.4h6.6l4 4v13.2H6.6z"/><path d="M13.2 3.4v4h4"/><path d="M9.4 12.4h5.2M9.4 16h3.4"/></svg></span><span class="mlab">Doctor’s paper — open final</span><span class="mcnt">23</span></button><button class="mitem" type="button" data-mtab="quiz"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.4h16M4 12h16M4 17.6h9"/><path d="m15.2 17.2 1.9 1.9 3.2-3.6"/></svg></span><span class="mlab">MCQ practice</span><em class="mtag">25%</em><span class="mcnt">63</span></button></div><div class="mgroup"><h4>Review</h4><button class="mitem" type="button" data-mtab="laws"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17.4 4.2H6.8l5.6 7.8-5.6 7.8h10.6"/></svg></span><span class="mlab">Formulas &amp; Rules</span><span class="mcnt">17</span></button><button class="mitem" type="button" data-mtab="basma"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.2 2.8 5.4 13.6h5.2l-1.4 7.6 8.4-11.4h-5.2z"/></svg></span><span class="mlab">Quick rules</span><span class="mcnt">51</span></button><button class="mitem" type="button" data-mtab="study"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4.6" y="3.6" width="12.8" height="13.6" rx="2.2"/><path d="M8.2 20.4h8.6a2.6 2.6 0 0 0 2.6-2.6V6.6"/></svg></span><span class="mlab">Flashcards</span></button></div><div class="mgroup"><h4>Platform</h4><button class="mitem" type="button" id="menuShare"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16.4V4.2"/><path d="m7.4 8.8 4.6-4.6 4.6 4.6"/><path d="M4.8 14.6v4.2a1.6 1.6 0 0 0 1.6 1.6h11.2a1.6 1.6 0 0 0 1.6-1.6v-4.2"/></svg></span><span class="mlab">Share the platform</span></button><button class="mitem" type="button" id="menuInstall"><span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.6v11.2"/><path d="m7.4 10.4 4.6 4.6 4.6-4.6"/><path d="M4.4 20.4h15.2"/></svg></span><span class="mlab">Install app</span></button><div class="mnote ar" id="menuInstHint" dir="rtl" hidden></div></div></div><div class="mfoot"><span dir="ltr">3 lectures · 63 questions</span></div></aside><button id="menuBtn" class="noprint" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
 <script>window.__EXAMT="2027-01-03T13:00:00+02:00";
 
 var CH = [{"id": "ch4", "title": "Cache Memory"}, {"id": "ch12", "title": "Instruction Sets: Characteristics & Functions"}, {"id": "ch13", "title": "Addressing Modes & Formats"}];
@@ -5154,9 +5093,7 @@ function placeToast(){
   if(nb){ var r=nb.getBoundingClientRect();
     tEl.style.setProperty("bottom",(Math.max(0, innerHeight-r.top)+10)+"px","important"); }
   else {
-    var fb=document.getElementById("focusbar");
-    var off=(document.body.classList.contains("focus")&&fb)?(fb.offsetHeight+16):0;
-    tEl.style.setProperty("bottom",off+"px","important");
+    tEl.style.setProperty("bottom","0px","important");
   }
 }
 var ML="en"; /* the app always opens in English; the AR/EN switch changes it live */
@@ -5248,7 +5185,7 @@ var LANGDICT={
 "Open":"افتح","Copy link":"انسخ اللينك","Print section":"اطبع القسم","Print all":"اطبع الكل",
 "Save as PDF":"احفظ PDF","Reset progress":"صفّر التقدم","Reset answers":"صفّر الإجابات",
 "Reset all quizzes":"صفّر كل الاختبارات","Appearance":"الشكل","Theme":"الثيم","Light":"فاتح",
-"Dark":"غامق","Text size":"حجم الخط","Animations":"الحركة","Focus mode":"وضع التركيز",
+"Dark":"غامق","Text size":"حجم الخط","Animations":"الحركة",
 "Sound and messages":"الصوت والرسائل","Language":"اللغة","Sound":"الصوت","Volume":"مستوى الصوت",
 "Toast messages":"رسائل سريعة","Celebration popups":"احتفالات","Print":"طباعة",
 "Progress on this device":"التقدم على الجهاز ده","About":"حول","Welcome":"أهلاً بيك",
@@ -5679,9 +5616,43 @@ function loadNotifs(){
 }
 function saveLocalNotifs(){
   var loc=[];
-  for(var i=0;i<NOTIFS.length;i++){ if(NOTIFS[i].local) loc.push(NOTIFS[i]); }
+  for(var i=0;i<NOTIFS.length;i++){ if(NOTIFS[i].local||NOTIFS[i].persist) loc.push(NOTIFS[i]); }
   try{ localStorage.setItem(NKEY,JSON.stringify(loc)); }catch(e){}
 }
+/* a notification the student deleted stays deleted, even when the same message
+   arrives again on the next snapshot */
+var NDEL_KEY="csa_notifs_del_v1";
+function notifDeleted(){ try{ return JSON.parse(localStorage.getItem(NDEL_KEY)||"[]"); }catch(e){ return []; } }
+function notifDelete(id){
+  var dl=notifDeleted(); if(dl.indexOf(String(id))<0) dl.push(String(id));
+  try{ localStorage.setItem(NDEL_KEY,JSON.stringify(dl)); }catch(e){}
+  NOTIFS=NOTIFS.filter(function(n){ return String(n.id)!==String(id); });
+  saveLocalNotifs(); renderNotifs();
+}
+window.notifDelete=notifDelete;
+/* the list follows the record: a message the admin deleted is gone from here too */
+function reconcileMsgs(ids){
+  var keep={}; (ids||[]).forEach(function(i){ keep["msg-"+i]=1; });
+  var before=NOTIFS.length;
+  NOTIFS=NOTIFS.filter(function(n){
+    if(String(n.id).indexOf("msg-")!==0) return true;
+    if(n.local) return true;
+    return !!keep[String(n.id)];
+  });
+  if(NOTIFS.length!==before){ saveLocalNotifs(); renderNotifs(); }
+}
+window.reconcileMsgs=reconcileMsgs;
+/* anything the admin changes or sends leaves a permanent entry in the list */
+window.__pushNotif=function(o){
+  try{
+    if(!o||!o.id) return false;
+    var dl=notifDeleted(); if(dl.indexOf(String(o.id))>=0) return false;
+    if(NOTIFS.some(function(n){ return String(n.id)===String(o.id); })) return false;
+    NOTIFS.unshift(Object.assign({persist:true,read:false},o));
+    NOTIFS.sort(function(a,b){ return (b.ts||0)-(a.ts||0); });
+    saveLocalNotifs(); renderNotifs(); return true;
+  }catch(e){ return false; }
+};
 function fbCard(name,photo,cls,role){
   try{ if(window.FB__senderCard) return window.FB__senderCard(name,photo,cls,role); }catch(e){}
   return "";
@@ -5698,6 +5669,7 @@ function renderNotifs(){
       +'<div class="nbody" dir="auto">'+av+'<div class="ntop"><b>'+esc2((ML==="en"&&NT[n.id])?NT[n.id][0]:n.title)+'</b>'
       +'<span class="ntime">'+notifTime(n.ts)+'</span></div>'
       +'<p>'+esc2((ML==="en"&&NT[n.id])?NT[n.id][1]:n.body)+'</p>'
+      +((isMsg||n.persist)?'<button type="button" class="ndel" data-del="'+esc2(n.id)+'" title="Delete">&#10005;</button>':'')
       +(n.local?'<span class="ntag">user</span>':(isMsg?'<span class="ntag adm">Owner</span>':'<span class="ntag adm">Admin</span>'))
       +'</div></article>');
   }
@@ -5711,6 +5683,8 @@ function renderNotifs(){
   for(var j=0;j<items.length;j++){
     (function(el){
       el.onclick=function(){ openNotif(el.getAttribute("data-nid")); };
+      var d=el.querySelector("[data-del]");
+      if(d) d.onclick=function(ev){ ev.stopPropagation(); notifDelete(d.getAttribute("data-del")); };
     })(items[j]);
   }
 }
@@ -7209,7 +7183,7 @@ function fitTables(){
   }
 }
 window.fitTables=fitTables;
-/* ---- comfort: font size + focus mode ---- */
+/* ---- comfort: text size ---- */
 function applyFont(){document.body.classList.remove("fs1","fs2","fs3");
   if(ST.font===110)document.body.classList.add("fs1");
   else if(ST.font===125)document.body.classList.add("fs2");
@@ -7226,92 +7200,17 @@ function stepFont(dir){
   ST.font=seq[n];stSave();applyFont();
   toast(M("حجم الخط: "+ST.font+"%","Text size: "+ST.font+"%"));
 }
-var FBT=null,FRM=null,FREMIND=5*60*1000;
-var FBX='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-var FBM='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
-function buildFocusBar(){
-  var ex=document.getElementById("focusbar"); if(ex) return ex;
-  var bar=document.createElement("div");
-  bar.id="focusbar"; bar.className="noprint";
-  bar.setAttribute("role","region"); bar.setAttribute("aria-label","Focus mode");
-  bar.innerHTML='<span class="fdot" aria-hidden="true"></span>'
-    +'<span class="ftx"><b>Focus mode is on</b>'
-    +'<span class="fsub">Only this section is shown. The menu and the rest of the platform are one tap away.</span></span>'
-    +'<span class="fbtns">'
-    +'<button class="fmenu" type="button" id="focusMenu">'+FBM+'Menu</button>'
-    +'<button class="fexit" type="button" id="focusExit">'+FBX+'Leave focus mode</button></span>';
-  document.body.appendChild(bar);
-  var x=bar.querySelector("#focusExit");
-  if(x)x.addEventListener("click",function(){
-    try{ if(window.applyFocus) applyFocus(false); else document.body.classList.remove("focus"); }catch(e){}
-    try{paintSwitches()}catch(e){}
-  });
-  var mb=bar.querySelector("#focusMenu");
-  if(mb)mb.addEventListener("click",function(){
-    var b=document.getElementById("menuBtn");
-    if(b){b.click();return;}
-    try{ if(window.FB__openMenu) window.FB__openMenu(); }catch(e){}
-  });
-  return bar;
-}
-window.__ensureFocusBar=buildFocusBar;
-function startFocusReminder(){
-  stopFocusReminder();
-  FRM=setInterval(function(){
-    if(!document.body.classList.contains("focus")){stopFocusReminder();return;}
-    var bar=document.getElementById("focusbar");
-    if(bar){ bar.classList.add("remind"); setTimeout(function(){ if(bar)bar.classList.remove("remind"); },2600); }
-    try{ toast(M("وضع التركيز لسه شغّال — اضغط «Leave focus mode» تحت عشان ترجع للمنصة","Focus mode is still on — tap «Leave focus mode» below to get back to the platform")); }catch(e){}
-    try{ S.tap() }catch(e){}
-  },FREMIND);
-}
-function stopFocusReminder(){ if(FRM){clearInterval(FRM);FRM=null;} }
-window.startFocusReminder=startFocusReminder;
-window.FB__setRemind=function(ms){ FREMIND=Math.max(400,ms|0); if(document.body.classList.contains("focus")) startFocusReminder(); return FREMIND; };
-function showFocusBar(){
-  var bar=buildFocusBar(); if(!bar) return;
-  clearTimeout(FBT);
-  bar.classList.remove("gone","hide");
-  document.body.classList.add("hasbar");
-  startFocusReminder();
-}
-function hideFocusBar(){
-  clearTimeout(FBT); FBT=null; stopFocusReminder();
-  var bar=document.getElementById("focusbar");
-  document.body.classList.remove("hasbar");
-  if(bar){ bar.classList.add("gone"); bar.classList.remove("remind"); }
-}
-window.showFocusBar=showFocusBar; window.hideFocusBar=hideFocusBar;
-function applyFocus(on,silent){
-  on=!!on;
-  document.body.classList.toggle("focus",on);
-  try{ if(on) showFocusBar(); else hideFocusBar(); }catch(e){}
-  try{G.focus=on;save(G)}catch(e){}
-  try{ var pol=JSON.parse(localStorage.getItem("csa_polish_v1")||"{}"); pol.focus=on; localStorage.setItem("csa_polish_v1",JSON.stringify(pol)); }catch(e){}
-  var b=document.getElementById("focusBtn");
-  if(b){b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.title=on?"Focus mode on":"Focus mode"}
-  var sw=document.querySelector('#panel-settings [data-sw="focus"]');
-  if(sw){sw.classList.toggle("on",on);sw.setAttribute("aria-checked",on?"true":"false")}
-  if(!silent)toast(on?M("وضع التركيز — Esc للخروج","Focus mode — Esc to exit"):M("رجعت الشكل العادي","Back to the normal view"));
-  return on;
-}
-window.applyFocus=applyFocus;
-/* focus mode comes back after a reload, and it comes back with its way out */
-(function restoreFocus(){
-  function go(){
-    try{
-      var pol=JSON.parse(localStorage.getItem("csa_polish_v1")||"{}");
-      if(pol.focus&&!document.body.classList.contains("focus")) applyFocus(true,true);
-    }catch(e){}
+/* focus mode was removed: the feature is gone, and any flag it left in this
+   browser is cleared here so nothing can switch it back on */
+(function dropFocusFlags(){
+  function wipe(){
+    try{ var pol=JSON.parse(localStorage.getItem("csa_polish_v1")||"{}");
+      if(pol&&("focus" in pol)){ delete pol.focus; localStorage.setItem("csa_polish_v1",JSON.stringify(pol)); } }catch(e){}
+    try{ if(window.G&&typeof G==="object"&&("focus" in G)){ delete G.focus; try{save(G)}catch(e){} } }catch(e){}
+    try{ document.body.classList.remove("focus","hasbar"); }catch(e){}
   }
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(go,300); });
-  else setTimeout(go,300);
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",wipe); else wipe();
 })();
-function toggleFocus(){
-  var on=applyFocus(!document.body.classList.contains("focus"));
-  try{S.tap()}catch(e){}
-  return on;
-}
 function addComfort(){ /* moved into the Settings page */ }
 /* ---- keyboard ---- */
 document.addEventListener("keydown",function(e){
@@ -7319,7 +7218,6 @@ document.addEventListener("keydown",function(e){
   var typing=(tag==="INPUT"||tag==="TEXTAREA"||tag==="SELECT");
   if(e.key==="Escape"){
     if(SBOX)SBOX.classList.remove("on");
-    if(document.body.classList.contains("focus")){ if(window.applyFocus) applyFocus(false,true); else {document.body.classList.remove("focus");var b=document.getElementById("focusBtn");if(b)b.classList.remove("on")} }
     return;
   }
   if(typing)return;
@@ -7643,7 +7541,7 @@ function timerMemory(){
   },5000);
 }
 
-/* ---- 13. keyboard: chapters, help, focus ---- */
+/* ---- 13. keyboard: chapters, help ---- */
 function extraKeys(){
   document.addEventListener("keydown",function(e){
     var tag=(e.target&&e.target.tagName)||"";
@@ -7656,11 +7554,7 @@ function extraKeys(){
       if(btns[i])window.setTab(btns[i].getAttribute("data-chgo"));
     }
     if(e.key==="?"){
-      toast(M("اختصارات: ← → بين المحاضرات · [ ] قبل/بعد · / بحث · Esc خروج · F وضع التركيز","Shortcuts: ← → lectures · [ ] back/forward · / search · Esc exit · F focus"));
-    }
-    if(e.key==="f"||e.key==="F"){
-      if(document.body.classList.contains("focus"))return;
-      var fb=$("#focusBtn");if(fb)fb.click();
+      toast(M("اختصارات: ← → بين المحاضرات · [ ] قبل/بعد · / بحث · Esc خروج","Shortcuts: ← → lectures · [ ] back/forward · / search · Esc exit"));
     }
     if(e.key==="1"||e.key==="2"||e.key==="3"){
       var card=$("#fcCard");if(!card||!$("#panel-study").classList.contains("active"))return;
@@ -7699,15 +7593,8 @@ function examCounter(){
   });
 }
 
-/* ---- 16. focus mode + font survive a reload ---- */
-function comfortMemory(){
-  try{ if(PS.focus&&!document.body.classList.contains("focus")){
-    if(window.applyFocus) applyFocus(true,true); else {document.body.classList.add("focus");var b=$("#focusBtn");if(b)b.classList.add("on");} } }catch(e){}
-  document.addEventListener("click",function(e){
-    var b=e.target.closest?e.target.closest("#focusBtn"):null;
-    if(b){PS.focus=!document.body.classList.contains("focus");lsSet(PS)}
-  });
-}
+/* ---- 16. font size survives a reload ---- */
+function comfortMemory(){ /* nothing to restore: the text size is kept in ST */ }
 
 /* ---- 17. reset progress from the profile ---- */
 function resetProgress(){
@@ -8132,7 +8019,7 @@ function celebrate(ic,title,body,btnLabel,onClose){
   box.querySelector(".ci").innerHTML=(typeof ic==="string"&&ic.indexOf("<svg")===0)?ic:IC.party;
   box.querySelector("h3").textContent=title||"";
   box.querySelector("p").textContent=body||"";
-  box.querySelector(".celx").innerHTML='<span>مجموع النقاط: <bdi dir="ltr">'+G.xp+'</bdi></span>';
+  box.querySelector(".celx").innerHTML='<span dir="'+(window.ML==="ar"?"rtl":"ltr")+'">'+(window.ML==="ar"?"مجموع النقاط: ":"Total XP: ")+'<bdi dir="ltr">'+G.xp+'</bdi></span>';
   var b=box.querySelector(".celok");b.textContent=btnLabel||"تمام";
   box.classList.add("on");
   var close=function(){box.classList.remove("on");if(onClose)onClose()};
@@ -8140,6 +8027,7 @@ function celebrate(ic,title,body,btnLabel,onClose){
   box.onclick=function(e){if(e.target===box)close()};
   S.finish();confetti(120);
 }
+try{ window.__celebrate=celebrate; }catch(e){}
 
 /* ---------------- count-up numbers ---------------- */
 function countUp(el,to){
@@ -8230,16 +8118,6 @@ function injectButtons(){
     var anchor=$("#bellBtn");
     if(anchor&&anchor.parentNode)anchor.parentNode.insertBefore(g,anchor);
     else bar.appendChild(g);
-  }
-  if(!$("#focusBtn")){
-    var f=document.createElement("button");f.className="btn";f.id="focusBtn";f.type="button";
-    f.setAttribute("aria-label","Focus mode");f.setAttribute("aria-pressed","false");f.title="Focus mode";
-    f.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="7.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2.2v2.6M12 19.2v2.6M2.2 12h2.6M19.2 12h2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
-    f.addEventListener("click",function(e){e.preventDefault();try{toggleFocus()}catch(err){}});
-    var cog=$("#setBtn");
-    if(cog&&cog.parentNode)cog.parentNode.insertBefore(f,cog);
-    else bar.appendChild(f);
-    try{ if(document.body.classList.contains("focus")||((window.PS||{}).focus)) f.classList.add("on") }catch(e){}
   }
 }
 function hookSounds(){
@@ -8505,22 +8383,12 @@ window.__adminApply=function(changed,adminBadges){
           lines.push(ar?(bb?bb.t:id):(ENB[id]||id));
         });
         moved.forEach(function(mv){ lines.push(mv); });
-        celebrate(IC.star,"تم التعديل بواسطة الأدمن","",M("تمام","OK"),null);
-        try{
-          var cel=document.getElementById("celebrate");
-          var ci=cel?cel.querySelector(".ci"):null;
-          if(ci&&typeof window.OWNER_PHOTO==="string"&&window.OWNER_PHOTO)
-            ci.innerHTML='<img src="'+window.OWNER_PHOTO+'" alt="">';
-          var pEl=cel?cel.querySelector("p"):null;
-          if(pEl){
-            pEl.textContent="";
-            lines.forEach(function(t){
-              var d=document.createElement("span");
-              d.className="celline"; d.setAttribute("dir",ar?"rtl":"ltr"); d.setAttribute("lang",ar?"ar":"en");
-              d.textContent=t; pEl.appendChild(d);
-            });
-          }
-        }catch(e){}
+        var sig=JSON.stringify(changed)+"|"+adminBadges.join(",")+"|"+lines.join("~");
+        var st0=(window.admEditState?window.admEditState():{});
+        var seen=st0[(window.admEditUid?window.admEditUid():"local")]||null;
+        /* one state per edit per student: an edit already seen, or already put
+           off to the next open, never pops up again in this session */
+        if(!(seen&&seen.sig===sig)&&window.admEditPopup) window.admEditPopup(lines,sig,ar);
       }
     }catch(e){}
     return true;
@@ -8565,8 +8433,7 @@ else setTimeout(boot,0);
   /* ---- settings controls ---- */
   function paintSwitches(){
     var g=G();
-    var map={sound:g.sound!==false,anim:g.anim!==false,toasts:g.toasts!==false,celebs:g.celebs!==false,
-      focus:document.body.classList.contains("focus")};
+    var map={sound:g.sound!==false,anim:g.anim!==false,toasts:g.toasts!==false,celebs:g.celebs!==false};
     qa('#panel-settings [data-sw]').forEach(function(b){
       var k=b.getAttribute("data-sw");
       b.classList.toggle("on", !!map[k]);
@@ -8588,7 +8455,6 @@ else setTimeout(boot,0);
         else if(k==="anim"){ setG({anim:!(g.anim!==false)}); }
         else if(k==="toasts"){ setG({toasts:!(g.toasts!==false)}); }
         else if(k==="celebs"){ setG({celebs:!(g.celebs!==false)}); }
-        else if(k==="focus"){ if(window.applyFocus) applyFocus(!document.body.classList.contains("focus")); else document.body.classList.toggle("focus"); }
         paintSwitches();
         return;
       }
@@ -8635,11 +8501,6 @@ else setTimeout(boot,0);
   }
 
 
-  /* ---- focus mode: an exit you can always reach, and what it does ---- */
-  function focusBar(){
-    try{ if(window.__ensureFocusBar) window.__ensureFocusBar(); }catch(e){}
-  }
-
   /* ---- menu drawer ---- */
   var _setTab = window.setTab;
   function markMenu(id){
@@ -8684,7 +8545,7 @@ else setTimeout(boot,0);
   }
   document.addEventListener("keydown",function(e){ if(e.key==="Escape") closeMenu(); });
   function boot(){
-    backBars(); wireSettings(); paintSwitches(); focusBar(); wireMenu();
+    backBars(); wireSettings(); paintSwitches(); wireMenu();
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot);
   else boot();
@@ -10256,6 +10117,11 @@ function renderMyProgress(){
   var cred = signed?pgNumber(pg,am,"credits",0):num(g.credits);
   var earn = signed?pgNumber(pg,am,"earned",0):num(g.earned);
   var ans  = (pg.answers&&typeof pg.answers==="object")?Object.keys(pg.answers).length:((g.answers&&Object.keys(g.answers).length)||0);
+  /* the questions counter is the stored number the admin panel edits, so an
+     admin change to it lands here like every other number; with nothing stored
+     it falls back to the answers on this device */
+  var qStore = signed?pgNumber(pg,am,"questions",-1):-1;
+  var qNum   = (qStore>=0)?qStore:ans;
   var bad  = (pg.badges&&pg.badges.length)?pg.badges.length:((g.badges&&g.badges.length)||0);
   var days = 0;
   if(pg.days&&typeof pg.days==="object") days=Object.keys(pg.days).length;
@@ -10265,7 +10131,7 @@ function renderMyProgress(){
   var total=cards.length||63;
   var row=function(k,v,sub){ return '<div class="mypc"><b>'+v+'</b><span>'+k+'</span>'+(sub?'<i>'+sub+'</i>':'')+'</div>'; };
   d.innerHTML=row("XP",xp)+row("Level",lvl)+row("Streak",strk)+row("Days active",days)
-    +row("Hours studied",(mins/60).toFixed(1))+row("Questions",ans+" / "+total)
+    +row("Hours studied",(mins/60).toFixed(1))+row("Questions",qNum+" / "+total)
     +row("Badges",bad)+row("Credits",cred)+row("Earned",earn);
   /* every lecture and every chapter, from the record's own answers */
   var chBox=document.getElementById("myProgChapters");
@@ -10827,9 +10693,102 @@ function softRefresh(){
   try{ if(window.ML&&window.__langDone!==window.ML&&window.langApply) window.langApply(window.ML); }catch(e){}
 }
 
+/* one live layer. Every snapshot funnels here: the surfaces that read stored
+   data repaint from the new values, the page stays exactly where it was, and
+   the tab he is on does not change. */
+window.__liveState={sig:{},n:0};
+function liveRepaint(kind){
+  try{
+    var sx=window.pageXOffset||0, sy=window.pageYOffset||0;
+    var act=document.querySelector(".panel.active"), actId=act?act.id:"";
+    try{ if(window.softRefresh) softRefresh(); }catch(e){}
+    try{ if(document.getElementById("fbadmin")&&document.getElementById("fbadmin").classList.contains("on")){
+      if(window.renderAdmin) renderAdmin(); if(window.refreshDetail) refreshDetail(); } }catch(e){}
+    if((window.pageYOffset||0)!==sy||(window.pageXOffset||0)!==sx){ try{ window.scrollTo(sx,sy); }catch(e){} }
+    var nowAct=document.querySelector(".panel.active");
+    if(actId&&nowAct&&nowAct.id!==actId){ try{ if(window.setTab) window.setTab(actId.replace(/^panel-/,"")); }catch(e){} }
+    window.__liveState.n++;
+  }catch(e){}
+}
+window.__liveRepaint=liveRepaint;
+/* a change that has already been applied never fires its popup twice */
+function liveOnce(key,sig){
+  try{
+    if(window.__liveState.sig[key]===sig) return false;
+    window.__liveState.sig[key]=sig; return true;
+  }catch(e){ return true; }
+}
+window.__liveOnce=liveOnce;
 let lastPushed="";
 /* everything the page keeps for a student, in one map, so more can be added
    later without touching what is already stored */
+/* ---- the admin-edit popup and the state it keeps per student ---- */
+function admEditState(){ try{ return JSON.parse(localStorage.getItem("csa_admedit_v1")||"{}")||{}; }catch(e){ return {}; } }
+function admEditSave(o){ try{ localStorage.setItem("csa_admedit_v1",JSON.stringify(o||{})); }catch(e){} }
+function admEditUid(){ try{ var c=(window.FB&&window.FB.current)?window.FB.current():null; return (c&&c.uid)||"local"; }catch(e){ return "local"; } }
+function admEditPopup(lines,sig,ar){
+  var arp=(ar!=null)?!!ar:(window.ML==="ar");
+  var C=window.__celebrate||window.celebrate;
+  if(!C) return;
+  var star=(window.IC&&window.IC.star)||"";
+  C(star,arp?"تم التعديل بواسطة الأدمن":"Edited by the admin","","OK",null);   /* his own word for the button, in both languages */
+  var cel=document.getElementById("celebrate"); if(!cel) return;
+  var h3=cel.querySelector("h3"); if(h3) h3.textContent=arp?"تم التعديل بواسطة الأدمن":"Edited by the admin";
+  var cx=cel.querySelector(".celx");
+  if(cx){
+    var xpNow=null;
+    try{ xpNow=(window.FX&&window.FX.state)?window.FX.state().xp:null; }catch(e){}
+    var digits=(cx.textContent||"").replace(/[^\d]/g,"");
+    cx.innerHTML='<span dir="'+(arp?"rtl":"ltr")+'">'+(arp?"مجموع النقاط: ":"Total XP: ")+'<bdi dir="ltr">'+((xpNow!=null)?xpNow:(digits||""))+'</bdi></span>';
+  }
+  var ci=cel.querySelector(".ci"); if(ci) ci.innerHTML=(window.oavHtml?window.oavHtml(104):'');
+  var pEl=cel.querySelector("p");
+  if(pEl){
+    pEl.textContent="";
+    (lines||[]).forEach(function(t){
+      var d=document.createElement("span");
+      d.className="celline"; d.setAttribute("dir",arp?"rtl":"ltr"); d.setAttribute("lang",arp?"ar":"en");
+      d.textContent=t; pEl.appendChild(d);
+    });
+  }
+  try{
+    window.__pushNotif({id:"adm-"+String(sig).replace(/[^A-Za-z0-9]/g,"").slice(0,60),
+      title:arp?"تم التعديل بواسطة الأدمن":"Edited by the admin",
+      body:(lines||[]).join(" · "), ts:Date.now(), admin:true,
+      from:"Youssef Sobhy", photo:(typeof OWNER_PHOTO==="string"?OWNER_PHOTO:"")});
+  }catch(e){}
+  var row=cel.querySelector(".celrow");
+  if(row){
+    var later=row.querySelector(".cellater");
+    if(!later){
+      later=document.createElement("button");
+      later.type="button"; later.className="btn ghost cellater";
+      later.textContent="Remind me later";   /* his wording, in English, on both languages */
+      row.appendChild(later);
+    }
+    later.onclick=function(){
+      var st=admEditState(); st[admEditUid()]={sig:sig,state:"later",lines:lines}; admEditSave(st);
+      cel.classList.remove("on");
+    };
+    var ok=row.querySelector(".celok");
+    if(ok) ok.onclick=function(){
+      var st=admEditState(); st[admEditUid()]={sig:sig,state:"seen",lines:lines}; admEditSave(st);
+      cel.classList.remove("on");
+    };
+  }
+}
+/* the reminder: an edit he put off shows once, on the next open, and only then */
+function admEditResume(){
+  try{
+    var e=admEditState()[admEditUid()];
+    if(!e||e.state!=="later"||!e.lines||!e.lines.length) return;
+    setTimeout(function(){ admEditPopup(e.lines,e.sig,false); },1400);
+  }catch(err){}
+}
+window.admEditPopup=admEditPopup; window.admEditState=admEditState;
+window.admEditSave=admEditSave; window.admEditUid=admEditUid; window.admEditResume=admEditResume;
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(admEditResume,900); });
+else setTimeout(admEditResume,900);
 function admMap(){
   try{ var p=(profile&&profile.progress)||{}; return (p.adm&&typeof p.adm==="object")?p.adm:null; }catch(e){ return null; }
 }
@@ -10970,6 +10929,8 @@ function onUserSnap(snap){
     try{ syncRole(); }catch(e){}
     /* a number the admin set arrives on this snapshot: it lands now, with no reload */
     try{ applyAdminNumbers(d); }catch(e){}
+    /* and every other surface that reads stored data repaints from it too */
+    try{ liveRepaint("user"); }catch(e){}
     if(d.status==="blocked"){ hideGate(); blockedScreen(); }
     else{
       var bb=$("fbblocked");
@@ -10990,6 +10951,7 @@ function watchStudent(uid){
         all.push({id:d.id,text:m.text||"",at:m.createdAt,read:seen.indexOf(d.id)>=0,
           from:m.from||"",fromName:m.fromName||"",fromPhoto:m.fromPhoto||""});
       });
+      try{ reconcileMsgs(all.map(function(m){ return m.id; })); }catch(e){}
       fresh=feedMessages(all);
       if(fresh>0){
         try{ var bb=byId("bellBadge"); if(bb&&bb.animate){ bb.animate([{transform:"scale(1)"},{transform:"scale(1.4)"},{transform:"scale(1)"}],{duration:560}); } }catch(e){}
@@ -11006,18 +10968,20 @@ if(TESTBUILD) window.FB__adminUi=function(){ if(!canSeePanel()) return null; ens
 function feedMessages(list){
   var added=0, known={}, seen=ls(MSG_KEY)||[];
   for(var i=0;i<NOTIFS.length;i++){ if(String(NOTIFS[i].id).indexOf("msg-")===0) known[NOTIFS[i].id]=1; }
+  var del=notifDeleted();
   (list||[]).forEach(function(m){
     var id="msg-"+m.id;
     if(known[id]) return;
+    if(del.indexOf(id)>=0) return;
     var ts=(m.at&&m.at.toDate)?m.at.toDate().getTime():(m.at?new Date(m.at).getTime():Date.now());
     if(!ts||!isFinite(ts)) ts=Date.now();
     var fc=faceOf(m);
-    NOTIFS.unshift({id:id,title:"Message",body:m.text||"",ts:ts,
+    NOTIFS.unshift({id:id,title:"Message",body:m.text||"",ts:ts,mid:m.id,
       from:fc.name,photo:fc.photo,fromAdmin:fc.admin,
-      read:(seen.indexOf(m.id)>=0)||m.read===true,local:false});
+      read:(seen.indexOf(m.id)>=0)||m.read===true,local:false,persist:true});
     added++;
   });
-  if(added){ NOTIFS.sort(function(a,b){ return b.ts-a.ts; }); try{ renderNotifs(); }catch(e){} }
+  if(added){ NOTIFS.sort(function(a,b){ return b.ts-a.ts; }); try{ saveLocalNotifs(); renderNotifs(); }catch(e){} }
   return added;
 }
 window.FB__feed=function(list){ return feedMessages(list); };
@@ -11056,6 +11020,25 @@ function initialsOf(n){
   return (String(n||"?").trim().split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0);}).join("").toUpperCase()||"?");
 }
 function bbT(en,ar){ try{ return (window.ML==="ar")?ar:en; }catch(e){ return en; } }
+/* the shared avatar: photo inside the gold frame with the verified check.
+   size is in px; the wrap owns the box so the check never moves the layout */
+var OAV_CK='<i class="oavck" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.4 4.4L19 7.4"/></svg></i>';
+function oavHtml(px,extra){
+  var src=(typeof OWNER_PHOTO==="string"&&OWNER_PHOTO)?OWNER_PHOTO:((window.OWNER_PHOTO)||"");
+  return '<span class="oavw '+(extra||'')+'" style="width:'+px+'px;height:'+px+'px">'
+    +'<img class="oavph" src="'+src+'" alt="Youssef Sobhy" onerror="window.__ownerAvFail(this)">'
+    +OAV_CK+'</span>';
+}
+window.oavHtml=oavHtml;
+/* a surface that already owns its box (a table cell, a message card) asks for
+   the component at 100% of that box instead of a fixed size */
+function oavFill(extra){
+  var src=(typeof OWNER_PHOTO==="string"&&OWNER_PHOTO)?OWNER_PHOTO:((window.OWNER_PHOTO)||"");
+  return '<span class="oavw '+(extra||'')+'" style="width:100%;height:100%">'
+    +'<img class="oavph" src="'+src+'" alt="Youssef Sobhy" onerror="window.__ownerAvFail(this)">'
+    +OAV_CK+'</span>';
+}
+window.oavFill=oavFill;
 function senderCard(name,photo,cls,role){
   var n=name||instructorName();
   var _r0=role||"Owner";
@@ -11065,7 +11048,7 @@ function senderCard(name,photo,cls,role){
   if(!src&&(_r0==="Owner"||_r0==="المالك")) src=OWNER_PHOTO;
   var av;
   if(src){
-    av='<span class="fbsendwrap"><i class="fsring"></i><img class="fbsenderav" src="'+esc(src)+'" alt="" onerror="window.__ownerAvFail(this)"></span>';
+    av='<span class="fbsendwrap oavw"><i class="fsring"></i><img class="fbsenderav oavph" src="'+esc(src)+'" alt="" onerror="window.__ownerAvFail(this)">'+OAV_CK+'</span>';
   }else{
     av='<span class="fbsendwrap"><span class="fbsenderav">'+esc(initialsOf(n))+'</span></span>';
   }
@@ -11406,6 +11389,114 @@ function todayCount(rows){
   var d0=new Date(); d0.setHours(0,0,0,0);
   return rows.filter(function(r){ return r.last && r.last>=d0; }).length;
 }
+/* ---- broadcast: compose once, preview exactly, count, send, and keep the record ---- */
+function fbCastMount(){
+  var host=document.getElementById("fbadmin"); if(!host) return null;
+  var box=document.getElementById("fbCast");
+  if(box) return box;
+  var anchor=document.getElementById("fbadminHost")||host;
+  box=document.createElement("div"); box.className="fbcast"; box.id="fbCast";
+  box.innerHTML='<h4>'+(window.ML==="ar"?"إرسال لكل الطلبة":"Send to everyone")+'</h4>'
+    +'<textarea id="fbCastText" placeholder="'+(window.ML==="ar"?"اكتب الرسالة اللي كل طالب هيشوفها":"Write the message every student will get")+'"></textarea>'
+    +'<div class="fbcastprev"><div class="lbl">'+(window.ML==="ar"?"اللي الطالب هيشوفه":"What each student sees")+'</div>'
+    +'<div class="pbody"><span id="fbCastAv"></span><div class="ptx" id="fbCastPrev"></div></div></div>'
+    +'<div class="fbcastrow"><span class="cnt" id="fbCastCount">0</span>'
+    +'<button type="button" class="send" id="fbCastSend" disabled>'+(window.ML==="ar"?"إرسال للكل":"Send to all")+'</button></div>'
+    +'<div class="fbcastdone" id="fbCastDone"></div>'
+    +'<div class="fbcastlog"><div class="lbl">'+(window.ML==="ar"?"اللي اتبعت":"What has been sent")+'</div><div id="fbCastLog"></div></div>';
+  var rows=document.querySelector("#fbadmin .fbarows");
+  if(rows&&rows.parentNode) rows.parentNode.insertBefore(box,rows);
+  else (host.querySelector(".fbacard")||host).appendChild(box);
+  var av=box.querySelector("#fbCastAv"); if(av&&window.oavHtml) av.innerHTML=window.oavHtml(40);
+  var ta=box.querySelector("#fbCastText"), send=box.querySelector("#fbCastSend");
+  function paint(){
+    var t=(ta.value||"").trim();
+    box.querySelector("#fbCastPrev").textContent=t||"—";
+    var n=fbCastRecipients().length;
+    box.querySelector("#fbCastCount").textContent=(window.ML==="ar"?(n+" طالب"):(n+" students"));
+    send.disabled=!t||!n;
+  }
+  ta.addEventListener("input",paint);
+  send.addEventListener("click",function(){ fbCastSend(); });
+  paint();
+  fbCastLogRender();
+  return box;
+}
+function fbCastRecipients(){
+  try{
+    var rows=window.__adminRows||window.adminRows||[];
+    return rows.filter(function(r){ return r&&r.uid; }).map(function(r){ return r.uid; });
+  }catch(e){ return []; }
+}
+async function fbCastSend(){
+  var box=document.getElementById("fbCast"); if(!box) return false;
+  var ta=box.querySelector("#fbCastText"), text=(ta.value||"").trim();
+  var uids=fbCastRecipients();
+  if(!text||!uids.length) return false;
+  var ok=await new Promise(function(res){
+    try{ confirmDo((window.ML==="ar"?"هترسل الرسالة دي لـ ":"This will be sent to ")+uids.length+(window.ML==="ar"?" طالب. متأكد؟":" students. Send it?"),
+      function(){ res(true); }, function(){ res(false); }); }catch(e){ res(false); }
+  });
+  if(!ok) return false;
+  var sent=0;
+  try{ sent=await window.FB.broadcast(text,uids); }catch(e){ sent=0; }
+  var done=box.querySelector("#fbCastDone");
+  if(done){
+    var when=new Date().toLocaleTimeString();
+    done.textContent=(window.ML==="ar"?"اتبعتت لـ ":"Sent to ")+sent+(window.ML==="ar"?" طالب الساعة ":" students at ")+when;
+  }
+  try{ ta.value=""; ta.dispatchEvent(new Event("input")); }catch(e){}
+  setTimeout(function(){ try{ fbCastLogRender(); }catch(e){} },600);
+  return sent>0;
+}
+window.fbCastMount=fbCastMount; window.fbCastSend=fbCastSend;
+/* the record of what went out: who got what, when, and a delete that is real */
+var fbSentRows=[];
+function fbCastLogRender(){
+  var host=document.getElementById("fbCastLog"); if(!host) return;
+  if(!fbSentRows.length){
+    host.innerHTML='<div class="empty">'+(window.ML==="ar"?"لسه مفيش رسائل اتبعتت":"Nothing sent yet.")+'</div>';
+    return;
+  }
+  host.innerHTML=fbSentRows.map(function(g,i){
+    return '<div class="row" data-g="'+i+'"><span class="t">'+esc(g.text)+'</span>'
+      +'<span class="m">'+esc(g.count+" "+(window.ML==="ar"?"طالب":"students"))+' · '+esc(g.when)+'</span>'
+      +'<button type="button" class="del" data-delg="'+i+'" title="Delete">&#10005;</button></div>';
+  }).join("");
+  [].slice.call(host.querySelectorAll("[data-delg]")).forEach(function(b){
+    b.onclick=function(){ fbCastDelete(parseInt(b.getAttribute("data-delg"),10)); };
+  });
+}
+async function fbCastDelete(i){
+  var g=fbSentRows[i]; if(!g) return;
+  var ok=await new Promise(function(res){
+    try{ confirmDo((window.ML==="ar"?"هتمسح الرسالة دي من إشعارات ":"Delete this message from ")+g.count+(window.ML==="ar"?" طالب؟":" students?"),
+      function(){ res(true); }, function(){ res(false); }); }catch(e){ res(false); }
+  });
+  if(!ok) return;
+  var gone=0;
+  for(var k=0;k<g.ids.length;k++){
+    try{ if(window.FB&&FB.delMsg) { await FB.delMsg(g.ids[k]); gone++; } }catch(e){}
+  }
+  fbSentRows.splice(i,1); fbCastLogRender();
+  return gone;
+}
+window.fbCastDelete=fbCastDelete;
+function fbCastFromDocs(docs){
+  var groups={};
+  (docs||[]).forEach(function(d){
+    var m=d.data?d.data():d; if(!m||!m.text) return;
+    var t=(m.createdAt&&m.createdAt.toDate)?m.createdAt.toDate().getTime():Date.now();
+    var key=m.text+"|"+Math.round(t/60000);
+    if(!groups[key]) groups[key]={text:m.text,count:0,ids:[],ts:t};
+    groups[key].count++; groups[key].ids.push(d.id||m.id);
+  });
+  fbSentRows=Object.keys(groups).map(function(k){ return groups[k]; })
+    .sort(function(a,b){ return b.ts-a.ts; })
+    .map(function(g){ g.when=new Date(g.ts).toLocaleString(); return g; });
+  fbCastLogRender();
+}
+window.fbCastFromDocs=fbCastFromDocs;
 function ensureAdminPanels(){
   var main=byId("main"); if(!main) return;
   if(!byId("panel-account")){
@@ -11421,7 +11512,8 @@ window.FB__openAccount=function(){ openAccount(); };
 if(TESTBUILD) window.FB__panels=function(){ ensureAdminPanels(); return {acct:!!byId("panel-account"),admin:!!byId("panel-admin")}; };
 function adminCard(){
   var box=$("fbadmin");
-  if(box) return box;
+  if(box){ try{ if(window.fbCastMount) window.fbCastMount(); }catch(e){} try{ if(window.fbCastMount) setTimeout(function(){ try{ window.fbCastMount(); }catch(e){} },0); }catch(e){}
+  return box; }
   box=mk("div","fbadmin"); box.id="fbadmin";
   box.innerHTML='<div class="fbacard wide">'
     +'<div class="fbah"><div class="fbaht"><b>Control panel</b><span id="fbLive" class="fbalive">live</span></div>'
@@ -11447,6 +11539,25 @@ function adminCard(){
   $("fbFilter").addEventListener("change",function(){ adminFilter=this.value; renderRows(); });
   $("fbCsv").addEventListener("click",exportCsv);
   return box;
+}
+/* the control panel's own wording follows the page language; the students'
+   names, emails and IDs are theirs and are never translated */
+function ADMT(en){
+  if(window.ML!=="ar") return en;
+  var d={"Student":"الطالب","ID":"الرقم","Email":"البريد","Status":"الحالة","Last seen":"آخر ظهور",
+    "XP":"النقاط","Lv":"المستوى","Level":"المستوى","Streak":"أيام متتالية","Questions":"الأسئلة","Hours":"الساعات","Badges":"الشارات",
+    "active":"نشط","blocked":"محظور","All":"الكل","Export CSV":"تصدير CSV",
+    "Search name, ID or email":"ابحث بالاسم أو الرقم أو البريد","No students match.":"مفيش طالب مطابق.",
+    "admin profile":"حساب الأدمن","just now":"الآن","min ago":"دقيقة فاتت","h ago":"ساعة فاتت","d ago":"يوم فات","ago":"فات"};
+  return d[en]||en;
+}
+function admWhen(v){
+  var s=String(v||"");
+  if(window.ML!=="ar") return s;
+  var m=s.match(/^(\d+)\s+(min|h|d)\s+ago$/);
+  if(m){ var n=m[1],u=m[2]; return u==="min"?(n+" دقيقة فاتت"):(u==="h"?(n+" ساعة فاتت"):(n+" يوم فات")); }
+  if(s==="just now") return "الآن";
+  return s;
 }
 var COLS=[["name","Student"],["id","ID"],["email","Email"],["status","Status"],["last","Last seen"],["xp","XP"],["level","Lv"],["streak","Streak"],["questions","Questions"],["hours","Hours"],["badges","Badges"]];
 function sortVal(r,k){
@@ -11500,17 +11611,23 @@ function renderSummary(){
     .map(function(x){ return '<div class="fbasumc"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join("");
 }
 function avatarBlock(r){
-  if(isAdminRecord(r)&&!(r.photo&&typeof r.photo==="string")) return '<img src="'+OWNER_PHOTO+'" alt="">';
+  /* his admin photo is the framed, check-badged version everywhere it renders */
+  if(isAdminRecord(r)&&!(r.photo&&typeof r.photo==="string")) return oavFill();
   if(r.photo) return '<img src="'+r.photo+'" alt="">';
   var nm=(r.name||"?").trim().split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0);}).join("").toUpperCase()||"?";
   return '<i>'+esc(nm)+'</i>';
 }
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-lang]"):null;
+  if(!b) return;
+  setTimeout(function(){ try{ var a=document.getElementById("fbadmin"); if(a&&a.classList.contains("on")) renderRows(); }catch(err){} },260);
+},true);
 function renderRows(){
   var head=$("fbHead"), rowsEl=$("fbRows");
   if(!head||!rowsEl) return;
   head.innerHTML='<span class="fbhspacer"></span>'+COLS.map(function(c){
     var on=adminSort.key===c[0];
-    return '<button type="button" class="fbhcell'+(on?' on':'')+'" data-sort="'+c[0]+'">'+c[1]+(on?(adminSort.dir>0?' ▲':' ▼'):'')+'</button>';
+    return '<button type="button" class="fbhcell'+(on?' on':'')+'" data-sort="'+c[0]+'">'+ADMT(c[1])+(on?(adminSort.dir>0?' ▲':' ▼'):'')+'</button>';
   }).join("");
   head.querySelectorAll("[data-sort]").forEach(function(b){
     b.addEventListener("click",function(){
@@ -11520,17 +11637,22 @@ function renderRows(){
     });
   });
   var rows=visibleRows();
-  if(!rows.length){ rowsEl.innerHTML='<div class="fbaempty">No students match.</div>'; return; }
+  try{ if(window.fbCastMount) window.fbCastMount(); }catch(e){}
+  var si=document.getElementById("fbSearch"); if(si) si.placeholder=ADMT("Search name, ID or email");
+  var cb=document.getElementById("fbCsv"); if(cb) cb.textContent=ADMT("Export CSV");
+  var sel=document.querySelector("#fbadmin select");
+  if(sel){ [].slice.call(sel.options).forEach(function(o){ if(/^(All|Active|Blocked)$/.test(o.getAttribute("data-en")||o.textContent)){ o.setAttribute("data-en",o.getAttribute("data-en")||o.textContent); o.textContent=ADMT(o.getAttribute("data-en")); } }); }
+  if(!rows.length){ rowsEl.innerHTML='<div class="fbaempty">'+ADMT("No students match.")+'</div>'; return; }
   rowsEl.innerHTML="";
   rows.forEach(function(r){
     var row=mk("div","fbarow");
     var av=r.photo?'<img src="'+r.photo+'" alt="">':(window.FBinitials?window.FBinitials(r.name):"");
-    row.innerHTML='<span class="fbav">'+((isAdminRecord(r)&&!(r.photo&&typeof r.photo==="string"))?'<img src="'+OWNER_PHOTO+'" alt="">':(r.photo?'<img src="'+r.photo+'" alt="">':'<i>'+(r.name||"?").trim().charAt(0).toUpperCase()+'</i>'))+'</span>'
+    row.innerHTML='<span class="fbav">'+avatarBlock(r)+'</span>'
       +'<span class="fbc name"><span class="fbname">'+esc(r.name||"—")+'</span>'+(isAdminRecord(r)?'<i class="fbalockrow">admin profile</i>':(r.role==="admin"?'<i class="fbalockrow">admin</i>':''))+'</span>'
       +'<span class="fbc id" data-l="ID">'+esc(r.id||"—")+'</span>'
       +'<span class="fbc email" data-l="Email"><b class="fbem">'+emBreak(r.email)+'</b></span>'
-      +'<span class="fbc" data-l="Status"><i class="fbast '+(r.status==="blocked"?"bad":"ok")+'">'+esc(r.status)+'</i></span>'
-      +'<span class="fbc" data-l="Last seen">'+esc(fmtWhen(r.last))+'</span>'
+      +'<span class="fbc" data-l="Status"><i class="fbast '+(r.status==="blocked"?"bad":"ok")+'">'+esc(ADMT(r.status))+'</i></span>'
+      +'<span class="fbc" data-l="Last seen">'+esc(admWhen(fmtWhen(r.last)))+'</span>'
       +'<span class="fbc num" data-l="XP">'+r.xp+'</span>'
       +'<span class="fbc num" data-l="Level">'+r.level+'</span>'
       +'<span class="fbc num" data-l="Streak">'+r.streak+'</span>'
@@ -11580,7 +11702,7 @@ function openDetail(uid){
     d.classList.add("on");
     var ac2=adminCard(); if(ac2) ac2.classList.add("fbdetail-open");
     try{ history.replaceState(null,"","#admin/"+r.uid); }catch(e){}
-    window.scrollTo(0,0);
+    /* opening a profile leaves the page exactly where he was */
     $("fbDetClose").addEventListener("click",function(){ closeDetail(); });
     return;
   }
@@ -11659,7 +11781,6 @@ function openDetail(uid){
   try{ adminDirty(r); }catch(e){}
   var ac=adminCard(); if(ac) ac.classList.add("fbdetail-open");
   try{ history.replaceState(null,"","#admin/"+r.uid); }catch(e){}
-  window.scrollTo(0,0);
   watchThread(r.uid);
   $("fbDetClose").addEventListener("click",function(){ closeDetail(); });
   on("fbMsgSend","click",async function(){
@@ -11812,7 +11933,6 @@ function closeDetail(){
   var ac=adminCard(); if(ac) ac.classList.remove("fbdetail-open");
   adminSel=null; unwatchThread();
   try{ history.replaceState(null,"","#admin"); }catch(e){}
-  window.scrollTo(0,0);
 }
 window.FB__closeDetail=closeDetail;
 var QUICK=[["xp","XP","xp",1],["level","Level","level",1],["streak","Streak (days)","streak",1],
@@ -11846,7 +11966,8 @@ function adminFail(e){
   try{ toastAdmin(msg); }catch(x){}
 }
 if(TESTBUILD) window.FB__adminFail=adminFail;
-if(TESTBUILD) window.FB__rows=function(rows){ adminRows=rows||[]; };
+if(TESTBUILD) window.FB__rows=function(rows){ adminRows=rows||[]; window.__adminRows=adminRows; };
+if(TESTBUILD) window.FB__renderRows=function(){ try{ renderRows(); return true; }catch(e){ return String(e.message); } };
 if(TESTBUILD) window.FB__openDetail=function(uid){ try{ openDetail(uid); return true; }catch(e){ return String(e.message); } };
 async function quickSet(r,f,val){
   if(!canTouchRecord(r)){ toastAdmin(isAdminRecord(r)?"The admin profile is a constant.":"You cannot change this account."); return; }
@@ -12187,6 +12308,8 @@ function exportCsv(){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
 }
 function renderAdmin(){
+  try{ if(window.fbCastMount) window.fbCastMount(); }catch(e){}
+  try{ if(window.__castWatch) window.__castWatch(); }catch(e){}
   renderSummary(); renderNotes(); renderRows();
 }
 function subscribeAdmin(){
@@ -12195,6 +12318,7 @@ function subscribeAdmin(){
   try{
     adminUnsub=S.onSnapshot(S.collection(db,"users"),function(snap){
       adminRows=[]; snap.forEach(function(d){ adminRows.push(studentOf(d.id,d.data())); });
+      window.__adminRows=adminRows;
       var lv=$("fbLive"); if(lv) lv.textContent="live";
       if($("fbadmin")&&$("fbadmin").classList.contains("on")){ renderAdmin(); refreshDetail(); }
     },function(e){
@@ -12212,6 +12336,7 @@ async function openAdmin(){
   if(!canSeePanel()){ try{ window.setTab("home"); }catch(e){} return; }
   ensureAdminPanels();
   adminCard().classList.add("on");
+  try{ if(window.fbCastMount) window.fbCastMount(); }catch(e){}
   document.body.classList.remove("adminmode");
   try{ if(state.tab!=="admin") setTab("admin"); }catch(e){}
   if(!S||!currentUser){ renderAdmin(); return; }
@@ -12353,7 +12478,41 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
     function paintAvatar(){
       try{ applyAvatar(); }catch(e){}
       try{ var b=document.getElementById("menuAvatar"); if(b) b.src=currentAvatar(); }catch(e){}
+      try{ ownerAvatarChrome(); }catch(e){}
     }
+    /* his face, framed and checked, in the bar and at the top of the drawer:
+       one component, built once, placed in the two spots that had no avatar */
+    function ownerAvatarChrome(){
+      if(!window.oavHtml) return;
+      var bar=document.querySelector("header.topbar");
+      if(bar&&!document.getElementById("ownAvBtn")){
+        var btn=document.createElement("button");
+        btn.type="button"; btn.id="ownAvBtn"; btn.className="btn";
+        btn.setAttribute("aria-label","Owner profile"); btn.title="Owner profile";
+        btn.innerHTML=window.oavHtml(40);
+        btn.addEventListener("click",function(e){ e.preventDefault();
+          try{ if(window.setTab) window.setTab("adminprofile"); else location.hash="#adminprofile"; }catch(err){}
+          try{ if(document.body.classList.contains("menuopen")){ var sc=document.getElementById("menuScrim"); if(sc) sc.click(); } }catch(err){}
+        });
+        var anchor=document.getElementById("bellBtn");
+        if(anchor&&anchor.parentNode) anchor.parentNode.insertBefore(btn,anchor);
+        else bar.appendChild(btn);
+      }
+      var who=document.getElementById("menuWho");
+      if(who){
+        var head=who.parentNode;
+        if(head&&!head.querySelector("#menuWhoWrap")){
+          var w=document.createElement("span"); w.id="menuWhoWrap";
+          w.innerHTML=window.oavHtml(32);
+          head.insertBefore(w,who);
+          w.appendChild(who);
+        }else if(head&&head.querySelector("#menuWhoWrap")){
+          var box=head.querySelector("#menuWhoWrap .oavw");
+          if(box) box.outerHTML=window.oavHtml(32);
+        }
+      }
+    }
+    window.__ownerAvatarChrome=ownerAvatarChrome;
     if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",function(){ setTimeout(paintAvatar,200); });
     else setTimeout(paintAvatar,200);
     document.addEventListener("click",function(){ setTimeout(paintAvatar,60); },true);
@@ -12375,6 +12534,22 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
       return sent;
     };
     if(TESTBUILD) window.FB.rawMsg=async function(uid,text){ var face=await senderFace(); await S.addDoc(S.collection(db,"messages"),{to:uid,text:text,from:"admin",fromName:face.name||instructorName(),fromPhoto:face.photo||OWNER_PHOTO,createdAt:S.serverTimestamp()}); return true; };
+    window.FB.delMsg=async function(id){
+      if(!id) return false;
+      await S.deleteDoc(S.doc(db,"messages",id));
+      return true;
+    };
+    /* the record of what was sent, kept live from the same collection */
+    window.__castWatch=function(){
+      try{
+        if(window.__castUnsub||!S||!db) return;
+        window.__castUnsub=S.onSnapshot(S.collection(db,"messages"),function(snap){
+          var docs=[];
+          snap.forEach(function(d){ docs.push({id:d.id,data:function(){ return d.data(); }}); });
+          try{ fbCastFromDocs(docs); }catch(e){}
+        },function(){});
+      }catch(e){}
+    };
     window.FB.openAdmin=openAdmin;
   }catch(e){
     /* offline or blocked CDN: leave the page on its local copy */
@@ -12384,6 +12559,75 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
 
 </script>
 
+<style id="fbcast">
+/* the broadcast composer: one message, the exact preview each student gets,
+   the recipient count before it commits, and a record of what went out */
+.fbcast{margin:14px 0 6px;padding:14px;border-radius:16px;border:1px solid rgba(245,196,81,.28);
+  background:linear-gradient(160deg,rgba(245,196,81,.07),rgba(10,16,27,.5))}
+.fbcast h4{margin:0 0 10px;font-size:13px;font-weight:900;color:#f5c451;letter-spacing:.04em;text-transform:uppercase}
+.fbcast textarea{width:100%;min-height:88px;resize:vertical;padding:11px 12px;border-radius:12px;
+  border:1px solid rgba(245,196,81,.3);background:rgba(255,255,255,.05);color:#eef3ff;font:inherit;font-size:13.5px;line-height:1.6;box-sizing:border-box}
+.fbcast textarea:focus{outline:none;border-color:rgba(245,196,81,.8);box-shadow:0 0 0 3px rgba(245,196,81,.12)}
+.fbcastprev{margin:10px 0;padding:10px 12px;border-radius:12px;border:1px dashed rgba(255,255,255,.16);background:rgba(0,0,0,.25)}
+.fbcastprev .lbl{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:#9fb0cc;text-transform:uppercase;margin-bottom:8px}
+.fbcastprev .pbody{display:flex;gap:10px;align-items:flex-start}
+.fbcastprev .ptx{min-width:0;font-size:13px;line-height:1.6;color:#eef3ff;white-space:pre-wrap;word-break:break-word}
+.fbcastrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.fbcastrow .cnt{font-size:12.5px;font-weight:800;color:#cbd6ea}
+.fbcastrow .send{margin-inline-start:auto;padding:11px 18px;border-radius:12px;border:0;cursor:pointer;
+  font:inherit;font-size:13px;font-weight:900;color:#1a1205;background:linear-gradient(135deg,#f5c451,#ffd98d)}
+.fbcastrow .send[disabled]{opacity:.45;cursor:not-allowed}
+.fbcastdone{margin-top:10px;font-size:12.5px;font-weight:800;color:#7fe3b0}
+.fbcastlog{margin-top:14px;border-top:1px solid rgba(255,255,255,.08);padding-top:10px}
+.fbcastlog .lbl{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:#9fb0cc;text-transform:uppercase;margin-bottom:8px}
+.fbcastlog .row{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:6px}
+.fbcastlog .row .t{flex:1;min-width:0;font-size:12.5px;line-height:1.5;color:#eef3ff;word-break:break-word}
+.fbcastlog .row .m{flex:none;font-size:11.5px;font-weight:800;color:#9fb0cc;white-space:nowrap}
+.fbcastlog .row .del{flex:none;width:26px;height:26px;border-radius:8px;border:1px solid rgba(244,114,182,.35);
+  background:rgba(244,114,182,.1);color:#f472b6;cursor:pointer;font-size:12px;line-height:1}
+.fbcastlog .empty{font-size:12.5px;color:#9fb0cc}
+@media(max-width:520px){.fbcastrow .send{width:100%;margin-inline-start:0}}
+</style>
+<style id="notif-del">
+/* a message in the list can be deleted by the student, and the button sits
+   inside the entry so it never shifts the text */
+.nitem{position:relative}
+.nitem .ndel{position:absolute;inset-inline-end:8px;bottom:8px;width:26px;height:26px;border-radius:9px;
+  display:inline-flex;align-items:center;justify-content:center;border:1px solid rgba(244,114,182,.35);
+  background:rgba(244,114,182,.10);color:#f472b6;font-size:12px;line-height:1;cursor:pointer;z-index:3}
+.nitem .ndel:hover{background:rgba(244,114,182,.2);border-color:rgba(244,114,182,.6)}
+.nitem{padding-inline-end:44px}
+</style>
+<style id="oav-frame">
+/* ONE avatar component. His admin photo, its gold frame and the verified check
+   are drawn here and nowhere else, so no surface can drift from another. The
+   check sits inside the frame's own box, so it never pushes text around. */
+.oavw{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;
+  box-sizing:border-box;vertical-align:middle}
+.oavw>.oavph{width:100%!important;height:100%!important;max-width:none!important;border-radius:50%;object-fit:cover;
+  display:block;box-sizing:border-box;border:2px solid rgba(245,196,81,.92);
+  box-shadow:0 0 0 1px rgba(245,196,81,.32),0 8px 18px -10px rgba(245,196,81,.9);background:#0b1220}
+.oavck{position:absolute;inset-inline-end:0;bottom:0;width:40%;height:40%;max-width:22px;max-height:22px;min-width:12px;min-height:12px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:4;box-sizing:border-box;
+  background:linear-gradient(135deg,#f5c451,#ffd98d);color:#1a1205;
+  box-shadow:0 0 0 2px rgba(8,12,20,.92),0 2px 6px rgba(0,0,0,.45)}
+.oavck svg{width:72%!important;height:72%!important;display:block;max-width:16px;max-height:16px}
+.oavck svg path{stroke:#1a1205!important;stroke-width:4.8!important;stroke-linecap:round;stroke-linejoin:round;fill:none!important}
+body.light .oavck{box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.22)}
+/* the bar chip and the drawer row are the two places the component is placed
+   by script; both size it and nothing else */
+#ownAvBtn{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;
+  width:auto!important;min-width:0!important;height:auto!important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#ownAvBtn:hover{transform:scale(1.04)}
+body header.topbar .brand{order:0!important}
+body header.topbar #ownAvBtn{order:1!important}
+#ownAvBtn .oavw{width:40px;height:40px}
+#menuWhoWrap{display:inline-flex;align-items:center;gap:10px;min-width:0}
+#menuWhoWrap .oavw{width:32px;height:32px}
+@media(max-width:1023px){#ownAvBtn .oavw{width:36px;height:36px}}
+@media(max-width:480px){#ownAvBtn .oavw{width:34px;height:34px}}
+@media print{#ownAvBtn{display:none!important}}
+</style>
 <script id="no-auto-nav">
 /* Nothing the app does on its own may change the page he is on.
    A page change is allowed when he tapped a navigation control a moment
@@ -12448,7 +12692,7 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.0642";
+    var BUILD_ID="2027-01-01.0719";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -12634,6 +12878,127 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
 </script>
 
 
+<style id="bar-even">
+/* every item in the top bar gets the same space between it and its neighbour,
+   and the same padding at both ends: the groups are unpacked so the spacing is
+   measured between the controls themselves, not between clumps */
+header.topbar{justify-content:space-between!important;gap:0!important;align-items:center!important}
+header.topbar .bellwrap,header.topbar #navhist{display:contents!important}
+header.topbar .brand{order:1!important;margin:0!important}
+header.topbar #setBtn{order:3!important;margin:0!important}
+header.topbar #bellBtn{order:4!important;margin:0!important}
+header.topbar .clock{order:5!important;margin:0!important}
+header.topbar #toTop{order:6!important;margin:0!important}
+header.topbar #navFwd{order:7!important;margin:0!important}
+header.topbar #navBack{order:8!important;margin:0!important}
+header.topbar #menuBtn{order:9!important;margin:0!important}
+/* these come last and name the bar itself, so the older phone rules for the
+   clock and the menu button cannot pull the bar out of order again */
+body header.topbar{justify-content:space-between!important;gap:0!important;align-items:center!important}
+body header.topbar .bellwrap,body header.topbar #navhist{display:contents!important}
+body header.topbar .brand{order:0!important}
+body header.topbar #ownAvBtn{order:1!important}
+body header.topbar #setBtn{order:2!important}
+body header.topbar #bellBtn{order:3!important}
+body header.topbar #clock{order:4!important}
+body header.topbar #navBack{order:5!important}
+body header.topbar #navFwd{order:6!important}
+body header.topbar #toTop{order:7!important}
+body header.topbar #menuBtn{order:8!important}
+/* the countdown only joins the bar when there is room for it beside every
+   other control: at 1024 the nine items left no gap at all, so it waits until
+   the bar is wide enough for it to breathe */
+@media (max-width:1179px){
+  body header.topbar #clock{display:none!important}
+}
+@media (max-width:480px){
+  body header.topbar{justify-content:space-between!important;gap:0!important;padding-inline:6px!important}
+  body header.topbar #clock{display:none!important}
+  body header.topbar #toTop{display:inline-flex!important}
+  body header.topbar button,body header.topbar .bellwrap>button{min-width:34px!important;width:34px!important;height:34px!important;padding:0!important}
+  body header.topbar #menuBtn{width:auto!important;min-width:0!important;padding:0 8px!important;gap:5px!important}
+  body header.topbar .brand .logo{width:30px!important;height:30px!important}
+  body header.topbar #navhist button{width:34px!important;min-width:34px!important}
+  body header.topbar #ownAvBtn .oavw{width:30px!important;height:30px!important}
+  body header.topbar #toTop svg,body header.topbar #navhist svg{width:15px!important;height:15px!important}
+}
+/* on the narrow screens the same even spacing, with the bar kept on one line */
+@media (max-width:1023px){
+  header.topbar{flex-wrap:nowrap!important}
+  header.topbar #toTop{display:none!important}
+  header.topbar .clock{display:none!important}
+  header.topbar button,header.topbar .bellwrap>button{min-width:42px!important;height:42px!important;width:42px!important}
+  header.topbar #menuBtn{width:auto!important;padding:0 13px!important}
+  header.topbar .brand h1,header.topbar .brand p{display:none!important}
+  header.topbar .brand{flex:0 0 auto!important}
+  header.topbar > *,header.topbar .bellwrap>*,header.topbar #navhist>*{flex:0 0 auto!important}
+  header.topbar .brand .logo{width:40px!important;height:40px!important}
+}
+/* phones: the same even spacing has to survive the smallest width, so the
+   buttons shrink instead of touching; clock and to-top stay off the bar */
+@media (max-width:480px){
+  header.topbar{justify-content:space-between!important;gap:0!important;padding-inline:8px!important}
+  header.topbar .clock,header.topbar #toTop{display:none!important}
+  header.topbar button,header.topbar .bellwrap>button{min-width:38px!important;width:38px!important;height:38px!important;padding:0!important}
+  header.topbar #menuBtn{width:auto!important;min-width:0!important;padding:0 10px!important;gap:6px!important}
+  header.topbar #menuBtn span,header.topbar #menuBtn b{font-size:12.5px!important}
+  header.topbar .brand .logo{width:36px!important;height:36px!important}
+  header.topbar #navhist button{width:38px!important;min-width:38px!important}
+}
+</style>
+<style id="admin-av">
+/* the avatars in the control panel are circles with the face filling them, at
+   every width: one square box, object-fit cover, one border, one ring, and an
+   initials fallback that looks like the same badge as a photo */
+#fbadmin .fbarow .fbav,#fbadmin .fbheadrow .fbav,#fbadmin .fbheadrow .fbhspacer{
+  position:static!important;flex:none!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  width:34px!important;height:34px!important;min-width:34px!important;border-radius:50%!important;overflow:visible!important;margin:0!important}
+#fbadmin .fbarow .fbav img,#fbadmin .fbarow .fbav .oavph{
+  width:34px!important;height:34px!important;min-width:34px!important;aspect-ratio:1/1!important;border-radius:50%!important;
+  object-fit:cover!important;object-position:center!important;display:block!important;box-sizing:border-box!important;
+  border:2px solid rgba(245,196,81,.55)!important;background:#0b1220!important;image-rendering:auto}
+#fbadmin .fbarow .fbav i{
+  width:34px!important;height:34px!important;min-width:34px!important;aspect-ratio:1/1!important;border-radius:50%!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;box-sizing:border-box!important;
+  font-size:12.5px!important;font-weight:900!important;letter-spacing:.02em;color:#f5c451!important;
+  background:linear-gradient(160deg,rgba(245,196,81,.22),rgba(245,196,81,.07))!important;
+  border:2px solid rgba(245,196,81,.55)!important;text-transform:uppercase}
+#fbadmin .fbarow .fbav .oavw{width:34px!important;height:34px!important;min-width:34px!important}
+#fbadmin .fbarow .fbav .oavw .oavck{width:38%!important;height:38%!important;min-width:9px!important;min-height:9px!important}
+/* the detail view draws the same circle, larger */
+#fbadmin .fbaprofav{width:96px!important;height:96px!important;min-width:96px!important;border-radius:50%!important;overflow:visible!important;
+  display:flex!important;align-items:center!important;justify-content:center!important}
+#fbadmin .fbaprofav img,#fbadmin .fbaprofav .oavph{width:96px!important;height:96px!important;aspect-ratio:1/1!important;border-radius:50%!important;
+  object-fit:cover!important;object-position:center!important;display:block!important;box-sizing:border-box!important;border:2.5px solid rgba(245,196,81,.8)!important}
+#fbadmin .fbaprofav i{width:96px!important;height:96px!important;border-radius:50%!important;display:flex!important;align-items:center!important;justify-content:center!important;
+  font-size:30px!important;font-weight:900!important;color:#f5c451!important;background:linear-gradient(160deg,rgba(245,196,81,.22),rgba(245,196,81,.07))!important;
+  border:2.5px solid rgba(245,196,81,.6)!important;box-sizing:border-box!important}
+#fbadmin .fbaprofav .oavw{width:96px!important;height:96px!important}
+</style>
+<style id="wide-admin">
+/* the admin table on a wide screen: the width is used, the columns are set
+   deliberately so no cell wraps, and the phone keeps the cards below 768 */
+@media (min-width:768px){
+  #fbadmin .fbarows{min-width:0!important;width:100%!important;display:block!important}
+  #fbadmin .fbarow,#fbadmin .fbheadrow{display:grid!important;
+    grid-template-columns:34px minmax(110px,1fr) 92px minmax(0,1.7fr) 84px 92px 52px 38px 58px 70px 50px 54px!important;
+    column-gap:12px!important;gap:0 12px!important;align-items:center!important;padding:12px 14px!important}
+  #fbadmin .fbarow .fbc,#fbadmin .fbheadrow .fbc{white-space:nowrap!important;overflow:hidden!important;
+    text-overflow:ellipsis!important;font-size:12.5px!important;position:static!important;background:transparent!important;
+    padding:0!important;display:block!important;min-width:0!important;text-align:left!important;flex:none!important}
+  #fbadmin .fbarow .fbc.num,#fbadmin .fbheadrow .fbc.num{text-align:right!important}
+  #fbadmin .fbarow .fbc.email,#fbadmin .fbheadrow .fbc.email{text-align:left!important}
+  #fbadmin .fbarow .fbc.name{display:flex!important;align-items:center!important;gap:8px!important}
+  #fbadmin .fbarow .fbav{position:static!important;width:34px!important;height:34px!important;margin:0!important}
+  /* the student page in the panel uses the same width */
+  #fbDetail .fbdet,#fbDetail .fbdwrap{max-width:none!important}
+}
+@media (min-width:1024px){
+  #fbadmin .fbarow,#fbadmin .fbheadrow{
+    grid-template-columns:32px minmax(112px,0.85fr) 74px minmax(206px,1.85fr) 66px 74px 42px 30px 44px 54px 40px 42px!important;
+    column-gap:6px!important;gap:0 6px!important;font-size:12.5px!important}
+}
+</style>
 <style id="bubble-one">
 /* the message bubble is one component with one arrangement on every device:
    his photo in the gold ring, his name, OWNER, the message, two buttons */
@@ -12680,7 +13045,6 @@ body .lexl{display:inline-flex!important;align-items:center!important;width:auto
   header.topbar .brand .logo{flex:0 0 auto;overflow:hidden}
   header.topbar .brand .logo img{width:100%;height:100%;object-fit:contain;display:block}
   header.topbar .bellwrap{order:2}
-  header.topbar{justify-content:space-between!important}
   header.topbar .clock{order:3;margin-inline-start:0!important;margin-inline-end:0!important;flex:0 0 auto!important}
   header.topbar #navhist{order:4}
   header.topbar #menuBtn{order:5;margin-inline-start:0!important}
