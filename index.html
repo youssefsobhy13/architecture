@@ -11229,7 +11229,11 @@ window.FBadminPreview=function(rows){
         try{ await S.signOut(auth); }catch(e){}
         return;
       }
-      if(prof&&!profileComplete(prof)){ hideGate(); showCompletePage(prof,user); return; }
+      /* the owner and any admin are never sent to the profile page, whatever
+         their record holds: their account is a constant */
+      var _isOwnerAcct=((user.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase());
+      var _isAdminAcct=_isOwnerAcct || (prof&&prof.role==="admin");
+      if(prof&&!profileComplete(prof)&&!_isAdminAcct){ hideGate(); showCompletePage(prof,user); return; }
       if(prof&&already!==user.uid){ hydrate(prof,user.uid); return; }
       if(prof&&already===user.uid){
         lss(USER_KEY,{name:prof.name||"",id:prof.id||"",g:(prof.gender==="أنثى"?"f":"m"),uid:user.uid,email:prof.email||user.email||""});
