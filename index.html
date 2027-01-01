@@ -12771,7 +12771,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.0751";
+    var BUILD_ID="2027-01-01.0755";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -13121,13 +13121,23 @@ body[data-lang="ar"] #fbadmin .fbhcell{font-size:10.5px;letter-spacing:0}
   #fbadmin .fbarow .fbc.email{grid-column:1/-1;order:4;font-size:12px!important;overflow-wrap:anywhere;word-break:break-word}
   #fbadmin .fbarow .fbc.num{order:5;font-size:11.5px!important;color:#e6eefc!important}
   #fbadmin .fbarow .fbc[data-l="Status"]{grid-column:1/-1;order:6}
-  #fbadmin .fbarow .fbc[data-l="Last seen"]{grid-column:1/-1;order:7;color:#93a4c1!important;font-size:11.5px!important}
+  #fbadmin .fbarow .fbc[data-l="Last seen"]{grid-column:1/-1;order:7;display:flex!important;
+    color:#93a4c1!important;font-size:11.5px!important}
 }
 @media (min-width:1000px){
   #fbadmin .fbarows{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 @media (min-width:1380px){
   #fbadmin .fbarows{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+/* on the phone the card keeps its old shape but shows when the student was
+   last seen: its own line, full width under the email, small and muted, with
+   the same label the other fields carry */
+@media (max-width:767px){
+  #fbadmin .fbarow .fbc[data-l="Last seen"]{display:flex!important;order:2!important;
+    flex:1 1 100%!important;width:100%!important;margin-top:6px;align-items:center!important;
+    text-align:center!important;font-size:10px!important;color:#8fa0bd!important}
+  #fbadmin .fbarow .fbc[data-l="Last seen"]::before{font-size:8.5px}
 }
 /* the action row belongs to the student it acts on: inside the panel, after
    the content, with the panel's own padding and a clear gap above it */
