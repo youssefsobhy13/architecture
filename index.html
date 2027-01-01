@@ -3085,9 +3085,9 @@ body.authopen{overflow:hidden!important}
 .fbtabs{display:flex;gap:6px;background:rgba(255,255,255,.04);padding:4px;border-radius:12px;margin-bottom:14px}
 .fbtab{flex:1;padding:9px 8px;border:0;border-radius:9px;background:transparent;color:#9fb0cc;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .fbtab.on{background:linear-gradient(135deg,#f5c451,#ffd980);color:#1a1200}
-.fbpane{display:none;flex-direction:column;gap:11px}
+.fbpane{display:none;flex-direction:column;gap:8px}
 .fbpane.on{display:flex}
-.fbpane label{display:grid;gap:6px;font-size:11.5px;font-weight:800;color:#9fb0cc}
+.fbpane label{display:grid;gap:5px;font-size:11.5px;font-weight:800;color:#9fb0cc}
 .fbpane input{width:100%;padding:11px 12px;border-radius:11px;border:1px solid rgba(245,196,81,.3);
   background:rgba(255,255,255,.05);color:#eef3ff;font:inherit;font-size:14px}
 .fbpane input:focus{outline:none;border-color:rgba(245,196,81,.8);box-shadow:0 0 0 3px rgba(245,196,81,.14)}
@@ -3117,6 +3117,10 @@ body.authopen{overflow:hidden!important}
   font-size:11.5px;font-weight:800;box-shadow:0 20px 44px -24px #000}
 .fboffline.on{display:flex}
 .fboffline button{border:0;border-radius:999px;padding:5px 10px;background:rgba(245,196,81,.16);color:#f5c451;font:inherit;font-size:11px;font-weight:900;cursor:pointer}
+.fbferr{display:none;margin-top:2px;font-size:11px;font-weight:800;color:#ff9a8a}
+.fbpane input:invalid,.fbpane input.fbbad{border-color:rgba(255,120,110,.6)}
+.fbuseinfo{margin:0 0 10px;padding:9px 12px;border-radius:11px;border:1px dashed rgba(245,196,81,.45);
+  background:rgba(245,196,81,.07);color:#f5c451;font:inherit;font-size:12px;font-weight:900;cursor:pointer}
 .fbfinish{margin:0 0 6px;font-size:12px;line-height:1.7;color:#9fb0cc;text-align:center}
 .fbbtn{margin-top:4px;padding:12px;border-radius:12px;border:0;background:linear-gradient(135deg,#f5c451,#ffd980);
   color:#1a1200;font:inherit;font-size:13.5px;font-weight:900;cursor:pointer}
@@ -9041,6 +9045,30 @@ function lss(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 function lsraw(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 
 /* ---------- small UI pieces ---------- */
+  function setErr(id,msg){ var e=$(id); if(!e) return; e.textContent=msg||""; e.style.display=msg?"block":"none"; }
+  function okName(v){ return (v||"").trim().length>=2; }
+  function okId(v){ return /^\d{3}$/.test((v||"").replace(/[^0-9]/g,"")); }
+  function okEmail(v){ return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((v||"").trim()); }
+  function okPass(v){ return (v||"").length>=6; }
+  function gsel(id){ var b=document.querySelector("#"+id+" [data-g].on"); return b?b.getAttribute("data-g"):""; }
+  function paintCreate(){
+    var n=okName($("fbName").value), i=okId($("fbId").value), g=!!gsel("fbGender"),
+        e=okEmail($("fbEmail").value), p=okPass($("fbPass").value);
+    $("fbCreateGo").disabled=!(n&&i&&g&&e&&p);
+    if(n) setErr("fbErrName","");
+    if(i) setErr("fbErrId","");
+    if(g) setErr("fbErrGender","");
+    if(e) setErr("fbErrEmail","");
+    if(p) setErr("fbErrPass","");
+  }
+  function paintFinish(){
+    var n=okName($("fbFName").value), i=okId($("fbFId").value), g=!!gsel("fbFGender");
+    $("fbFinishGo").disabled=!(n&&i&&g);
+    if(n) setErr("fbErrFName","");
+    if(i) setErr("fbErrFId","");
+    if(g) setErr("fbErrFGender","");
+  }
+
 function gateEl(){
   var g=$("fbgate"); if(g) return g;
   g=mk("div","fbgate"); g.id="fbgate";
@@ -9057,19 +9085,21 @@ function gateEl(){
       +'<button type="button" class="fbbtn" id="fbLoginGo">Log in</button>'
     +'</div>'
     +'<div class="fbpane" data-fbpane="create">'
-      +'<label>Name<input id="fbName" type="text" autocomplete="name" placeholder="Your name"></label>'
-      +'<label>ID<div class="fbidrow"><span class="fbprefix">42510</span><input id="fbId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div></label>'
-      +'<label>Gender<div class="fbseg" id="fbGender"><button type="button" data-g="m">ذكر</button><button type="button" data-g="f">أنثى</button></div></label>'
-      +'<label>Email<input id="fbEmail" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com"></label>'
-      +'<label>Password<input id="fbPass" type="password" autocomplete="new-password" dir="ltr" placeholder="At least 6 characters"></label>'
-      +'<button type="button" class="fbbtn" id="fbCreateGo">Create account</button>'
+      +'<label>Name<input id="fbName" type="text" autocomplete="name" placeholder="Your name"><small class="fbferr" id="fbErrName"></small></label>'
+      +'<label>ID<div class="fbidrow"><span class="fbprefix">42510</span><input id="fbId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div><small class="fbferr" id="fbErrId"></small></label>'
+      +'<label>Gender<div class="fbseg" id="fbGender"><button type="button" data-g="m">ذكر</button><button type="button" data-g="f">أنثى</button></div><small class="fbferr" id="fbErrGender"></small></label>'
+      +'<label>Email<input id="fbEmail" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com"><small class="fbferr" id="fbErrEmail"></small></label>'
+      +'<label>Password<input id="fbPass" type="password" autocomplete="new-password" dir="ltr" placeholder="At least 6 characters"><small class="fbferr" id="fbErrPass"></small></label>'
+      +'<button type="button" class="fbbtn" id="fbCreateGo" disabled>Create account</button>'
     +'</div>'
     +'<div class="fbpane" data-fbpane="finish">'
-      +'<p class="fbfinish">Your Google name and email are ready. Add your student ID and gender to finish.</p>'
-      +'<label>Name<input id="fbFName" type="text" readonly dir="ltr"></label>'
-      +'<label>ID<div class="fbidrow"><span class="fbprefix">42510</span><input id="fbFId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div></label>'
-      +'<label>Gender<div class="fbseg" id="fbFGender"><button type="button" data-g="m">ذكر</button><button type="button" data-g="f">أنثى</button></div></label>'
-      +'<button type="button" class="fbbtn" id="fbFinishGo">Finish</button>'
+      +'<p class="fbfinish"></p>'
+      +'<button type="button" class="fbuseinfo" id="fbUseInfo">Use my account info</button>'
+      +'<label>Name<input id="fbFName" type="text" dir="ltr" placeholder="Your name"><small class="fbferr" id="fbErrFName"></small></label>'
+      +'<label>Email<input id="fbFEmail" type="email" readonly dir="ltr"><small class="fbferr" id="fbErrFEmail"></small></label>'
+      +'<label>ID<div class="fbidrow"><span class="fbprefix">42510</span><input id="fbFId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div><small class="fbferr" id="fbErrFId"></small></label>'
+      +'<label>Gender<div class="fbseg" id="fbFGender"><button type="button" data-g="m">ذكر</button><button type="button" data-g="f">أنثى</button></div><small class="fbferr" id="fbErrFGender"></small></label>'
+      +'<button type="button" class="fbbtn" id="fbFinishGo" disabled>Finish</button>'
     +'</div>'
     +'<p class="fberr" id="fbErr"></p>'
     +'</div>';
@@ -9083,9 +9113,24 @@ function gateEl(){
       err("");
     }
     var gb=e.target.closest?e.target.closest("[data-g]"):null;
-    if(gb){ g.querySelectorAll("#fbGender [data-g]").forEach(function(b){ b.classList.toggle("on",b===gb); }); }
+    if(gb){ var seg=gb.closest?gb.closest(".fbseg"):null;
+      (seg?seg:g).querySelectorAll("[data-g]").forEach(function(b){ b.classList.toggle("on",b===gb); });
+      if(window.fbPaintCreate) window.fbPaintCreate();
+      if(window.fbPaintFinish) window.fbPaintFinish();
+    }
   });
   $("fbId").addEventListener("input",function(){ var v=(this.value||"").replace(/[^0-9]/g,"").slice(0,3); if(this.value!==v) this.value=v; });
+  ["fbName","fbId","fbEmail","fbPass"].forEach(function(id){ var el=$(id); if(el) el.addEventListener("input",paintCreate); });
+  ["fbFName","fbFId"].forEach(function(id){ var el=$(id); if(el) el.addEventListener("input",paintFinish); });
+  $("fbGender").addEventListener("click",function(){ setTimeout(paintCreate,0); });
+  $("fbFGender").addEventListener("click",function(){ setTimeout(paintFinish,0); });
+  $("fbUseInfo").addEventListener("click",function(){
+    var nm=(currentUser&&currentUser.displayName)||"";
+    if(!nm&&currentUser&&currentUser.email) nm=currentUser.email.split("@")[0].replace(/[._-]+/g," ");
+    $("fbFName").value=nm||"";
+    $("fbFEmail").value=(currentUser&&currentUser.email)||"";
+    paintFinish();
+  });
   $("fbGoogle").addEventListener("click",doGoogle);
   $("fbFinishGo").addEventListener("click",doFinishGoogle);
   $("fbFId").addEventListener("input",function(){ var v=(this.value||"").replace(/[^0-9]/g,"").slice(0,3); if(this.value!==v) this.value=v; });
@@ -9143,13 +9188,15 @@ async function doCreate(){
   if(!S) return;
   var name=($("fbName").value||"").trim();
   var tail=($("fbId").value||"").replace(/[^0-9]/g,"");
-  var g=(document.querySelector("#fbGender [data-g].on")||{}).getAttribute?document.querySelector("#fbGender [data-g].on").getAttribute("data-g"):"";
+  var g=gsel("fbGender");
   var em=($("fbEmail").value||"").trim(), pw=$("fbPass").value||"";
-  if(!name){ err("Enter your name."); return; }
-  if(tail.length!==3){ err("Type the last 3 digits of your student ID."); return; }
-  if(!g){ err("Pick ذكر or أنثى."); return; }
-  if(!em){ err("Enter your email."); return; }
-  if(pw.length<6){ err("Password needs at least 6 characters."); return; }
+  var bad=false;
+  if(!okName(name)){ setErr("fbErrName","Write your full name — at least two letters."); bad=true; }
+  if(!okId(tail)){ setErr("fbErrId","Type exactly the last 3 digits of your student ID."); bad=true; }
+  if(!g){ setErr("fbErrGender","Pick ذكر or أنثى."); bad=true; }
+  if(!okEmail(em)){ setErr("fbErrEmail","Write a valid email, like name@example.com."); bad=true; }
+  if(!okPass(pw)){ setErr("fbErrPass","Password needs at least 6 characters."); bad=true; }
+  if(bad){ err(""); return; }
   err(""); $("fbCreateGo").disabled=true;
   var full="42510"+tail;
   try{
@@ -9193,12 +9240,14 @@ async function doGoogle(){
 async function doFinishGoogle(){
   if(!S||!currentUser) return;
   var tail=($("fbFId").value||"").replace(/[^0-9]/g,"");
-  var gb=document.querySelector("#fbFGender [data-g].on");
-  var g=gb?gb.getAttribute("data-g"):"";
-  if(tail.length!==3){ err("Type the last 3 digits of your student ID."); return; }
-  if(!g){ err("Pick ذكر or أنثى."); return; }
+  var g=gsel("fbFGender");
+  var name=($("fbFName").value||"").trim();
+  var bad=false;
+  if(!okName(name)){ setErr("fbErrFName","Write your full name — at least two letters."); bad=true; }
+  if(!okId(tail)){ setErr("fbErrFId","Type exactly the last 3 digits of your student ID."); bad=true; }
+  if(!g){ setErr("fbErrFGender","Pick ذكر or أنثى."); bad=true; }
+  if(bad){ err(""); return; }
   var full="42510"+tail;
-  var name=($("fbFName").value||"").trim()||(currentUser.displayName||"");
   $("fbFinishGo").disabled=true;
   try{
     await S.setDoc(S.doc(db,"users",currentUser.uid),{
@@ -9292,7 +9341,10 @@ function showFinishPane(){
   var or=$("fbgate .fbor"); if(or) or.style.display="none";
   g.querySelectorAll(".fbpane").forEach(function(p){ p.classList.toggle("on",p.getAttribute("data-fbpane")==="finish"); });
   var nm=currentUser&&(currentUser.displayName||""); var f=$("fbFName");
-  if(f){ f.value=nm||""; if(nm) f.setAttribute("readonly","readonly"); else f.removeAttribute("readonly"); }
+  if(f){ f.value=nm||""; }
+  var fe=$("fbFEmail"); if(fe) fe.value=(currentUser&&currentUser.email)||"";
+  ["fbErrFName","fbErrFId","fbErrFGender"].forEach(function(k){ var e=$(k); if(e){ e.textContent=""; e.style.display="none"; } });
+  if(window.fbPaintFinish) window.fbPaintFinish();
   var ph=$("fbgate .fbfinish"); if(ph) ph.textContent = nm
     ? "Your Google name and email are ready. Add your student ID and gender to finish."
     : "Add your name, your student ID and your gender to finish.";
