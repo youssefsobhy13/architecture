@@ -5353,6 +5353,8 @@ function langApply(lang){
   try{ if(window.labelIcons) labelIcons(); }catch(e){}
   /* the plan card is written, not translated: redraw it in the new language */
   try{ if(window.renderHome) window.renderHome(); }catch(e){}
+  try{ if(typeof refreshStudy==="function") refreshStudy(); }catch(e){}
+  try{ if(typeof addHintBalance==="function"){ var hb=document.querySelectorAll(".hintbal"); for(var hi=0;hi<hb.length;hi++){ hb[hi].outerHTML=hintBalHtml(); } } }catch(e){}
   try{ window.__langDone=lang; }catch(e){}
   try{ if(window.__termChips) window.__termChips(); }catch(e){}
   return lang;
@@ -6688,6 +6690,8 @@ function scoreStat(){
 }
 function refreshStudy(){
   try{scoreStat()}catch(e){}
+  var AR=(typeof ML!=="undefined"&&ML==="ar");
+  function T(ar,en){ return AR?ar:en; }
   var o=overall(),s=chapterStats(),d=dayRec(),due=srsDue().length;
   var hp=document.getElementById("homeProg");
   if(hp){
@@ -6695,20 +6699,21 @@ function refreshStudy(){
     h+='<div class="scard"><h4>Progress</h4><div class="ringrow"><div class="ring" style="--p:'+o.p+'"><i></i><b>'+o.p+'%</b></div>'
       +'<div class="rtxt"><b dir="ltr">'+o.done+' / '+o.total+'</b>parts read · questions right</div></div></div>';
     h+='<div class="scard"><h4>Streak</h4><div class="ringrow"><div class="ring" style="--p:'+Math.max(2,Math.min(100,(ST.streak||0)*20))+'"><i></i><b>'+(ST.streak||0)+'</b></div>'
-      +'<div class="rtxt"><span class="l1"><b>يوم ورا يوم</b><i class="dyAside">(متغنيش احنا مش بنهزر 😂)</i></span>النهاردة: '+(d.cards||0)+' كارت · '+(d.q||0)+' سؤال · '+(d.parts||0)+' جزء</div></div></div>';
+      +'<div class="rtxt"><span class="l1"><b>'+T("يوم ورا يوم","Day after day")+'</b><i class="dyAside">'+T("(متغنيش احنا مش بنهزر 😂)","(no skipping, we are not joking 😂)")+'</i></span>'
+      +T("النهاردة: ","Today: ")+(d.cards||0)+T(" كارت · "," cards · ")+(d.q||0)+T(" سؤال · "," questions · ")+(d.parts||0)+T(" جزء"," parts")+'</div></div></div>';
     h+='<div class="scard"><h4>Flashcards due</h4><div class="ringrow"><div class="ring" style="--p:'+Math.max(2,Math.min(100,due?Math.round(100-due*2):100))+'"><i></i><b>'+due+'</b></div>'
-      +'<div class="rtxt"><b>كروت مستحقة</b>اضغط «ذاكر الكروت» وابدأ من المستحق</div></div>'
-      +'<button class="btn solid" type="button" style="margin-top:10px;width:100%" data-tab="study" data-fc="1">'+(window.ICX?ICX.deck:"")+' ذاكر الكروت</button></div>';
+      +'<div class="rtxt"><b>'+T("كروت مستحقة","Cards due")+'</b>'+T("اضغط «ذاكر الكروت» وابدأ من المستحق","Tap Study the cards and start with what is due")+'</div></div>'
+      +'<button class="btn solid" type="button" style="margin-top:10px;width:100%" data-tab="study" data-fc="1">'+(window.ICX?ICX.deck:"")+' '+T("ذاكر الكروت","Study the cards")+'</button></div>';
     h+='</div>';
     h+='<div class="scard" style="margin-top:14px"><h4>Per chapter</h4>';
     s.forEach(function(c){var v=pct(c.pr+c.rm+c.qc,c.parts+c.rules+c.qs);
       h+=bar({name:c.id.toUpperCase(),v:v})});
     h+='</div>';
     var w=weakAreas(),wk=Object.keys(w);
-    h+='<div class="scard" style="margin-top:14px"><h4>راجع دي</h4>';
-    if(!wk.length)h+='<p style="font-size:12.5px;color:var(--dim2)">مفيش حاجة غلط لحد دلوقتي — أول ما تغلط في سؤال، الشابتر هيظهر هنا.</p>';
+    h+='<div class="scard" style="margin-top:14px"><h4>'+T("راجع دي","Review these")+'</h4>';
+    if(!wk.length)h+='<p style="font-size:12.5px;color:var(--dim2)">'+T("مفيش حاجة غلط لحد دلوقتي — أول ما تغلط في سؤال، الشابتر هيظهر هنا.","Nothing wrong so far. The first question you miss puts its chapter here.")+'</p>';
     else{h+='<ul class="weaklist">';wk.sort(function(a,b){return w[b]-w[a]}).forEach(function(k){
-      h+='<li data-tab="'+k+'"><span>'+chName(k)+'</span><b style="margin-inline-start:auto">'+w[k]+' غلط</b></li>'});
+      h+='<li data-tab="'+k+'"><span>'+chName(k)+'</span><b style="margin-inline-start:auto">'+w[k]+T(" غلط"," wrong")+'</b></li>'});
       h+='</ul>'}
     h+='</div>';
     hp.innerHTML=h;
@@ -6927,9 +6932,12 @@ function renderHintBalance(){
   for(var j=0;j<rows.length;j++)rows[j].classList.toggle("zero",n<=0);
 }
 function hintBalHtml(){
+  var ar=(typeof ML!=="undefined"&&ML==="ar");
   return '<div class="hintbal"><span class="hbico">'+(window.ICX?ICX.bulb:"")+'</span>'
-    +'<span>رصيد التلميحات: <b data-hbnum>'+hintCredits()+'</b></span>'
-    +'<span class="hbrule">كل سؤال تجاوبه صح أول مرة = رصيد تلميح واحد، وتصرفه على تلميح في سؤال تاني — والتلميح عمره ما بيقول الإجابة.</span></div>';
+    +'<span>'+(ar?"رصيد التلميحات: ":"Hint credits: ")+'<b data-hbnum>'+hintCredits()+'</b></span>'
+    +'<span class="hbrule">'+(ar
+      ? "كل سؤال تجاوبه صح أول مرة = رصيد تلميح واحد، وتصرفه على تلميح في سؤال تاني — والتلميح عمره ما بيقول الإجابة."
+      : "One right answer on the first try earns one hint credit, and you spend it on a hint for another question. A hint never gives the answer away.")+'</span></div>';
 }
 function addHintBalance(){
   var hosts=document.querySelectorAll("#panel-quiz .scorebar");
@@ -7089,7 +7097,7 @@ function addPrintBtns(){
       var panel=h.closest(".panel");if(!panel||panel.id.indexOf("panel-ch")!==0)return;
       var b=document.createElement("button");
       b.className="btn chprint";b.type="button";b.style.marginTop="10px";
-      b.innerHTML=(window.ICX?ICX.print:"")+" اطبع الشابتر ده";
+      b.innerHTML=(window.ICX?ICX.print:"")+" "+((typeof ML!=="undefined"&&ML==="ar")?"اطبع الشابتر ده":"Print this chapter");
       b.addEventListener("click",function(ev){ev.preventDefault();printOne(panel)});
       h.appendChild(b);
     })(heads[i]);
@@ -7493,7 +7501,7 @@ function panelPrints(){
     if(panel.id.indexOf("panel-ch")===0)return;
     var b=document.createElement("button");
     b.className="btn chprint";b.type="button";b.style.marginTop="10px";
-    b.innerHTML=(window.ICX?ICX.print:"")+" اطبع الصفحة دي";
+    b.innerHTML=(window.ICX?ICX.print:"")+" "+((typeof ML!=="undefined"&&ML==="ar")?"اطبع الصفحة دي":"Print this page");
     b.addEventListener("click",function(e){e.preventDefault();if(window.printOne)window.printOne(panel)});
     h.appendChild(b);
   });
@@ -7509,9 +7517,9 @@ function renderHome(){
   /* the plan card speaks the page language; both wordings say the same thing */
   var AR=(typeof ML!=="undefined"&&ML)?(ML==="ar"):(document.body.getAttribute("data-lang")!=="en");
   var rows= AR ? [
-    {ic:(window.ICX?ICX.book:""),t:"المحاضرات — Lectures",
+    {ic:(window.ICX?ICX.book:""),t:"المحاضرات",
      s:"ابدأ Chapter 4، اقرا الشرح بترتيب السلايدز، وبعد كل جزء اختبر نفسك في أسئلته. بعدها Chapter 12، وبعدها 13. متعديش شابتر قبل ما تختبر نفسك فيه.",go:"ch4"},
-    {ic:(window.ICX?ICX.grad:""),t:"ورقة الدكتور — Exam ← Doctor's paper",
+    {ic:(window.ICX?ICX.grad:""),t:"ورقة الدكتور",
      s:"دي ورقة الفاينل بتاع السنة اللي فاتت، 23 سؤال. حلها كأنك في الامتحان، وبعد ما تخلص بص على الإجابة.",go:"final"},
     {ic:(window.ICX?ICX.target:""),t:"Mapping",
      s:"الأسئلة اللي بتتحل بالـ Mapping — 25% من الفاينل، وبتيجي في المقالي.",go:"mapping",
@@ -7519,9 +7527,9 @@ function renderHome(){
     {ic:(window.ICX?ICX.target:""),t:"Stack",
      s:"الأسئلة اللي بتتحل بالـ Stack — 25% من الفاينل، وبتيجي في المقالي.",go:"stack",
      acts:[{t:"Stack",go:"stack"}]},
-    {ic:(window.ICX?ICX.deck:""),t:"الاختياري — MCQ practice",
+    {ic:(window.ICX?ICX.deck:""),t:"الاختياري",
      s:"63 سؤال مقسمين على الشباتر، والسبب بعد كل إجابة.",go:"quiz"},
-    {ic:(window.ICX?ICX.print:""),t:"قبل الامتحان — Formulas & Rules",
+    {ic:(window.ICX?ICX.print:""),t:"القوانين والقواعد قبل الامتحان",
      s:"ومعاهم Quick rules و Flashcards للمراجعة السريعة.",go:"laws"}
   ] : [
     {ic:(window.ICX?ICX.book:""),t:"Lectures",
@@ -10555,9 +10563,9 @@ function gateEl(){
     +'<div class="fbwrap">'
     +'<aside class="fbhero">'
       +'<div class="fbherobadge">S P H I N X<span>UNIVERSITY</span></div>'
-      +'<h1 class="fbherot">Computer Organization<br>and Architecture</h1>'
-      +'<p class="fbheros">Dr. Islam Alkabbany &middot; Final revision</p>'
-      +'<ul class="fbherof">'
+      +'<h1 class="fbherot" data-fbhero="t">Computer Organization<br>and Architecture</h1>'
+      +'<p class="fbheros" data-fbhero="s">Dr. Islam Alkabbany &middot; Final revision</p>'
+      +'<ul class="fbherof" data-fbhero="f">'
         +'<li><b>63</b> questions with worked answers</li>'
         +'<li><b>Mapping</b> and <b>Stack</b> formulas, side by side</li>'
         +'<li>Progress, streak and badges saved to your account</li>'
@@ -10658,6 +10666,15 @@ function paintGateLang(){
   set("[data-fbglab]", ar?"سجّل الدخول بحساب جوجل":"Sign in with Google");
   set("[data-fbghint]", ar?"ضغطة واحدة بحساب جوجل بتاعك — من غير باسورد تفتكره.":"One tap with your Google account — no password to remember.");
   var m=document.getElementById("fbMode"); if(m) m.setAttribute("dir", ar?"rtl":"ltr");
+  /* the panel beside the card speaks the page language as well */
+  try{
+    var ht=document.querySelector('[data-fbhero="t"]'), hs=document.querySelector('[data-fbhero="s"]'), hf=document.querySelector('[data-fbhero="f"]');
+    if(ht) ht.innerHTML = ar ? "تنظيم وحوسبة<br>الحاسب" : "Computer Organization<br>and Architecture";
+    if(hs) hs.innerHTML = ar ? "د. إسلام القباني &middot; مراجعة الفاينل" : "Dr. Islam Alkabbany &middot; Final revision";
+    if(hf) hf.innerHTML = ar
+      ? '<li><b>63</b> سؤال محلول</li><li>قوانين <b>Mapping</b> و<b>Stack</b> جنب بعض</li><li>تقدمك وسلسلتك وشاراتك محفوظة على حسابك</li>'
+      : '<li><b>63</b> questions with worked answers</li><li><b>Mapping</b> and <b>Stack</b> formulas, side by side</li><li>Progress, streak and badges saved to your account</li>';
+  }catch(e){}
   var gb=document.getElementById("fbGoogle"); if(gb) gb.setAttribute("dir", ar?"rtl":"ltr");
   var h=document.querySelector("[data-fbghint]"); if(h) h.setAttribute("dir", ar?"rtl":"ltr");
   /* the email side speaks the same language */
@@ -13575,7 +13592,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1612";
+    var BUILD_ID="2027-01-01.1615";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
