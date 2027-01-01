@@ -5353,6 +5353,7 @@ function langApply(lang){
   paintLangBtn();
   try{ if(window.paintSwitches) paintSwitches(); }catch(e){}
   try{ if(window.paintAdminMsgHints) window.paintAdminMsgHints(); }catch(e){}
+  try{ if(window.__paintAvimgs) window.__paintAvimgs(); }catch(e){}
   /* his photo is painted again on every switch: it is never left as a circle */
   try{ if(window.applyAvatar) window.applyAvatar(); }catch(e){}
   try{ if(window.renderNotifs) renderNotifs(); }catch(e){}
@@ -11186,6 +11187,7 @@ function hydrate(prof,uid){
 function softRefresh(){
   try{ if(window.applyUser) applyUser(); }catch(e){}
   try{ if(window.applyAvatar) applyAvatar(); }catch(e){}
+  try{ if(window.__paintAvimgs) window.__paintAvimgs(); }catch(e){}
   try{ if(window.paintIdentity) paintIdentity(); }catch(e){}
   try{ if(window.updateProgress) updateProgress(); }catch(e){}
   try{ if(window.updateScores) updateScores(); }catch(e){}
@@ -11574,6 +11576,23 @@ function oavHtml(px,extra){
     +OAV_CK+'</span>';
 }
 window.oavHtml=oavHtml;
+/* every round avatar in the page is his photo, from the same constant the
+   framed one uses: never a blank circle and never an initial */
+function paintAvimgs(){
+  try{
+    var src=(typeof OWNER_PHOTO==="string"&&OWNER_PHOTO)?OWNER_PHOTO:((window.OWNER_PHOTO)||"");
+    if(!src) return 0;
+    var els=document.querySelectorAll(".avimg"), n=0;
+    for(var i=0;i<els.length;i++){
+      var e=els[i], cur=e.getAttribute("src")||"";
+      if(!cur||/^data:image\/gif/i.test(cur)){ e.src=src; n++; }
+      try{ e.style.objectFit="cover"; }catch(_){}
+    }
+    return n;
+  }catch(e){ return 0; }
+}
+window.__paintAvimgs=paintAvimgs;
+try{ setTimeout(paintAvimgs,600); setTimeout(paintAvimgs,1600); setTimeout(paintAvimgs,3000); }catch(e){}
 /* a surface that already owns its box (a table cell, a message card) asks for
    the component at 100% of that box instead of a fixed size */
 function oavFill(extra){
@@ -13603,7 +13622,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1618";
+    var BUILD_ID="2027-01-01.1619";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
