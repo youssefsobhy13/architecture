@@ -5741,7 +5741,7 @@ function loadNotifs(){
   NOTIFS=SEED.slice();
   try{
     var g=welcGreet();
-    try{ NT.seed1=[g.te,g.be]; }catch(e){}
+    try{ NT.seed1=[g.t,g.b]; }catch(e){}   /* his message stays Arabic in both modes */
     for(var i=0;i<NOTIFS.length;i++){ if(NOTIFS[i].id==="seed1"){ NOTIFS[i].title=g.t; NOTIFS[i].body=g.b; } }
   }catch(e){}
   try{
@@ -11097,7 +11097,18 @@ async function doFinishGoogle(){
     lss(USER_KEY,{name:name,id:full,g:g,uid:currentUser.uid,email:currentUser.email||""});
     try{ if(window.vlSendVisit) window.vlSendVisit(name,full,g,currentUser.email||""); }catch(e){}
     try{ sessionStorage.setItem(HYDRATED,currentUser.uid); }catch(e){}
-    setTimeout(function(){ location.reload(); },1200);
+    /* no reload after saving: the page takes the values it just wrote */
+    try{
+      if(window.profile){ window.profile.name=name; window.profile.id=full; window.profile.gender=(g==="m"?"ذكر":"أنثى"); }
+      try{ if(window.applyUser) window.applyUser(); }catch(e){}
+      try{ if(window.paintIdentity) window.paintIdentity(); }catch(e){}
+      try{ if(window.updateProgress) window.updateProgress(); }catch(e){}
+      try{ if(window.renderMyProgress) window.renderMyProgress(); }catch(e){}
+      try{ var pane=document.getElementById("fbFinish"); if(pane) pane.classList.remove("on"); }catch(e){}
+      try{ document.body.classList.remove("fbfinishpage"); }catch(e){}
+      try{ if(window.showGate) window.showGate(); }catch(e){}
+    }catch(e){}
+    setTimeout(function(){ try{ if(window.applyUser) window.applyUser(); if(window.renderNotifs) window.renderNotifs(); }catch(e){} },300);
   }catch(e){ err("Could not save your details. Try again."); }
   finally{ $("fbFinishGo").disabled=false; }
 }
@@ -11439,7 +11450,7 @@ function softRefresh(){
        if(a&&a.classList.contains("on")&&window.renderAdmin) renderAdmin(); }catch(e){}
   /* the language pass rewrites the whole shell, so it only runs when the
      language actually changed. A snapshot must never repaint the page. */
-  try{ if(window.ML&&window.__langDone!==window.ML&&window.langApply) window.langApply(window.ML); }catch(e){}
+  try{ if(!(window.__busyEditing&&window.__busyEditing())&&window.ML&&window.__langDone!==window.ML&&window.langApply) window.langApply(window.ML); }catch(e){}
 }
 
 /* one live layer. Every snapshot funnels here: the surfaces that read stored
@@ -11452,7 +11463,10 @@ function liveRepaint(kind){
     var act=document.querySelector(".panel.active"), actId=act?act.id:"";
     try{ if(window.softRefresh) softRefresh(); }catch(e){}
     try{ if(document.getElementById("fbadmin")&&document.getElementById("fbadmin").classList.contains("on")){
-      if(window.renderAdmin) renderAdmin(); if(window.refreshDetail) refreshDetail(); } }catch(e){}
+      /* an open edit owns the panel: no re-render, no lost cursor, no lost text */
+      if(!(window.__busyEditing&&window.__busyEditing())){
+        if(window.renderAdmin) renderAdmin(); if(window.refreshDetail) refreshDetail();
+      } } }catch(e){}
     if((window.pageYOffset||0)!==sy||(window.pageXOffset||0)!==sx){ try{ window.scrollTo(sx,sy); }catch(e){} }
     var nowAct=document.querySelector(".panel.active");
     if(actId&&nowAct&&nowAct.id!==actId){ try{ if(window.setTab) window.setTab(actId.replace(/^panel-/,"")); }catch(e){} }
@@ -13989,8 +14003,25 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2170";
+    var BUILD_ID="2027-01-01.2200";
     window.BUILD_ID=BUILD_ID;
+    /* ---------- nobody may reload or repaint over his typing ----------
+       While a field has focus, or an edit row is open, the page does not
+       reload, does not re-render that form and does not drop what he typed. */
+    function busyEditing(){
+      try{
+        var a=document.activeElement;
+        if(a){
+          var tg=(a.tagName||"").toUpperCase();
+          if(tg==="INPUT"||tg==="TEXTAREA"||tg==="SELECT") return true;
+          if(a.isContentEditable) return true;
+        }
+        if(document.querySelector("#fbadmin .fbaedit, #fbadmin [data-editing='1'], .fbaedit.on, #fbEditRow")) return true;
+        if(window.__editOpen) return true;
+      }catch(e){}
+      return false;
+    }
+    window.__busyEditing=busyEditing;
     /* ---------- never show him an older build than the server has ----------
        His phone can keep serving a page the service worker saved before a
        publish. Once per session this reads the deployed page's own stamp and,
@@ -14001,6 +14032,7 @@ body[data-lang="ar"] .bsub-en{display:none}
       try{
         if(!/^https?:$/.test(location.protocol)) return;
         if(!navigator.onLine) return;
+        if(busyEditing()) return;   /* never interrupt an open edit */
         try{ if(sessionStorage.getItem("csa_build_checked")) return; sessionStorage.setItem("csa_build_checked","1"); }catch(e){}
         var seen=null;
         try{ seen=sessionStorage.getItem("csa_build_reloaded"); }catch(e){}
@@ -14023,6 +14055,7 @@ body[data-lang="ar"] .bsub-en{display:none}
             var act=document.querySelector(".panel.active");
             if(act&&act.id) sessionStorage.setItem("csa_keep_tab",act.id.replace(/^panel-/,""));
           }catch(e){}
+          if(busyEditing()) return;   /* he started typing while we were checking */
           try{ location.replace(location.pathname+"?v="+encodeURIComponent(live)); }catch(e){}
         }).catch(function(){});
       }catch(e){}
@@ -14814,11 +14847,23 @@ body.light .ptwrap>table th:first-child,body.light .ptwrap>table td:first-child{
   if(!('serviceWorker' in navigator)) return;
   var done=false;
   try{ if(sessionStorage.getItem('sw_reloaded')==='1') done=true; }catch(e){}
-  navigator.serviceWorker.addEventListener('controllerchange',function(){
-    if(done) return;
+  /* a new worker taking control used to reload the page at once, which is what
+     wiped his edits while he was typing. It now waits until he is not typing
+     and no edit is open, and only then reloads - once. */
+  function busy(){ try{ return !!(window.__busyEditing&&window.__busyEditing()); }catch(e){ return false; } }
+  function go(){
+    if(busy()){ setTimeout(go,1200); return; }
     done=true;
     try{ sessionStorage.setItem('sw_reloaded','1'); }catch(e){}
+    /* he goes back to the page he was on */
+    try{ var act=document.querySelector('.panel.active');
+         if(act&&act.id) sessionStorage.setItem('csa_keep_tab',act.id.replace(/^panel-/,'')); }catch(e){}
     location.reload();
+  }
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(done) return;
+    if(busy()){ window.__swWaiting=1; setTimeout(go,1500); return; }
+    go();
   });
 })();
 </script>
