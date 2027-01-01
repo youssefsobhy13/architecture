@@ -259,7 +259,9 @@ html:not(.js) .toolbar{display:none}
   border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--dim);transition:.2s}
 .chip:hover{color:var(--txt);border-color:var(--ac);transform:translateY(-1px)}
 .block{margin-bottom:26px}
-.bhead{display:flex;align-items:center;gap:10px;margin:0 0 12px}
+.bhead{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.bhead h3{min-width:0;flex:1 1 auto}
+.bhead .rc{flex:0 0 auto;white-space:nowrap}
 .bhead h3{font-size:16.5px;font-weight:800;letter-spacing:-.1px}
 .bhead .ric{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;font-size:13px;
   background:linear-gradient(140deg,var(--ac),rgba(255,255,255,.14));color:#04121a;font-weight:900;flex:none}
@@ -13622,7 +13624,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1621";
+    var BUILD_ID="2027-01-01.1622";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
