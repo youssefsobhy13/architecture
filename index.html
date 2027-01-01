@@ -9654,7 +9654,7 @@ function gateEl(){
     +'<div class="fbpane" data-fbpane="create">'
       +'<label>Name<input id="fbName" type="text" autocomplete="name" placeholder="Your name"><small class="fbferr" id="fbErrName"></small></label>'
       +'<label>ID<div class="fbidrow"><span class="fbprefix">42510</span><input id="fbId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div><small class="fbferr" id="fbErrId"></small></label>'
-      +'<label>Gender<div class="fbseg" id="fbGender"><button type="button" data-g="m">ذكر</button><button type="button" data-g="f">أنثى</button></div><small class="fbferr" id="fbErrGender"></small></label>'
+      +'<label>Gender<div class="fbseg" id="fbGender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button></div><small class="fbferr" id="fbErrGender"></small></label>'
       +'<label>Email<input id="fbEmail" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com"><small class="fbferr" id="fbErrEmail"></small></label>'
       +'<label>Password<input id="fbPass" type="password" autocomplete="new-password" dir="ltr" placeholder="At least 6 characters"><small class="fbferr" id="fbErrPass"></small></label>'
       +'<button type="button" class="fbbtn" id="fbCreateGo" disabled>Create account</button>'
@@ -9665,7 +9665,7 @@ function gateEl(){
       +'<label>Name<input id="fbFName" type="text" dir="ltr" placeholder="Your name"><small class="fbferr" id="fbErrFName"></small></label>'
       +'<label>Email<input id="fbFEmail" type="email" readonly dir="ltr"><small class="fbferr" id="fbErrFEmail"></small></label>'
       +'<label>ID<div class="fbidrow"><span class="fbprefix">42510</span><input id="fbFId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div><small class="fbferr" id="fbErrFId"></small></label>'
-      +'<label>Gender<div class="fbseg" id="fbFGender"><button type="button" data-g="m">ذكر</button><button type="button" data-g="f">أنثى</button></div><small class="fbferr" id="fbErrFGender"></small></label>'
+      +'<label>Gender<div class="fbseg" id="fbFGender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button></div><small class="fbferr" id="fbErrFGender"></small></label>'
       +'<button type="button" class="fbbtn" id="fbFinishGo" disabled>Finish</button>'
     +'</div>'
     +'<p class="fberr" id="fbErr"></p>'
@@ -9761,7 +9761,7 @@ async function doCreate(){
   var bad=false;
   if(!okName(name)){ setErr("fbErrName","Write your full name — at least two letters."); bad=true; }
   if(!okId(tail)){ setErr("fbErrId","Type exactly the last 3 digits of your student ID."); bad=true; }
-  if(!g){ setErr("fbErrGender","Pick ذكر or أنثى."); bad=true; }
+  if(!g){ setErr("fbErrGender","Pick Male or Female."); bad=true; }
   if(!okEmail(em)){ setErr("fbErrEmail","Write a valid email, like name@example.com."); bad=true; }
   if(!okPass(pw)){ setErr("fbErrPass","Password needs at least 6 characters."); bad=true; }
   if(bad){ err(""); return; }
@@ -9813,7 +9813,7 @@ async function doFinishGoogle(){
   var bad=false;
   if(!okName(name)){ setErr("fbErrFName","Write your full name — at least two letters."); bad=true; }
   if(!okId(tail)){ setErr("fbErrFId","Type exactly the last 3 digits of your student ID."); bad=true; }
-  if(!g){ setErr("fbErrFGender","Pick ذكر or أنثى."); bad=true; }
+  if(!g){ setErr("fbErrFGender","Pick Male or Female."); bad=true; }
   if(bad){ err(""); return; }
   var full="42510"+tail;
   $("fbFinishGo").disabled=true;
@@ -10364,7 +10364,7 @@ function openAccount(){
   }
   $("fbaName").textContent=u.name||pr.name||"—";
   $("fbaId").textContent=u.id||pr.id||"—";
-  $("fbaGender").textContent=(pr.gender||((u.g==="f")?"أنثى":"ذكر"))||"—";
+  $("fbaGender").textContent=genderLabel(pr.gender||((u.g==="f")?"أنثى":"ذكر"));
   $("fbaEmail").textContent=(currentUser&&currentUser.email)||pr.email||"—";
   var st=$("fbaStats");
   st.innerHTML='<div class="fbastat"><b>'+p.xp+'</b><span>XP</span></div>'
@@ -10428,6 +10428,20 @@ function handleAvatarFile(ev){
 
 /* ---------- admin control panel ---------- */
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c];}); }
+/* a stored value shown in the language of the page, never raw */
+/* the platform's own language. The interface is English, so a stored value is
+   shown in English; this is the single switch to flip if the whole interface is
+   ever translated. (The document's lang attribute is Arabic for the Arabic
+   explanation text, so it cannot be used for this.) */
+function pageIsArabic(){ return false; }
+function genderLabel(g){
+  var ar=pageIsArabic();
+  var v=String(g==null?"":g).trim();
+  if(v==="أنثى"||v==="female"||v==="Female") return ar?"أنثى":"Female";
+  if(v==="ذكر"||v==="male"||v==="Male") return ar?"ذكر":"Male";
+  return v||"—";
+}
+window.FB__genderLabel=genderLabel;
 let adminRows=[], adminSort={key:"name",dir:1}, adminQ="", adminFilter="all", adminSel=null, adminUnsub=null;
 
 function adminButton(){
@@ -10660,7 +10674,7 @@ function openDetail(uid){
       +'<div class="fbadgrid">'
         +'<div><span>Name</span><b>'+esc(r.name||"—")+'</b></div>'
         +'<div><span>ID</span><b>'+esc(r.id||"—")+'</b></div>'
-        +'<div><span>Gender</span><b>'+esc(r.gender||"—")+'</b></div>'
+        +'<div><span>Gender</span><b>'+esc(genderLabel(r.gender))+'</b></div>'
         +'<div><span>Email</span><b>'+esc(r.email||"—")+'</b></div>'
         +'<div><span>Status</span><b>'+esc(r.status)+'</b></div>'
         +'<div><span>Last seen</span><b>'+esc(fmtWhen(r.last))+'</b></div>'
