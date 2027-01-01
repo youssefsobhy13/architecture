@@ -12108,22 +12108,51 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
 
 <script id="no-auto-nav">
 /* Nothing the app does on its own may change the page he is on.
-   A page change is allowed only when a tap or key press happened a moment
-   before it; a background save, a snapshot or a timer cannot move him. */
+   A page change is allowed when he tapped a navigation control a moment
+   before it; a background save, a snapshot or a timer cannot move him.
+   The tap records an intent, so a drawer that closes first and navigates a
+   moment later still counts as his tap. */
 (function(){
   try{
-    var lastAct=0;
+    var NAVSEL='[data-mtab],[data-tab],[data-goto],.mitem,.tab,.gitem,.pback,.hgo,a[href^="#"]';
+    var lastAct=0, navIntent=0;
+    function markNav(e){
+      var t=e.target&&e.target.closest?e.target.closest(NAVSEL):null;
+      if(t) navIntent=Date.now();
+    }
     ["pointerdown","mousedown","touchstart","click","keydown"].forEach(function(ev){
       document.addEventListener(ev,function(){ lastAct=Date.now(); },true);
     });
+    document.addEventListener("click",markNav,true);
+    document.addEventListener("pointerdown",markNav,true);
+
+    /* a navigation item that is added to the drawer after the drawer was wired
+       still works: the tap itself is the authority */
+    document.addEventListener("click",function(e){
+      var it=e.target&&e.target.closest?e.target.closest("#menuDrawer .mitem[data-mtab]"):null;
+      if(!it) return;
+      var id=it.getAttribute("data-mtab"); if(!id) return;
+      try{ if(typeof closeMenu==="function") closeMenu(); }catch(_){}
+      if(window.state&&window.state.tab===id) return;
+      window.__forceTab=1; navIntent=Date.now();
+      try{ if(window.setTab) window.setTab(id); }catch(_){}
+      window.__forceTab=0;
+    },false);
+
     function install(){
       var cur=window.setTab;
       if(!cur||cur.__navGuard) return;
       var g=function(id,scroll){
-        var now=Date.now(), curTab=(window.state||{}).tab;
-        if(window.__ready && id!==curTab && (now-lastAct)>1000 && !window.__forceTab){
-          try{ window.__blockedNavs=(window.__blockedNavs||0)+1; }catch(e){}
-          return;
+        var curTab=(window.state||{}).tab;
+        if(window.__ready && id!==curTab){
+          var byTap=(Date.now()-navIntent)<5000;
+          var fresh=(Date.now()-lastAct)<1200;
+          if(!byTap && !fresh && !window.__forceTab){
+            try{ window.__blockedNavs=(window.__blockedNavs||0)+1; }catch(e){}
+            return;
+          }
+          /* one tap authorises one page change, and it is used up here */
+          if(byTap) navIntent=0;
         }
         return cur(id,scroll);
       };
