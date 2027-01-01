@@ -2963,6 +2963,8 @@ body.light .mitem:hover{background:rgba(160,110,20,.1)}
 body.light .mitem .mic{background:rgba(160,110,20,.1);color:#8a5b00}
 body.light .mitem .mcnt{background:rgba(90,50,140,.09);color:#5b4b7a}
 body.light #menuDrawer .mfoot{color:#6b6480;border-top-color:rgba(90,50,140,.12)}
+#menuDrawer .mfoot .mbuild{display:block;margin-top:5px;font:700 10.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.1em;color:#f5c451;opacity:.85}
+body.light #menuDrawer .mfoot .mbuild{color:#8a5b00;opacity:.9}
 @media(max-width:640px){
   #menuBtn{padding:10px 14px;font-size:12px}
   #menuDrawer{width:min(320px,92vw)}
@@ -4310,6 +4312,10 @@ body.light .chead .metas,body.light .bhead .rc,body.light .xsec h4{color:#54637c
   table td[data-label]::before{content:attr(data-label);flex:0 0 auto;display:inline-block;font-size:10px;font-weight:800;letter-spacing:.05em;
     text-transform:uppercase;color:var(--dim2);margin:0;line-height:1.5}
   table td[data-span]::before{content:none}
+  /* belt and braces: even a stale label left on a cell from an earlier build
+     prints nothing inside a wrapped table */
+  body .ptwrap>table td::before,body .ptwrap>table th::before,
+  .ptwrap td::before,.ptwrap th::before{content:none!important;display:none!important}
   table td+td,table td+th,table th+td{border-top:1px dashed rgba(190,205,235,.13)!important}
   table td:empty{display:none!important}
   /* never let the stacked layout un-hide the answers before they are asked for */
@@ -8580,18 +8586,29 @@ window.__adminApply=function(changed,adminBadges){
       var ar=(window.ML==="ar");
       var moved=[];
       function dt(nowV,prevV){ if(prevV==null||isNaN(prevV)) return null; var d=Number(nowV)-Number(prevV); return d; }
+      /* a value that did not move prints nothing: a line reading "+0 XP · now
+         720" tells him an edit happened where nothing changed, and it is the
+         one thing he reads first. Only what really moved is named. */
       if(changed.xp!=null){ var dxp=dt(G.xp,PREV.xp);
-        moved.push(dxp==null?("XP "+G.xp):((dxp>=0?"+":"")+dxp+" XP · "+M("الآن","now")+" "+G.xp)); }
+        if(dxp===null) moved.push("XP "+G.xp);
+        else if(dxp!==0) moved.push((dxp>0?"+":"")+dxp+" XP · "+M("الآن","now")+" "+G.xp); }
       if(changed.level!=null){ var dlv=dt(levelOf(G.xp),PREV.xp!=null?levelOf(PREV.xp):null);
-        moved.push(dlv==null?(M("المستوى","Level")+" "+levelOf(G.xp)):((dlv>=0?"+":"")+dlv+" "+M("مستوى","level")+" · "+M("الآن","now")+" "+levelOf(G.xp))); }
-      if(changed.mins!=null){ var dhr=dt(((G.mins||0)/60).toFixed(1),PREV.mins!=null?((PREV.mins||0)/60).toFixed(1):null);
-        moved.push(dhr==null?((((G.mins||0)/60).toFixed(1))+" "+M("ساعة مذاكرة","hours studied")):((dhr>=0?"+":"")+dhr.toFixed(1)+" "+M("ساعة","hours")+" · "+M("الآن","now")+" "+((G.mins||0)/60).toFixed(1))); }
+        if(dlv===null) moved.push(M("المستوى","Level")+" "+levelOf(G.xp));
+        else if(dlv!==0) moved.push((dlv>0?"+":"")+dlv+" "+M("مستوى","level")+" · "+M("الآن","now")+" "+levelOf(G.xp)); }
+      if(changed.mins!=null){ var dmn=dt(G.mins||0,PREV.mins);
+        var hNow=((G.mins||0)/60).toFixed(1);
+        if(dmn===null) moved.push(hNow+" "+M("ساعة مذاكرة","hours studied"));
+        else if(dmn!==0) moved.push(((dmn>0?"+":"")+(dmn/60).toFixed(1))+" "+M("ساعة","hours")+" · "+M("الآن","now")+" "+hNow); }
       if(changed.credits!=null){ var dc=dt(G.credits==null?0:G.credits,PREV.credits==null?null:(PREV.credits||0));
-        moved.push(dc==null?((G.credits==null?0:G.credits)+" "+M("رصيد التلميحات","hint credits")):((dc>=0?"+":"")+dc+" "+M("تلميح","hints")+" · "+M("الآن","now")+" "+(G.credits==null?0:G.credits))); }
+        var cNow=(G.credits==null?0:G.credits);
+        if(dc===null) moved.push(cNow+" "+M("رصيد التلميحات","hint credits"));
+        else if(dc!==0) moved.push((dc>0?"+":"")+dc+" "+M("تلميح","hints")+" · "+M("الآن","now")+" "+cNow); }
       if(changed.streak!=null){ var ds=dt(G.streak||0,PREV.streak==null?null:(PREV.streak||0));
-        moved.push(ds==null?((G.streak||0)+" "+M("يوم متتابع","day streak")):((ds>=0?"+":"")+ds+" "+M("يوم","days")+" · "+M("الآن","now")+" "+(G.streak||0))); }
+        if(ds===null) moved.push((G.streak||0)+" "+M("يوم متتابع","day streak"));
+        else if(ds!==0) moved.push((ds>0?"+":"")+ds+" "+M("يوم","days")+" · "+M("الآن","now")+" "+(G.streak||0)); }
       if(changed.questions!=null){ var dq=dt(Number(changed.questions),PREV.questions==null?null:Number(PREV.questions));
-        moved.push(dq==null?(Number(changed.questions)+" "+M("سؤال","questions")):((dq>=0?"+":"")+dq+" "+M("سؤال","questions")+" · "+M("الآن","now")+" "+Number(changed.questions))); }
+        if(dq===null) moved.push(Number(changed.questions)+" "+M("سؤال","questions"));
+        else if(dq!==0) moved.push((dq>0?"+":"")+dq+" "+M("سؤال","questions")+" · "+M("الآن","now")+" "+Number(changed.questions)); }
       /* the card names only what the admin actually touched, including the
          fields that are not numbers, and says when something was taken away */
       if(changed.name!=null) moved.push(M("الاسم","Name")+": "+(G.name||""));
@@ -9127,6 +9144,12 @@ window.REC={tabs:function(){return R.tabs},last:function(){return R.last},apply:
     for(var t=0;t<tabs.length;t++){
       var tb=tabs[t];
       if(tb.getAttribute('data-mlab')==='1') continue;
+      /* a table inside .ptwrap is a real table at every width: it keeps its
+         header row and its columns, so it must never get the stacked-phone
+         labels. Those labels are what printed "STEP" and "YOUR ANSWER" above
+         the cells and made a whole table look broken. */
+      if(tb.closest&&tb.closest('.ptwrap')) continue;
+      if(tb.parentNode&&tb.parentNode.classList&&tb.parentNode.classList.contains('ptwrap')) continue;
       var head=tb.querySelector('thead'), labels=[];
       if(head){
         var rows=head.querySelectorAll('tr');
@@ -11337,14 +11360,19 @@ function admEditSave(o){
   }catch(e){}
 }
 function admEditUid(){ try{ var c=(window.FB&&window.FB.current)?window.FB.current():null; return (c&&c.uid)||"local"; }catch(e){ return "local"; } }
+function whoEdited(){
+  try{ if(typeof OWNER_NAME==="string"&&OWNER_NAME) return OWNER_NAME; }catch(e){}
+  try{ if(typeof instructorName==="function"){ var n=instructorName(); if(n) return n; } }catch(e){}
+  return "Youssef Sobhy";
+}
 function admEditPopup(lines,sig,ar){
   var arp=(ar!=null)?!!ar:(window.ML==="ar");
   var C=window.__celebrate||window.celebrate;
   if(!C) return;
   var star=(window.IC&&window.IC.star)||"";
-  C(star,arp?"تم التعديل بواسطة الأدمن":"Edited by the admin","","OK",null);   /* his own word for the button, in both languages */
+  C(star,whoEdited(),"","OK",null);   /* his own word for the button, in both languages */
   var cel=document.getElementById("celebrate"); if(!cel) return;
-  var h3=cel.querySelector("h3"); if(h3) h3.textContent=arp?"تم التعديل بواسطة الأدمن":"Edited by the admin";
+  var h3=cel.querySelector("h3"); if(h3) h3.textContent=whoEdited();
   var cx=cel.querySelector(".celx");
   if(cx){
     var xpNow=null;
@@ -11364,7 +11392,7 @@ function admEditPopup(lines,sig,ar){
   }
   try{
     window.__pushNotif({id:"adm-"+String(sig).replace(/[^A-Za-z0-9]/g,"").slice(0,60),
-      title:arp?"تم التعديل بواسطة الأدمن":"Edited by the admin",
+      title:whoEdited(),
       body:(lines||[]).join(" · "), ts:Date.now(), admin:true,
       from:"Youssef Sobhy", photo:(typeof OWNER_PHOTO==="string"?OWNER_PHOTO:"")});
   }catch(e){}
@@ -13795,12 +13823,58 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2046";
+    var BUILD_ID="2027-01-01.2050";
     window.BUILD_ID=BUILD_ID;
+    /* ---------- never show him an older build than the server has ----------
+       His phone can keep serving a page the service worker saved before a
+       publish. Once per session this reads the deployed page's own stamp and,
+       if it is a different build, reloads once onto it. Two guards stop it
+       from ever looping: the check runs once per session, and a build that
+       already caused a reload never causes a second one. */
+    (function buildFreshGuard(){
+      try{
+        if(!/^https?:$/.test(location.protocol)) return;
+        if(!navigator.onLine) return;
+        try{ if(sessionStorage.getItem("csa_build_checked")) return; sessionStorage.setItem("csa_build_checked","1"); }catch(e){}
+        var seen=null;
+        try{ seen=sessionStorage.getItem("csa_build_reloaded"); }catch(e){}
+        if(seen&&seen===BUILD_ID) return;
+        var u=location.pathname+"?fresh="+Date.now();
+        var stop=setTimeout(function(){ window.__buildGuardOff=1; },12000);
+        fetch(u,{cache:"no-store",credentials:"same-origin"}).then(function(r){
+          return r&&r.ok?r.text():"";
+        }).then(function(txt){
+          clearTimeout(stop);
+          if(window.__buildGuardOff||!txt) return;
+          var m=/var\s+BUILD_ID\s*=\s*"([^"]+)"/.exec(txt);
+          if(!m) return;
+          var live=m[1];
+          if(!live||live===BUILD_ID) return;
+          try{ if(sessionStorage.getItem("csa_build_reloaded")===live) return;
+               sessionStorage.setItem("csa_build_reloaded",live); }catch(e){}
+          /* he comes back to the same page, not to the home page */
+          try{
+            var act=document.querySelector(".panel.active");
+            if(act&&act.id) sessionStorage.setItem("csa_keep_tab",act.id.replace(/^panel-/,""));
+          }catch(e){}
+          try{ location.replace(location.pathname+"?v="+encodeURIComponent(live)); }catch(e){}
+        }).catch(function(){});
+      }catch(e){}
+    })();
     function paintBuild(){
       try{
         var v=document.getElementById("setBuildV"); if(v) v.textContent=BUILD_ID;
-        var mf=document.querySelector("#menuDrawer .mfoot span"); if(mf) mf.textContent="3 lectures \u00b7 63 questions \u00b7 build "+BUILD_ID;
+        var BN=String(BUILD_ID).split(".").pop();
+        var arP=(window.ML==="ar");
+        var mf=document.querySelector("#menuDrawer .mfoot");
+        if(mf){
+          var st=mf.querySelector("span");
+          if(st){ st.setAttribute("dir",arP?"rtl":"ltr"); st.textContent=arP?"3 محاضرات · 63 سؤال":"3 lectures · 63 questions"; }
+          var bd=document.getElementById("menuBuild");
+          if(!bd){ bd=document.createElement("span"); bd.id="menuBuild"; bd.className="mbuild"; mf.appendChild(bd); }
+          bd.setAttribute("dir",arP?"rtl":"ltr");
+          bd.textContent=arP?("النسخة "+BN):("Build "+BN);
+        }
         var sf=document.querySelector("footer.sitefoot .wholine");
         if(sf&&!document.getElementById("buildLine")){
           var d=document.createElement("div"); d.id="buildLine"; d.className="wholine buildline"; d.dir="ltr";
@@ -13811,6 +13885,11 @@ body[data-lang="ar"] .bsub-en{display:none}
       }catch(e){}
     }
     paintBuild(); setTimeout(paintBuild,600); setTimeout(paintBuild,2200); setTimeout(paintBuild,5000);
+    /* the stamp is text in the page's own language, so it follows the switch */
+    try{
+      new MutationObserver(function(){ paintBuild(); })
+        .observe(document.documentElement,{attributes:true,attributeFilter:["lang"]});
+    }catch(e){}
 
     /* a reload caused by a new build puts him back on the page he was on */
     try{
@@ -14490,6 +14569,33 @@ main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
 body.light .ptwrap th:first-child,body.light .ptwrap td:first-child{background:#fff}
 .ptwrap, .ptwrap *{transform:none!important;scale:1!important}
 @media print{.ptwrap{overflow:visible}}
+</style>
+<style id="ptwrap-nested">
+/* A table that sits inside a wrapper inside .ptwrap is still a table on a
+   phone: same header row, same columns, first column held. Only the tables
+   that are a direct child of .ptwrap were covered before, so the ones wrapped
+   in .tblwrap still collapsed into blocks. */
+.ptwrap .tblwrap{overflow:visible!important;padding:0!important;border:0!important;background:none!important;
+  box-shadow:none!important;border-radius:0!important;max-width:100%!important}
+.ptwrap table{display:table!important;width:100%!important;min-width:max-content!important;
+  border-collapse:collapse!important;table-layout:auto!important;margin:0!important}
+.ptwrap table thead{display:table-header-group!important}
+.ptwrap table tbody{display:table-row-group!important}
+.ptwrap table tr{display:table-row!important;border:0!important;border-radius:0!important;padding:0!important;
+  margin:0!important;background:none!important}
+.ptwrap table th,.ptwrap table td{display:table-cell!important;width:auto!important;white-space:normal!important;
+  border:1px solid rgba(255,255,255,.10)!important;padding:8px 10px!important;text-align:start!important}
+.ptwrap table th:first-child,.ptwrap table td:first-child{position:sticky!important;inset-inline-start:0!important;
+  z-index:2!important;background:#0b1220!important}
+body.light .ptwrap table th:first-child,body.light .ptwrap table td:first-child{background:#fff!important}
+/* the answers stay hidden until they are asked for - the rule above must never
+   be the thing that reveals them */
+.ptwrap table td.pans,.ptwrap table th.pans,.ptwrap table td.qans{display:none!important}
+.ptwrap table tr.shown td.pans,.ptwrap table tr.shown th.pans,
+.ptwrap .etrain.shown table td.pans,.ptwrap .etrain.shown table th.pans,
+.ptwrap .qcard.done-ok table td.pans,.ptwrap .qcard.done-bad table td.pans,
+.ptwrap .qcard.done-ok table th.pans,.ptwrap .qcard.done-bad table th.pans{display:table-cell!important}
+@media print{.ptwrap .tblwrap{overflow:visible!important}}
 </style>
 <style id="ptwrap-strict">
 /* these come after the old phone rules and win on !important: a wrapped
