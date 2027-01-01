@@ -8563,6 +8563,13 @@ window.__adminApply=function(changed,adminBadges){
       if(changed.credits!=null) moved.push((G.credits==null?0:G.credits)+" "+M("رصيد التلميحات","hint credits"));
       if(changed.streak!=null) moved.push((G.streak||0)+" "+M("يوم متتابع","day streak"));
       if(changed.questions!=null) moved.push(Number(changed.questions)+" "+M("سؤال","questions"));
+      /* the card names only what the admin actually touched, including the
+         fields that are not numbers, and says when something was taken away */
+      if(changed.name!=null) moved.push(M("الاسم","Name")+": "+(G.name||""));
+      if(changed.id!=null) moved.push(M("الرقم","ID")+": "+(G.id||""));
+      if(changed.status!=null) moved.push(M("الحالة","Status")+": "+(String(G.status||"")==="blocked"?M("موقوف","blocked"):M("نشط","active")));
+      if(changed.perms!=null) moved.push(M("الصلاحيات","Permissions")+": "+M("اتغيرت","updated"));
+      if(changed.progress!=null||changed.reset===true) moved.push(M("التقدم","Progress")+": "+M("اتصفّر","reset"));
       if(won.length||moved.length){
         var ENB={lvl5:"Level 5 achievement",study60:"1 hour studied",study300:"5 hours studied"};
         var lines=[];
@@ -10775,27 +10782,45 @@ function blockedScreen(msg){
     b=mk("div","fbblocked"); b.id="fbblocked";
     /* nothing actionable: no sign out, no way to the sign-in page, no second
        account from here. The block message and nothing else. */
-    b.innerHTML='<div class="fbbcard">'
-      +'<div class="fbbmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.2v.2"></path></svg></div>'
-      +'<div class="fbbt"></div>'
-      +'<p class="fbbm"></p>'
-      +'<div class="fbbnote" hidden><span class="fbbnlab"></span><p class="fbbnbody"></p></div>'
-      +'<a class="fbbwa" href="#" target="_blank" rel="noopener"><span class="fbbwav"></span><span class="fbbwax"><b></b><small></small></span></a>'
-      +'</div>';
+    /* the block card is the same component as the admin-edit card: it is
+       cloned from it so the crown, the laurel, the gold ring and the tick can
+       never drift apart between the two */
+    var cel0=document.getElementById("celebrate");
+    var cardSrc=cel0?(cel0.querySelector(".celcard")||cel0.firstElementChild):null;
+    if(cardSrc){
+      var card=cardSrc.cloneNode(true);
+      var oldBtns=card.querySelector(".celbtns"); if(oldBtns) oldBtns.remove();
+      var oldX=card.querySelector(".celx"); if(oldX) oldX.remove();
+      var oldClose=card.querySelector(".celclose"); if(oldClose) oldClose.remove();
+      b.innerHTML=''; b.appendChild(card);
+    }
+    if(!b.firstElementChild){
+      b.innerHTML='<div class="fbbcard">'
+        +'<div class="fbbmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.2v.2"></path></svg></div>'
+        +'<div class="fbbt"></div>'
+        +'<p class="fbbm"></p>'
+        +'</div>';
+    }
     document.body.appendChild(b);
   }
   var ar0=(window.ML==="ar");
-  var head=b.querySelector(".fbbt"), body=b.querySelector(".fbbm");
-  if(head) head.textContent=ar0?"الحساب موقوف مؤقتًا":"Your account is paused";
-  if(body) body.textContent=msg||(ar0?"الحساب متوقف دلوقتي. كلّم الأونر لو فاكر إن ده غلط.":"Your account is paused right now. Message the Owner if you think this is a mistake.");
-  /* the reason the admin wrote when blocking, shown on this screen itself */
-  var box=b.querySelector(".fbbnote"), lab=b.querySelector(".fbbnlab"), nb=b.querySelector(".fbbnbody");
   var note="";
   try{ note=(window.profile&&profile.blockMsg)||""; }catch(e){}
-  if(box){ box.hidden=!note; }
-  if(lab) lab.textContent=ar0?"رسالة من الإدارة":"Message from the admin";
-  if(nb) nb.textContent=note||"";
+  var head=b.querySelector(".fbbt")||b.querySelector("h3");
+  var body=b.querySelector(".fbbm")||b.querySelector("p");
+  if(head) head.textContent=ar0?"الحساب موقوف مؤقتًا":"Your account is paused";
+  if(body) body.textContent=msg||(ar0?"الحساب متوقف دلوقتي. كلّم الأونر لو فاكر إن ده غلط.":"Your account is paused right now. Message the Owner if you think this is a mistake.");
+  var host=b.querySelector(".fbbcard")||b.querySelector(".celcard")||b.firstElementChild;
+  var box=b.querySelector(".fbbnote");
+  if(!box&&host){ box=document.createElement("div"); box.className="fbbnote"; box.hidden=true;
+    box.innerHTML='<span class="fbbnlab"></span><p class="fbbnbody"></p>'; host.appendChild(box); }
+  if(box){ box.hidden=!note;
+    var lab=box.querySelector(".fbbnlab"), nb=box.querySelector(".fbbnbody");
+    if(lab) lab.textContent=ar0?"رسالة من الإدارة":"Message from the admin";
+    if(nb) nb.textContent=note||""; }
   var wa=b.querySelector(".fbbwa");
+  if(!wa&&host){ wa=document.createElement("a"); wa.className="fbbwa"; wa.target="_blank"; wa.rel="noopener";
+    wa.innerHTML='<span class="fbbwav"></span><span class="fbbwax"><b></b><small></small></span>'; host.appendChild(wa); }
   if(wa){
     wa.href="https://wa.me/201066781530?text="+encodeURIComponent(ar0?"أهلاً، بكتبلك بخصوص حسابي على المنصة اللي اتقفل.":"Hello, I am writing about my account on the platform, which has been paused.");
     var av=wa.querySelector(".fbbwav");
@@ -13707,7 +13732,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1826";
+    var BUILD_ID="2027-01-01.1836";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
