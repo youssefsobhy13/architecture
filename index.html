@@ -91,6 +91,8 @@ body.light #neb i{opacity:.12}
 .topwrap{position:-webkit-sticky;position:sticky;top:0;z-index:60;background:#05070c;
   border-bottom:1px solid rgba(245,196,81,.18)}
 .topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 20px 10px;max-width:1500px;margin:0 auto}
+/* English: the menu sits at the left end of the bar, the way he had it. Arabic
+   already puts it there, so this rule only exists for the left-to-right page. */
 .brand{display:flex;align-items:center;gap:12px;min-width:0}
 .logo{width:50px;height:50px;border-radius:16px;flex:none;position:relative;overflow:hidden;
   background:radial-gradient(120% 120% at 30% 0%,#3a2160,#1a0d2e 62%,#120820);
@@ -2454,6 +2456,21 @@ p{hyphens:none}
 @media(max-width:520px){#snowfall{opacity:.45}}
 /* ============ 7. wide tables: hint + edge fade ============ */
 .tblwrap{position:relative}
+/* no table zooms on hover: the row under the cursor is highlighted and
+   nothing grows, shrinks or moves */
+.tblwrap,.tblwrap table,.tblwrap thead,.tblwrap tbody,.tblwrap tr,.tblwrap th,.tblwrap td{transform:none!important}
+.tblwrap:hover,.tblwrap table:hover,.tblwrap tr:hover,.tblwrap td:hover{transform:none!important}
+.tblwrap tbody tr:hover>td{background:rgba(245,196,81,.06)}
+/* a table never loses its first column: it stays pinned to the reading edge
+   while the rest scrolls, in both directions */
+.tblwrap>table>thead>tr>th:first-child,
+.tblwrap>table>tbody>tr>td:first-child{position:sticky;inset-inline-start:0;z-index:2;
+  background:#0d1522;box-shadow:1px 0 0 rgba(245,196,81,.18)}
+body.light .tblwrap>table>thead>tr>th:first-child,
+body.light .tblwrap>table>tbody>tr>td:first-child{background:#fff;box-shadow:1px 0 0 #e6e0f2}
+/* the swipe hint sits in its own strip under the table, never on top of a row */
+.tblwrap.scrollx,.tblwrap.zscroll{padding-bottom:26px}
+.tblwrap.scrollx::after,.tblwrap.zscroll::after{bottom:4px}
 .tblwrap.scrollx::after{content:"اسحب الجدول ←";position:absolute;inset-inline-end:8px;bottom:6px;
   font-size:10.5px;font-weight:800;color:var(--gold);background:rgba(8,13,22,.85);border:1px solid rgba(245,196,81,.35);
   border-radius:99px;padding:2px 8px;pointer-events:none}
@@ -4103,6 +4120,7 @@ body.light .ecard .rnote{color:#4a4a4a}
   body .ecard .ptab .pin::placeholder{color:transparent!important}
 }
 </style>
+
 <style id="map-fix">body .excode{display:block;direction:ltr;text-align:left;font-weight:800;margin:4px 0 6px}body .excode .exline{display:block;margin:3px 0}body .exar{display:block;direction:rtl;text-align:right;margin-top:6px;line-height:1.75}body .lexl{display:block!important;margin:0 0 6px!important;float:none!important}body p.lex[dir="ltr"]{text-align:left}body [dir="rtl"] b,body [dir="rtl"] strong,body [dir="rtl"] i,body [dir="rtl"] em{unicode-bidi:isolate}body .tm{direction:ltr;unicode-bidi:isolate;background:rgba(125,211,252,.07);border-radius:4px;padding:0 2px;font-size:.95em;font-weight:700}body .xplan{margin:10px 0 6px;padding:11px 14px;border-radius:11px;background:linear-gradient(90deg,rgba(125,211,252,.12),rgba(125,211,252,.02));border-left:3px solid #7dd3fc}body .xplan .xk,body .xstep .xk{display:block;font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc;margin-bottom:5px}body .xplan p,body .xstep>p{margin:0;font-size:13px;line-height:1.75}body .xstep{margin:12px 0;padding:13px 15px;border-radius:13px;background:rgba(255,255,255,.028);border:1px solid rgba(255,255,255,.07)}body .xstep.how{border-color:rgba(167,139,250,.30)}body .xstep.how .xk{color:#c4b5fd}body .xstep.res{border-color:rgba(245,196,81,.36);background:rgba(245,196,81,.07)}body .xstep.res .xk{color:#f5c451}body .xstep ol.stp{margin:8px 0 0;padding-left:22px}body .xstep ol.stp li{margin:6px 0}body table.opstk td.op2{background:rgba(125,211,252,.08);color:#bae6fd;font-weight:800;white-space:nowrap}body table.opstk th.op2{color:#7dd3fc}body table.opstk td.op3{font-variant-numeric:tabular-nums;letter-spacing:.08em;color:#fde68a}body .oplead{font-size:12.5px;line-height:1.65;color:var(--dim);margin:6px 0 10px;padding:8px 12px;border-right:3px solid rgba(125,211,252,.55);background:rgba(125,211,252,.06);border-radius:8px}body .ecard table.mtab th,body .ecard table.mtab td{padding:6px 8px;font-size:12.5px}body .ecard table.mtab .pin{padding:6px 8px;font-size:12.5px;min-width:64px}body .mtitle{margin:16px 0 8px;font-size:14px;font-weight:900;color:#7dd3fc;letter-spacing:.3px}body .mratio{margin:8px 0 0;font-size:13.5px;color:var(--dim)}body .pvnav{margin:10px 0 4px;flex-wrap:wrap}@media print{body .pvnav{display:none!important}}</style><style id="en-dir">body #panel-mapping .ecard,body #panel-stack .ecard,body #panel-solved .ecard,body #panel-laws .fcard{direction:ltr;text-align:left}body #panel-mapping .ecard .ehead,body #panel-stack .ecard .ehead,body #panel-solved .ecard .ehead{justify-content:flex-start}body #panel-mapping .esteps ol.stp,body #panel-stack .esteps ol.stp,body #panel-solved .esteps ol.stp{padding-left:22px;padding-right:0}body #panel-mapping .ptab td.plab,body #panel-stack .ptab td.plab,body #panel-solved .ptab td.plab{text-align:left}body #panel-mapping .eans,body #panel-stack .eans,body #panel-solved .eans{text-align:left}body #panel-mapping .note,body #panel-stack .note,body #panel-solved .note,body #panel-mapping .lead,body #panel-stack .lead,body #panel-solved .lead{text-align:left}body #panel-mapping .stp,body #panel-stack .stp,body #panel-solved .stp{text-align:left}body #panel-mapping .xintro,body #panel-stack .xintro{text-align:left}</style><style id="en-dir2">body #panel-basma .brow,body #panel-final .rule .body,body #panel-final .fqcard{direction:ltr;text-align:left}body #panel-basma .brow .line1,body #panel-basma .brow .why{text-align:left}body #panel-basma .brow .line1 .trig,body #panel-basma .brow .why{display:inline-block;max-width:100%}body #panel-final .fqcard .fqq{text-align:left}body #panel-final .fstep .fs1{text-align:left!important}body #panel-final .fqwhy{text-align:left}body #panel-final .qfold>summary{direction:ltr;justify-content:flex-start;gap:8px;padding:8px 14px}body #panel-final .tblnote,body #panel-final .tblhead{direction:ltr;text-align:left}body #panel-final .fqnote,body #panel-final .fqans{direction:ltr;text-align:left}body #panel-final .tblwrap{direction:ltr}</style><style id="bi-plain">body #panel-solved .lead,body #panel-solved .stp li,body #panel-solved .note,body #panel-basma .br,body #panel-laws .frow .v,body #panel-final .why,body #panel-final .fs3,body #panel-final .fqwhy,body #panel-final .fqnote,body #panel-final .tblnote{unicode-bidi:plaintext}</style><style id="bi-plain2">body #panel-mapping .xintro,body #panel-mapping .rnote,body #panel-mapping .stp li,body #panel-mapping .note,body #panel-stack .xintro,body #panel-stack .rnote,body #panel-stack .stp li,body #panel-stack .note{unicode-bidi:plaintext}</style><style id="ar-dir">body .ar{direction:rtl;text-align:right;unicode-bidi:plaintext}body .ar b,body .ar bdi,body .ar .mono{unicode-bidi:isolate}</style><style id="light-why-fix">body.light #panel-final .fqwhy,body.light body.light .ecard .why{color:#33475f!important}body.light #panel-final .fqwhy b,body.light body.light .ecard .why b{color:#0b5d43!important}</style><style id="ar-align">body .ar{direction:rtl!important;text-align:right!important;unicode-bidi:plaintext}body .ar>*[dir="ltr"],body .ar>div[style*="text-align:left"]{text-align:left!important}</style>
 <style id="hover-boost">
 /* one soft hover language across the platform: small scale-up + warm halo */
@@ -5363,6 +5381,9 @@ function langApply(lang){
   /* the plan card is written, not translated: redraw it in the new language */
   try{ if(window.renderHome) window.renderHome(); }catch(e){}
   try{ if(typeof refreshStudy==="function") refreshStudy(); }catch(e){}
+  try{ if(typeof renderBadges==="function") renderBadges(); }catch(e){}
+  try{ if(typeof renderChapProg==="function") renderChapProg(); }catch(e){}
+  try{ if(typeof achLang==="function") achLang(); }catch(e){}
   try{ if(typeof addHintBalance==="function"){ var hb=document.querySelectorAll(".hintbal"); for(var hi=0;hi<hb.length;hi++){ hb[hi].outerHTML=hintBalHtml(); } } }catch(e){}
   try{ window.__langDone=lang; }catch(e){}
   try{ if(window.__termChips) window.__termChips(); }catch(e){}
@@ -8082,17 +8103,18 @@ function addXP(n,why){
   return n;
 }
 var BADGES=[
-  {id:"first_exam",ic:IC.target,t:"أول امتحان",s:"تخلّص امتحان تجريبي واحد"},
-  {id:"perfect",ic:IC.check,t:"امتحان كامل",s:"تجيب 100% في امتحان تجريبي"},
-  {id:"study60",ic:IC.hourglass,t:"ساعة مذاكرة",s:"60 دقيقة مذاكرة جوه المنصة"},
-  {id:"study300",ic:IC.flame,t:"5 ساعات مذاكرة",s:"300 دقيقة مذاكرة جوه المنصة"},
-  {id:"cards50",ic:IC.cards,t:"50 كارت",s:"تراجع 50 كارت من الكروت"},
-  {id:"lvl5",ic:IC.star,t:"المستوى 5",s:"تجمع XP يوصل للمستوى الخامس"}
+  {id:"first_exam",ic:IC.target,t:"أول امتحان",s:"تخلّص امتحان تجريبي واحد",te:"First exam",se:"Finish one practice exam"},
+  {id:"perfect",ic:IC.check,t:"امتحان كامل",s:"تجيب 100% في امتحان تجريبي",te:"A full exam",se:"Score 100% on a practice exam"},
+  {id:"study60",ic:IC.hourglass,t:"ساعة مذاكرة",s:"60 دقيقة مذاكرة جوه المنصة",te:"One hour studied",se:"60 minutes of study inside the platform"},
+  {id:"study300",ic:IC.flame,t:"5 ساعات مذاكرة",s:"300 دقيقة مذاكرة جوه المنصة",te:"5 hours studied",se:"300 minutes of study inside the platform"},
+  {id:"cards50",ic:IC.cards,t:"50 كارت",s:"تراجع 50 كارت من الكروت",te:"50 cards",se:"Review 50 flashcards"},
+  {id:"lvl5",ic:IC.star,t:"المستوى 5",s:"تجمع XP يوصل للمستوى الخامس",te:"Level 5",se:"Collect enough XP to reach level 5"}
 ];
 (window.CH||[]).forEach(function(c){
   var n=(c.num||String(c.id).replace(/[^0-9]/g,""));
   BADGES.push({id:"chap_"+c.id,ic:IC.book,t:"Chapter "+n+" كاملة",
-    s:"شرح Chapter "+n+" مقروء + حاجاته المهمة محفوظة + أسئلته متجاوبة + مسائله مفتوحة"});
+    s:"شرح Chapter "+n+" مقروء + حاجاته المهمة محفوظة + أسئلته متجاوبة + مسائله مفتوحة",
+    te:"Chapter "+n+" complete",se:"Chapter "+n+" read, its key points saved, its questions answered and its problems opened"});
 });
 function hasBadge(id){return G.badges.indexOf(id)>=0}
 function give(id){
@@ -8118,10 +8140,12 @@ function checkBadges(){
   }catch(e){}
 }
 function badgeGrid(){
+  var ar=(typeof ML!=="undefined"&&ML==="ar");
   var h='<div class="badgegrid">';
   BADGES.forEach(function(b){
+    var t=(ar||!b.te)?b.t:b.te, d=(ar||!b.se)?b.s:b.se;
     h+='<div class="bdg'+(hasBadge(b.id)?" on":"")+'"><span class="bi">'+b.ic+'</span>'
-      +'<span><b>'+b.t+'</b><small>'+b.s+'</small></span></div>';
+      +'<span><b>'+t+'</b><small>'+d+'</small></span></div>';
   });
   return h+'</div>';
 }
@@ -8429,15 +8453,18 @@ function chapList(){
   return out;
 }
 function chapMissing(c){
+  var ar=(typeof ML!=="undefined"&&ML==="ar");
   var b=[];
-  if(c.parts&&c.pr<c.parts)b.push("شرح "+c.pr+"/"+c.parts);
-  if(c.qs&&c.qa<c.qs)b.push("أسئلة "+c.qa+"/"+c.qs);
-  if(c.ps&&c.pw<c.ps)b.push("مسائل "+c.pw+"/"+c.ps);
-  return b.length?("فاضل: "+b.join(" · ")):"فاضل خطوة واحدة";
+  if(c.parts&&c.pr<c.parts)b.push((ar?"شرح ":"read ")+c.pr+"/"+c.parts);
+  if(c.qs&&c.qa<c.qs)b.push((ar?"أسئلة ":"questions ")+c.qa+"/"+c.qs);
+  if(c.ps&&c.pw<c.ps)b.push((ar?"مسائل ":"problems ")+c.pw+"/"+c.ps);
+  if(!b.length) return ar?"فاضل خطوة واحدة":"one step left";
+  return (ar?"فاضل: ":"Left: ")+b.join(" · ");
 }
 function chapProgHtml(c){
+  var ar=(typeof ML!=="undefined"&&ML==="ar");
   return c.done
-    ? '<span class="cp on">'+ICX.check+' كاملة</span>'
+    ? '<span class="cp on">'+ICX.check+' '+(ar?"كاملة":"complete")+'</span>'
     : '<span class="cp">'+chapMissing(c)+'</span>';
 }
 var _cpCache={};
@@ -13624,7 +13651,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1622";
+    var BUILD_ID="2027-01-01.1641";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -13837,6 +13864,10 @@ body header.topbar #navBack{order:5!important}
 body header.topbar #navFwd{order:6!important}
 body header.topbar #toTop{order:7!important}
 body header.topbar #menuBtn{order:8!important}
+/* English reads left to right, so the yellow Menu pill is the first thing at
+   the left end of the bar; Arabic keeps it at its left end by sitting last */
+html[dir="ltr"] body header.topbar #menuBtn{order:-1!important;margin:0 8px 0 0!important}
+html[dir="ltr"] body header.topbar .brand{order:0!important}
 /* the countdown only joins the bar when there is room for it beside every
    other control: at 1024 the nine items left no gap at all, so it waits until
    the bar is wide enough for it to breathe */
@@ -14080,5 +14111,14 @@ body .lexl{display:inline-flex!important;align-items:center!important;width:auto
   header.topbar .brand .logo img{width:100%!important;height:100%!important;object-fit:contain!important;inset:auto!important}
 }
 </style>
-</body>
+<style id="mtab-fit">
+/* the mapping and practice tables are plain tables, not wrapped in .tblwrap:
+   they get their own scroll box so a wide table can be dragged instead of
+   being cut by the card, the first column stays pinned to the reading edge,
+   a strip under the last row holds the drag hint, and nothing zooms */
+.mtab{max-width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;padding:0 0 22px 0!important;margin-inline:0!important;transform:none!important}
+.mtab>thead,.mtab>tbody{max-width:100%}
+.mtab,.mtab tr,.mtab td,.mtab th,.mtab:hover,.mtab tr:hover,.mtab td:hover{transform:none!important}
+.mtab tbody tr:hover>td{background:rgba(245,196,81,.06)}
+</style></body>
 </html>
