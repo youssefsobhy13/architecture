@@ -8612,7 +8612,8 @@ window.__adminApply=function(changed,adminBadges){
         var seen=st0[(window.admEditUid?window.admEditUid():"local")]||null;
         /* one state per edit per student: an edit already seen, or already put
            off to the next open, never pops up again in this session */
-        if(!(seen&&seen.sig===sig)&&window.admEditPopup) window.admEditPopup(lines,sig,ar);
+        var _dis=(window.profile&&window.profile.extra&&Array.isArray(window.profile.extra.dismissed))?window.profile.extra.dismissed:[];
+        if(!(seen&&seen.sig===sig)&&_dis.indexOf(sig)<0&&window.admEditPopup) window.admEditPopup(lines,sig,ar);
       }
     }catch(e){}
     return true;
@@ -11320,7 +11321,21 @@ let lastPushed="";
    later without touching what is already stored */
 /* ---- the admin-edit popup and the state it keeps per student ---- */
 function admEditState(){ try{ return JSON.parse(localStorage.getItem("csa_admedit_v1")||"{}")||{}; }catch(e){ return {}; } }
-function admEditSave(o){ try{ localStorage.setItem("csa_admedit_v1",JSON.stringify(o||{})); }catch(e){} }
+function admEditSave(o){
+  try{ localStorage.setItem("csa_admedit_v1",JSON.stringify(o||{})); }catch(e){}
+  /* the dismissal lives on the account too, so a refresh - on any device -
+     cannot bring a card back that he has already pressed OK on */
+  try{
+    var uid=admEditUid(), sig=(o&&o[uid]&&o[uid].sig)||null;
+    if(sig&&typeof S!=="undefined"&&S&&typeof db!=="undefined"&&db&&currentUser){
+      var cur=(profile&&profile.extra&&Array.isArray(profile.extra.dismissed))?profile.extra.dismissed.slice():[];
+      if(cur.indexOf(sig)<0) cur.push(sig);
+      if(cur.length>40) cur=cur.slice(-40);
+      S.setDoc(S.doc(db,"users",currentUser.uid),{extra:{dismissed:cur}},{merge:true}).catch(function(e){ try{ noteWriteError("dismissed",e); }catch(_){}});
+      try{ if(profile){ profile.extra=profile.extra||{}; profile.extra.dismissed=cur; } }catch(e){}
+    }
+  }catch(e){}
+}
 function admEditUid(){ try{ var c=(window.FB&&window.FB.current)?window.FB.current():null; return (c&&c.uid)||"local"; }catch(e){ return "local"; } }
 function admEditPopup(lines,sig,ar){
   var arp=(ar!=null)?!!ar:(window.ML==="ar");
@@ -13761,7 +13776,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2030";
+    var BUILD_ID="2027-01-01.2032";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14445,5 +14460,6 @@ main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
   #fbblocked.on .fbbcard2,#celebrate.on .celcard,#fbblocked.on .fbbnote2{animation:none!important}
 }
 </style>
+
 </body>
 </html>
