@@ -11631,7 +11631,8 @@ function avatarBlock(r){
   /* his admin photo is the framed, check-badged version everywhere it renders */
   if(isAdminRecord(r)&&!(r.photo&&typeof r.photo==="string")) return oavFill();
   if(r.photo) return '<img src="'+r.photo+'" alt="">';
-  var nm=(r.name||"?").trim().split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0);}).join("").toUpperCase()||"?";
+  var _base=(r.name&&String(r.name).trim())?String(r.name).trim():String((r.email||"").split("@")[0]||"").replace(/[._-]+/g," ").trim();
+  var nm=_base.split(/\s+/).filter(Boolean).slice(0,2).map(function(w){return w.charAt(0);}).join("").toUpperCase()||"?";
   return '<i>'+esc(nm)+'</i>';
 }
 document.addEventListener("click",function(e){
@@ -11663,9 +11664,12 @@ function renderRows(){
   rowsEl.innerHTML="";
   rows.forEach(function(r){
     var row=mk("div","fbarow");
-    var av=r.photo?'<img src="'+r.photo+'" alt="">':(window.FBinitials?window.FBinitials(r.name):"");
+    /* a student with no name saved is still identifiable: the card shows the
+       part of the address before the @ instead of a bare dash */
+    var _nm=(r.name&&String(r.name).trim())?String(r.name).trim():String((r.email||"").split("@")[0]||"").trim();
+    var av=r.photo?'<img src="'+r.photo+'" alt="">':(window.FBinitials?window.FBinitials(_nm):"");
     row.innerHTML='<span class="fbav">'+avatarBlock(r)+'</span>'
-      +'<span class="fbc name"><span class="fbname">'+esc(r.name||"—")+'</span>'+(isAdminRecord(r)?'<i class="fbalockrow">admin profile</i>':(r.role==="admin"?'<i class="fbalockrow">admin</i>':''))+'</span>'
+      +'<span class="fbc name"><span class="fbname">'+esc(_nm||"—")+'</span>'+(isAdminRecord(r)?'<i class="fbalockrow">admin profile</i>':(r.role==="admin"?'<i class="fbalockrow">admin</i>':''))+'</span>'
       +'<span class="fbc id" data-l="ID">'+esc(r.id||"—")+'</span>'
       +'<span class="fbc email" data-l="Email"><b class="fbem">'+emBreak(r.email)+'</b></span>'
       +'<span class="fbc" data-l="Status"><i class="fbast '+(r.status==="blocked"?"bad":"ok")+'">'+esc(ADMT(r.status))+'</i></span>'
@@ -12517,15 +12521,33 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
       }
       var who=document.getElementById("menuWho");
       if(who){
-        var head=who.parentNode;
-        if(head&&!head.querySelector("#menuWhoWrap")){
-          var w=document.createElement("span"); w.id="menuWhoWrap";
-          w.innerHTML=window.oavHtml(32);
-          head.insertBefore(w,who);
-          w.appendChild(who);
-        }else if(head&&head.querySelector("#menuWhoWrap")){
-          var box=head.querySelector("#menuWhoWrap .oavw");
-          if(box) box.outerHTML=window.oavHtml(32);
+        /* one wrapper, one photo. An earlier version wrapped the name again on
+           every repaint, so the same framed photo was drawn once per tap and
+           the drawer showed a row of identical copies. Flatten any nesting
+           first, then keep exactly one avatar inside the single wrapper. */
+        var w=document.getElementById("menuWhoWrap");
+        while(w&&w.parentNode&&w.parentNode.id==="menuWhoWrap"){
+          var outer=w.parentNode, grand=outer.parentNode;
+          if(!grand) break;
+          grand.insertBefore(w,outer);
+          grand.removeChild(outer);
+          w=document.getElementById("menuWhoWrap");
+        }
+        if(!w){
+          var head=who.parentNode;
+          if(head){
+            w=document.createElement("span"); w.id="menuWhoWrap";
+            head.insertBefore(w,who);
+            w.appendChild(who);
+          }
+        }
+        if(w){
+          if(who.parentNode!==w) w.appendChild(who);
+          var avs=w.querySelectorAll(".oavw");
+          for(var i=1;i<avs.length;i++){ if(avs[i].parentNode) avs[i].parentNode.removeChild(avs[i]); }
+          var one=w.querySelector(".oavw");
+          if(!one) w.insertAdjacentHTML("afterbegin",window.oavHtml(32));
+          else if(one.parentNode!==w) { one.parentNode.removeChild(one); w.insertAdjacentHTML("afterbegin",window.oavHtml(32)); }
         }
       }
     }
@@ -12749,7 +12771,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.0735";
+    var BUILD_ID="2027-01-01.0751";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -13062,6 +13084,61 @@ body[data-lang="ar"] #fbadmin .fbhcell{font-size:10.5px;letter-spacing:0}
     grid-template-columns:32px minmax(112px,0.85fr) 74px minmax(206px,1.85fr) 56px 74px 42px 42px 44px 54px 38px 42px!important;
     column-gap:6px!important;gap:0 6px!important;font-size:12.5px!important}
 }
+</style>
+<style id="adm-cards">
+/* the control panel uses the same content column as every other page, with no
+   extra inset of its own on either side */
+#panel-admin > .fbpage{max-width:none!important;margin:0!important;padding-left:0!important;padding-right:0!important}
+/* on a computer the students are cards, the same card as the phone draws -
+   name, photo or initials, ID, email - only larger and with more room, and
+   more of them across the column. The numbers the table used to show stay on
+   the card, labelled, so nothing is lost by dropping the columns. */
+@media (min-width:768px){
+  #fbadmin .fbathead{display:none!important}
+  #fbadmin .fbatable{padding:0 0 8px!important;overflow:visible!important}
+  #fbadmin .fbarows{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:18px!important;min-width:0!important;width:100%!important;overflow:visible!important}
+  #fbadmin .fbarow{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    justify-items:center!important;align-items:center!important;gap:6px 8px!important;
+    padding:22px 16px 18px!important;border-radius:20px!important;min-width:0!important;
+    background:linear-gradient(180deg,rgba(18,26,44,.92),rgba(9,13,22,.92))!important;
+    border:1px solid rgba(120,150,200,.16)!important;cursor:pointer}
+  #fbadmin .fbarow:hover{border-color:rgba(245,196,81,.4)!important}
+  #fbadmin .fbarow .fbc{position:static!important;background:transparent!important;padding:0!important;
+    display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;
+    white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+    min-width:0!important;flex:none!important;font-size:12.5px!important;gap:2px!important}
+  #fbadmin .fbarow .fbc[data-l]::before{content:attr(data-l);font-size:9px;letter-spacing:.08em;
+    text-transform:uppercase;color:#8fa0bd;font-weight:900}
+  #fbadmin .fbarow .fbc.name{grid-column:1/-1;order:1;font-size:17.5px!important;font-weight:900!important;
+    line-height:1.3!important;gap:7px!important;word-break:break-word}
+  #fbadmin .fbarow .fbc.name .fbalockrow{font-size:9.5px;letter-spacing:.08em}
+  #fbadmin .fbarow .fbav{grid-column:1/-1;order:2;position:static!important;
+    width:84px!important;height:84px!important;margin:6px 0 4px!important;flex:none}
+  #fbadmin .fbarow .fbav img,#fbadmin .fbarow .fbav i{width:84px!important;height:84px!important;font-size:29px!important}
+  #fbadmin .fbarow .fbav img{border:2.5px solid rgba(245,196,81,.55)}
+  #fbadmin .fbarow .fbc.id{grid-column:1/-1;order:3;font-size:12.5px!important}
+  #fbadmin .fbarow .fbc.email{grid-column:1/-1;order:4;font-size:12px!important;overflow-wrap:anywhere;word-break:break-word}
+  #fbadmin .fbarow .fbc.num{order:5;font-size:11.5px!important;color:#e6eefc!important}
+  #fbadmin .fbarow .fbc[data-l="Status"]{grid-column:1/-1;order:6}
+  #fbadmin .fbarow .fbc[data-l="Last seen"]{grid-column:1/-1;order:7;color:#93a4c1!important;font-size:11.5px!important}
+}
+@media (min-width:1000px){
+  #fbadmin .fbarows{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media (min-width:1380px){
+  #fbadmin .fbarows{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+/* the action row belongs to the student it acts on: inside the panel, after
+   the content, with the panel's own padding and a clear gap above it */
+#fbadmin .fbadetail .fbadactions{margin:20px 0 10px!important;padding:16px 0 4px!important;
+  border-top:1px solid rgba(245,196,81,.2)!important;background:transparent!important;
+  position:static!important;inset:auto!important;bottom:auto!important}
+#fbadmin .fbadetail{padding-bottom:24px!important}
+/* the panel itself never cuts its own content: it grows and the page scrolls,
+   so the action row is never sliced by the edge of a box */
+#fbadmin .fbacard,#fbadmin .fbacard.wide{overflow:visible!important;max-height:none!important;height:auto!important}
+body.adminmode #fbadmin .fbadetail{overflow:auto!important;padding-bottom:24px!important}
 </style>
 <style id="bubble-one">
 /* the message bubble is one component with one arrangement on every device:
