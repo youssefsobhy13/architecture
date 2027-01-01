@@ -5353,6 +5353,8 @@ function langApply(lang){
   paintLangBtn();
   try{ if(window.paintSwitches) paintSwitches(); }catch(e){}
   try{ if(window.paintAdminMsgHints) window.paintAdminMsgHints(); }catch(e){}
+  /* his photo is painted again on every switch: it is never left as a circle */
+  try{ if(window.applyAvatar) window.applyAvatar(); }catch(e){}
   try{ if(window.renderNotifs) renderNotifs(); }catch(e){}
   try{ if(window.labelIcons) labelIcons(); }catch(e){}
   /* the plan card is written, not translated: redraw it in the new language */
@@ -5529,7 +5531,9 @@ function applyUser(){
   if(mw){ var _f=(USER&&USER.name)? String(USER.name).trim() : ""; mw.textContent=(_f||window.FIXED_NAME||"الحساب"); }
   var n=byId("infoName"), sub=byId("infoSub"), ini=byId("avIni");
   if(n) n.textContent=(window.__myName&&window.__myName())||FIXED_NAME;
-  if(sub){ sub.textContent="Student · Level 2 — Faculty of Computers & Artificial Intelligence, Sphinx University"; }
+  if(sub){ sub.textContent=(typeof ML!=="undefined"&&ML==="ar")
+    ? "طالب · المستوى الثاني — كلية الحاسبات والذكاء الاصطناعي، جامعة سفنكس"
+    : "Student · Level 2 — Faculty of Computers & Artificial Intelligence, Sphinx University"; }
   if(ini) ini.textContent=(((window.__myName&&window.__myName())||FIXED_NAME).charAt(0)||"?").toUpperCase();
 }
 function esc2(t){ return String(t||"").replace(/[&<>"]/g,function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
@@ -11703,6 +11707,9 @@ function currentAvatar(){
 }
 function applyAvatar(){
   var src=currentAvatar();
+  /* his photo, never a blank circle and never an initial: if the record has no
+     picture the platform's own photo is used */
+  if(!src||/^data:image\/gif/i.test(String(src))) src=OWNER_PHOTO;
   try{ document.querySelectorAll(".avimg").forEach(function(img){ img.src=src; img.style.objectFit="cover"; }); }catch(e){}
   var big=$("fbaBig"); if(big) big.src=src;
 }
@@ -13596,7 +13603,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1617";
+    var BUILD_ID="2027-01-01.1618";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
