@@ -3101,6 +3101,17 @@ body.authopen{overflow:hidden!important}
 .fbg:disabled{opacity:.6;cursor:default}
 .fbor{display:flex;align-items:center;gap:10px;margin:2px 0 12px;color:#7d8aa3;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
 .fbor:before,.fbor:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.12)}
+.fbverify{position:fixed;inset:0;z-index:9700;display:none;align-items:center;justify-content:center;padding:20px;
+  background:radial-gradient(80% 60% at 50% 0%,rgba(245,196,81,.14),transparent 60%),rgba(4,8,14,.97);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.fbverify.on{display:flex}
+.fbvcard{width:min(420px,100%);padding:24px 22px;border-radius:18px;border:1px solid rgba(245,196,81,.3);
+  background:linear-gradient(180deg,#0d1728,#070b13);color:#e8eefc;text-align:center}
+.fbvt{font-size:18px;font-weight:900;color:#f5c451;margin-bottom:8px}
+.fbvm{margin:0 0 16px;font-size:13px;line-height:1.8;color:#c2cee2}
+.fbvcard .fbbtn{width:100%;margin-top:8px}
+.fbvcard .fbbtn.ghost{background:rgba(255,255,255,.06);color:#e8eefc;border:1px solid rgba(255,255,255,.16)}
+.fbvout{margin-top:14px;border:0;background:none;color:#9fb0cc;font:inherit;font-size:12px;font-weight:800;cursor:pointer;text-decoration:underline}
 .fboffline{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:9400;display:none;align-items:center;gap:10px;
   padding:8px 12px;border-radius:999px;border:1px solid rgba(245,196,81,.4);background:rgba(8,12,20,.96);color:#f5c451;
   font-size:11.5px;font-weight:800;box-shadow:0 20px 44px -24px #000}
@@ -3129,6 +3140,24 @@ body.fblockedpage{overflow:hidden!important}
 .fbmrow p{margin:0;font-size:13px;line-height:1.8;color:#dfe7f6}
 .fbmf{display:flex;justify-content:flex-end}
 .fbmf .fbbtn{margin:0;padding:9px 14px;font-size:12px}
+.fbacct{position:fixed;inset:0;z-index:9650;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,14,.9)}
+.fbacct.on{display:flex}
+.fbacard{width:min(520px,100%);max-height:calc(100vh - 36px);overflow:auto;border-radius:18px;
+  border:1px solid rgba(245,196,81,.3);background:linear-gradient(180deg,#0d1728,#070b13);color:#e8eefc}
+.fbabody{display:flex;gap:16px;padding:16px;align-items:center}
+.fbaava{display:flex;flex-direction:column;align-items:center;gap:8px;flex:none}
+.fbaava img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:2px solid rgba(245,196,81,.5);background:#0b1220}
+.fbabtn{padding:6px 10px;border-radius:9px;border:1px solid rgba(245,196,81,.4);background:rgba(245,196,81,.1);color:#f5c451;font:inherit;font-size:11px;font-weight:900;cursor:pointer}
+.fbainfo{flex:1;display:grid;gap:7px}
+.fbarow2{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:6px}
+.fbarow2 span{color:#9fb0cc}
+.fbarow2 b{color:#eef3ff;font-weight:800;direction:ltr}
+.fbastats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0 16px 12px}
+.fbastat{display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 6px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06)}
+.fbastat b{font-size:15px;color:#f5c451}
+.fbastat span{font-size:10.5px;color:#9fb0cc;font-weight:800}
+.fbafoot{padding:0 16px 16px}
+.fbafoot .fbbtn{width:100%;background:rgba(255,120,110,.14);color:#ffb4a8;border:1px solid rgba(255,120,110,.35)}
 .fbadmin{position:fixed;inset:0;z-index:9700;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(4,8,14,.9)}
 .fbadmin.on{display:flex}
 .fbacard{width:min(760px,100%);max-height:calc(100vh - 36px);display:flex;flex-direction:column;border-radius:18px;
@@ -4427,7 +4456,7 @@ th.pans{background:color-mix(in srgb,var(--ac) 18%,#fff);color:#0b1533;text-alig
    <button class="hb1" type="button" data-goto="ch4"><span class="hp"><svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span><span><b>Start lectures</b><small>from Chapter 4 - the doctor's slides</small></span><svg class="hcursor" viewBox="0 0 24 30"><path d="M2 2 L2 23 L8 17.4 L12 26.4 L16 24.6 L12.2 15.8 L20.4 15.2 Z" fill="#fff" stroke="#0a1220" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
    <button class="hb2" type="button" data-goto="final"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3.5h9l4 4v13H6z"/><path d="M14.6 3.7V8h4.2"/></svg>Open the doctor's paper</button>
   </div>
-  <div class="hnote"><b>&#10003;</b> One file — no account, no install.</div>
+  <div class="hnote"><b>&#10003;</b> One file — sign in once and your progress follows you to any device.</div>
  </div>
 </div></div>
 </div><script>
@@ -9126,6 +9155,7 @@ async function doCreate(){
   try{
     var cred=await S.createUserWithEmailAndPassword(auth,em,pw);
     var uid=cred.user.uid;
+    try{ await S.sendEmailVerification(cred.user); }catch(e){}
     var doc={
       name:name, id:full, gender:(g==="m"?"ذكر":"أنثى"), email:em,
       createdAt:S.serverTimestamp(), status:"active", lastSeen:S.serverTimestamp(),
@@ -9135,8 +9165,8 @@ async function doCreate(){
     lss(USER_KEY,{name:name,id:full,g:g,uid:uid,email:em});
     try{ if(window.vlSendVisit) window.vlSendVisit(name,full,g,em); }catch(e){}
     try{ sessionStorage.setItem(HYDRATED,uid); }catch(e){}
-    /* let the form post and the document write leave before the page reloads */
-    setTimeout(function(){ location.reload(); },1200);
+    /* the account exists, but the student waits here until the address is verified */
+    setTimeout(function(){ showVerifyScreen(cred.user); },1200);
   }catch(e){ err(fbError(e)); }
   finally{ $("fbCreateGo").disabled=false; }
 }
@@ -9182,6 +9212,64 @@ async function doFinishGoogle(){
     setTimeout(function(){ location.reload(); },1200);
   }catch(e){ err("Could not save your details. Try again."); }
   finally{ $("fbFinishGo").disabled=false; }
+}
+/* ---- email verification ---- */
+function needsVerify(u){
+  try{
+    if(!u) return false;
+    if((u.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase()) return false;   /* never lock the admin out */
+    var pw=false;
+    (u.providerData||[]).forEach(function(p){ if(p.providerId==="password") pw=true; });
+    return pw && !u.emailVerified;
+  }catch(e){ return false; }
+}
+var _vTimer=null;
+function showVerifyScreen(u){
+  var b=$("fbverify");
+  if(!b){
+    b=mk("div","fbverify"); b.id="fbverify";
+    b.innerHTML='<div class="fbvcard">'
+      +'<div class="fbvt">Verify your email</div>'
+      +'<p class="fbvm"></p>'
+      +'<button type="button" class="fbbtn" id="fbVCheck">I clicked the link — continue</button>'
+      +'<button type="button" class="fbbtn ghost" id="fbVResend">Resend the link</button>'
+      +'<button type="button" class="fbvout" id="fbVOut">Sign out</button>'
+      +'<p class="fberr" id="fbVErr"></p>'
+      +'</div>';
+    document.body.appendChild(b);
+    $("fbVCheck").addEventListener("click",async function(){
+      try{
+        await currentUser.reload();
+        if(currentUser.emailVerified){ b.classList.remove("on"); document.body.classList.remove("fblockedpage"); location.reload(); }
+        else { $("fbVErr").textContent="Still not verified. Open the link in the email first, then press again."; }
+      }catch(e){ $("fbVErr").textContent="Could not check. Try again."; }
+    });
+    $("fbVResend").addEventListener("click",async function(){
+      var btn=$("fbVResend");
+      if(btn.disabled) return;
+      try{
+        await S.sendEmailVerification(currentUser);
+        $("fbVErr").textContent="Sent again. Check your inbox and spam.";
+        var left=45; btn.disabled=true; btn.textContent="Resend in "+left+"s";
+        clearInterval(_vTimer);
+        _vTimer=setInterval(function(){
+          left--; if(left<=0){ clearInterval(_vTimer); btn.disabled=false; btn.textContent="Resend the link"; }
+          else btn.textContent="Resend in "+left+"s";
+        },1000);
+      }catch(e){
+        var c=(e&&e.code)||"";
+        $("fbVErr").textContent = c.indexOf("too-many-requests")>=0 ? "Too many tries. Wait a few minutes." : "Could not send. Try again.";
+      }
+    });
+    $("fbVOut").addEventListener("click",function(){ signOutNow(); b.classList.remove("on"); document.body.classList.remove("fblockedpage"); });
+  }
+  var m=b.querySelector(".fbvm");
+  if(m) m.textContent="We sent a verification link to "+(u&&u.email?u.email:"your email")+". Open it, then come back here and press the button below.";
+  var r=$("fbVResend"); if(r){ r.disabled=false; r.textContent="Resend the link"; }
+  var e=$("fbVErr"); if(e) e.textContent="";
+  b.classList.add("on");
+  document.body.classList.add("fblockedpage");
+  hideGate();
 }
 function showOfflineBar(){
   var b=$("fboffline");
@@ -9232,6 +9320,7 @@ function hydrate(prof,uid){
     var cur=ls(FX_KEY)||{};
     var gsrc=pr.game||pr;
     lss(FX_KEY,Object.assign({},cur,gsrc));
+    try{ if(pr.photo){ localStorage.setItem("csa_avatar_v1",pr.photo); } }catch(e){}
     try{
       var st=JSON.parse(localStorage.getItem("csa_study_v1")||"{}");
       if(pr.answers) st.answers=pr.answers;
@@ -9261,6 +9350,7 @@ function progressDoc(){
     earned:g.earned||{},
     answers:(st&&st.answers)||{},
     read:(st&&st.read)||{},
+    photo:lsraw("csa_avatar_v1")||"",
     updatedAt:new Date().toISOString(),
     game:g
   };
@@ -9317,6 +9407,111 @@ function showMessages(list){
   });
   foot.appendChild(b); box.appendChild(foot);
   box.classList.add("on");
+}
+
+/* ---------- avatar + the student's own account page ---------- */
+function initialsAvatar(name){
+  var parts=(name||"?").trim().split(/\s+/).filter(Boolean).slice(0,2);
+  var ini=parts.map(function(w){ return w.charAt(0); }).join("").toUpperCase()||"?";
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256">'
+    +'<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5c451"/><stop offset="1" stop-color="#c98b1f"/></linearGradient></defs>'
+    +'<rect width="256" height="256" fill="url(#g)"/>'
+    +'<text x="50%" y="50%" text-anchor="middle" dominant-baseline="central" font-family="system-ui,Segoe UI,Roboto,Arial" font-size="104" font-weight="800" fill="#1a1200">'+ini+'</text></svg>';
+  return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
+}
+function currentAvatar(){
+  var saved=lsraw("csa_avatar_v1");
+  if(saved) return saved;
+  if(currentUser&&currentUser.photoURL) return currentUser.photoURL;
+  var u=ls(USER_KEY)||{};
+  return initialsAvatar(u.name||(profile&&profile.name)||"Student");
+}
+function applyAvatar(){
+  var src=currentAvatar();
+  try{ document.querySelectorAll(".avimg").forEach(function(img){ img.src=src; img.style.objectFit="cover"; }); }catch(e){}
+  var big=$("fbaBig"); if(big) big.src=src;
+}
+function progressLine(){
+  var g=(window.FX&&window.FX.state)?window.FX.state():{};
+  var lv=(window.FX&&window.FX.level)?window.FX.level():1;
+  var cards=document.querySelectorAll("#panel-ch4 .qcard, #panel-ch12 .qcard, #panel-ch13 .qcard");
+  var ans=0; for(var i=0;i<cards.length;i++){ if(cards[i].dataset.locked==="1") ans++; }
+  return {xp:g.xp||0,level:lv,streak:g.streak||0,mcq:ans+"/"+(cards.length||63),
+    hours:+(((g.mins||0)/60).toFixed(1)),badges:(g.badges||[]).length};
+}
+function openAccount(){
+  var box=$("fbacct");
+  var u=ls(USER_KEY)||{}; var pr=profile||{};
+  var p=progressLine();
+  if(!box){
+    box=mk("div","fbacct"); box.id="fbacct";
+    box.innerHTML='<div class="fbacard">'
+      +'<div class="fbah"><b>Your account</b><button type="button" class="fbaClose" id="fbAcctClose">✕</button></div>'
+      +'<div class="fbabody">'
+        +'<div class="fbaava"><img id="fbaBig" alt="Your photo"><button type="button" class="fbabtn" id="fbaChange">Change photo</button>'
+        +'<input type="file" id="fbaFile" accept="image/*" style="display:none"></div>'
+        +'<div class="fbainfo">'
+          +'<div class="fbarow2"><span>Name</span><b id="fbaName"></b></div>'
+          +'<div class="fbarow2"><span>ID</span><b id="fbaId"></b></div>'
+          +'<div class="fbarow2"><span>Gender</span><b id="fbaGender"></b></div>'
+          +'<div class="fbarow2"><span>Email</span><b id="fbaEmail"></b></div>'
+        +'</div>'
+      +'</div>'
+      +'<div class="fbastats" id="fbaStats"></div>'
+      +'<p class="fberr" id="fbaErr"></p>'
+      +'<div class="fbafoot"><button type="button" class="fbbtn" id="fbaOut">Sign out</button></div>'
+      +'</div>';
+    document.body.appendChild(box);
+    $("fbAcctClose").addEventListener("click",function(){ box.classList.remove("on"); });
+    $("fbaOut").addEventListener("click",function(){ box.classList.remove("on"); signOutNow(); });
+    $("fbaChange").addEventListener("click",function(){ $("fbaFile").click(); });
+    $("fbaFile").addEventListener("change",handleAvatarFile);
+  }
+  $("fbaName").textContent=u.name||pr.name||"—";
+  $("fbaId").textContent=u.id||pr.id||"—";
+  $("fbaGender").textContent=(pr.gender||((u.g==="f")?"أنثى":"ذكر"))||"—";
+  $("fbaEmail").textContent=(currentUser&&currentUser.email)||pr.email||"—";
+  var st=$("fbaStats");
+  st.innerHTML='<div class="fbastat"><b>'+p.xp+'</b><span>XP</span></div>'
+    +'<div class="fbastat"><b>'+p.level+'</b><span>Level</span></div>'
+    +'<div class="fbastat"><b>'+p.streak+'</b><span>Streak</span></div>'
+    +'<div class="fbastat"><b>'+p.mcq+'</b><span>Questions</span></div>'
+    +'<div class="fbastat"><b>'+p.hours.toFixed(1)+'</b><span>Hours</span></div>'
+    +'<div class="fbastat"><b>'+p.badges+'</b><span>Badges</span></div>';
+  var e=$("fbaErr"); if(e) e.textContent="";
+  applyAvatar();
+  box.classList.add("on");
+}
+function handleAvatarFile(ev){
+  var f=ev.target&&ev.target.files&&ev.target.files[0];
+  var e=$("fbaErr"); if(e) e.textContent="";
+  ev.target.value="";
+  if(!f) return;
+  if(!/^image\//.test(f.type||"")){ if(e) e.textContent="That file is not an image. Pick a JPG or PNG."; return; }
+  if(f.size>8*1024*1024){ if(e) e.textContent="That image is too big. Pick one under 8 MB."; return; }
+  var fr=new FileReader();
+  fr.onload=function(){
+    var img=new Image();
+    img.onload=function(){
+      try{
+        var size=256, c=document.createElement("canvas"); c.width=size; c.height=size;
+        var ctx=c.getContext("2d");
+        var s=Math.min(img.width,img.height);
+        var sx=(img.width-s)/2, sy=(img.height-s)/2;
+        ctx.imageSmoothingEnabled=true; ctx.imageSmoothingQuality="high";
+        ctx.drawImage(img,sx,sy,s,s,0,0,size,size);
+        var out=c.toDataURL("image/jpeg",0.9);
+        if(out.length>240000) out=c.toDataURL("image/jpeg",0.8);
+        try{ localStorage.setItem("csa_avatar_v1",out); }catch(err){}
+        applyAvatar();
+        pushProgress(true);
+      }catch(err){ if(e) e.textContent="Could not read that image. Try another one."; }
+    };
+    img.onerror=function(){ if(e) e.textContent="Could not read that image. Try another one."; };
+    img.src=fr.result;
+  };
+  fr.onerror=function(){ if(e) e.textContent="Could not read that file. Try another one."; };
+  fr.readAsDataURL(f);
 }
 
 /* ---------- admin ---------- */
@@ -9415,6 +9610,8 @@ async function sendAdminMessage(){
         return;
       }
       isAdmin=((user.email||"").toLowerCase()===ADMIN_EMAIL.toLowerCase());
+      if(needsVerify(user)){ hideGate(); showVerifyScreen(user); return; }
+      var _vb=$("fbverify"); if(_vb) _vb.classList.remove("on");
       window.FB.admin=isAdmin;
       var prof=null;
       try{ prof=await loadProfile(user); }catch(e){}
@@ -9456,11 +9653,19 @@ async function sendAdminMessage(){
         lss(USER_KEY,{name:prof.name||"",id:prof.id||"",g:(prof.gender==="أنثى"?"f":"m"),uid:user.uid,email:prof.email||user.email||""});
       }
       if(isAdmin) adminButton();
+      applyAvatar();
       startProgressSync();
       loadMessages();
     });
 
     /* expose a couple of helpers the inline page may want */
+    document.addEventListener("click",function(e){
+      var a=e.target&&e.target.closest?e.target.closest(".avimg,.avbox,.topav"):null;
+      if(!a) return;
+      if(!currentUser) return;
+      e.preventDefault(); openAccount();
+    },true);
+    window.FB.openAccount=openAccount;
     window.FB.current=function(){ return currentUser?{uid:currentUser.uid,email:currentUser.email,admin:isAdmin}:null; };
     /* test hook: what the admin panel actually calls */
     window.FB.rawList=async function(){ var r=await S.getDocs(S.collection(db,"users")); var n=0; r.forEach(function(){n++}); return n; };
