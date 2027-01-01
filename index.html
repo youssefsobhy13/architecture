@@ -3095,6 +3095,25 @@ body.authopen{overflow:hidden!important}
 .fbtabs{display:flex;gap:6px;background:rgba(255,255,255,.04);padding:4px;border-radius:12px;margin-bottom:14px}
 .fbtab{flex:1;padding:9px 8px;border:0;border-radius:9px;background:transparent;color:#9fb0cc;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
 .fbtab.on{background:linear-gradient(135deg,#f5c451,#ffd980);color:#1a1200}
+/* the two ways in: Google first and big, then email as its own choice */
+.fbmode{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}
+.fbmodeb{display:flex;align-items:center;justify-content:center;gap:8px;padding:11px 8px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#c8d6ee;
+  font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;
+  transition:transform .13s ease,background .13s ease,box-shadow .13s ease,color .13s ease}
+.fbmodeb:hover{transform:translateY(-1px)}
+.fbmodeb.on{background:linear-gradient(135deg,#f5c451,#ffd980);color:#1a1200;border-color:transparent;
+  box-shadow:0 10px 26px -12px rgba(245,196,81,.7)}
+.fbmodeb svg{width:16px;height:16px;flex:0 0 auto}
+.fbmode-pane{display:none}
+.fbmode-pane.on{display:block}
+.fbgbig{width:100%;display:flex;align-items:center;justify-content:center;gap:11px;padding:16px 14px;margin:2px 0 10px;
+  border-radius:14px;border:1px solid rgba(255,255,255,.22);background:#fff;color:#1b2333;font:inherit;
+  font-size:15px;font-weight:900;cursor:pointer;box-shadow:0 14px 34px -18px rgba(0,0,0,.8);
+  transition:transform .13s ease,box-shadow .13s ease}
+.fbgbig:hover{transform:translateY(-1px);box-shadow:0 20px 44px -18px rgba(245,196,81,.6)}
+.fbgbig svg{width:22px;height:22px;flex:0 0 auto}
+.fbmodehint{margin:0 0 4px;font-size:12px;line-height:1.7;color:#8fa0bb;text-align:center}
 .fbpane{display:none;flex-direction:column;gap:8px}
 .fbpane.on{display:flex}
 .fbpane label{display:grid;gap:5px;font-size:11.5px;font-weight:800;color:#9fb0cc}
@@ -10075,6 +10094,7 @@ function roleOf(){
   if(SIM) return SIM.role;
   if(!currentUser) return "visitor";
   var p=profile||{};
+  if(p.status==="blocked") return "blocked";
   if(isOwnerEmail(currentUser.email)) return "owner";
   if(p.role==="admin") return "admin";
   if(!profileComplete(p)) return "incomplete";
@@ -10507,31 +10527,39 @@ function gateEl(){
     +'</aside>'
     +'<div class="fbcard">'
     +'<div class="fblogo">S P H I N X<span>UNIVERSITY</span></div>'
-    +'<button type="button" class="fbg" id="fbGoogle"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg> Sign in with Google</button>'
-    +'<div class="fbor"><span>or</span></div>'
-    +'<div class="fbtabs"><button type="button" class="fbtab on" data-fbtab="login">Log in</button>'
-    +'<button type="button" class="fbtab" data-fbtab="create">Create account</button>'
+    +'<div class="fbmode" id="fbMode">'
+      +'<button type="button" class="fbmodeb on" data-fbmode="google"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg><span data-fbmgl>Google</span></button>'
+      +'<button type="button" class="fbmodeb" data-fbmode="email"><span data-fbmem>Email</span></button>'
+    +'</div>'
+    +'<div class="fbmode-pane on" data-fbmode-pane="google">'
+      +'<button type="button" class="fbgbig" id="fbGoogle"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.6 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.7 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.8 9.1-9.2 0-.6-.1-1.1-.2-1.6H12z"/></svg><span data-fbglab>Sign in with Google</span></button>'
+      +'<p class="fbmodehint" data-fbghint>One tap with your Google account — no password to remember.</p>'
+    +'</div>'
+    +'<div class="fbmode-pane" data-fbmode-pane="email">'
+    +'<div class="fbtabs"><button type="button" class="fbtab on" data-fbtab="login" id="fbTabLogin">Log in</button>'
+    +'<button type="button" class="fbtab" data-fbtab="create" id="fbTabCreate">Create account</button>'
     +'</div>'
     +'<div class="fbpane on" data-fbpane="login">'
-      +'<label>Email<input id="fbLoginEmail" type="email" autocomplete="username" dir="ltr" placeholder="you@example.com"></label>'
-      +'<label>Password<input id="fbLoginPass" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••••"></label>'
+      +'<label><span id="fbLLoginEmail">Email</span><input id="fbLoginEmail" type="email" autocomplete="username" dir="ltr" placeholder="you@example.com"></label>'
+      +'<label><span id="fbLLoginPass">Password</span><input id="fbLoginPass" type="password" autocomplete="current-password" dir="ltr" placeholder="••••••••"></label>'
       +'<button type="button" class="fbbtn" id="fbLoginGo">Log in</button>'
     +'</div>'
     +'<div class="fbpane" data-fbpane="create">'
-      +'<label>Name<input id="fbName" type="text" autocomplete="name" placeholder="Your name"><small class="fbferr" id="fbErrName"></small></label>'
-      +'<label>ID<div class="fbidrow"><span class="fbprefix">42510</span><input id="fbId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div><small class="fbferr" id="fbErrId"></small></label>'
-      +'<label>Gender<div class="fbseg" id="fbGender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button></div><small class="fbferr" id="fbErrGender"></small></label>'
-      +'<label>Email<input id="fbEmail" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com"><small class="fbferr" id="fbErrEmail"></small></label>'
-      +'<label>Password<input id="fbPass" type="password" autocomplete="new-password" dir="ltr" placeholder="At least 6 characters"><small class="fbferr" id="fbErrPass"></small></label>'
+      +'<label><span id="fbLName">Name</span><input id="fbName" type="text" autocomplete="name" placeholder="Your name"><small class="fbferr" id="fbErrName"></small></label>'
+      +'<label><span id="fbLId">ID</span><div class="fbidrow"><span class="fbprefix">42510</span><input id="fbId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div><small class="fbferr" id="fbErrId"></small></label>'
+      +'<label><span id="fbLGender">Gender</span><div class="fbseg" id="fbGender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button></div><small class="fbferr" id="fbErrGender"></small></label>'
+      +'<label><span id="fbLEmail">Email</span><input id="fbEmail" type="email" autocomplete="email" dir="ltr" placeholder="you@example.com"><small class="fbferr" id="fbErrEmail"></small></label>'
+      +'<label><span id="fbLPass">Password</span><input id="fbPass" type="password" autocomplete="new-password" dir="ltr" placeholder="At least 6 characters"><small class="fbferr" id="fbErrPass"></small></label>'
       +'<button type="button" class="fbbtn" id="fbCreateGo" disabled>Create account</button>'
+    +'</div>'
     +'</div>'
     +'<div class="fbpane" data-fbpane="finish">'
       +'<p class="fbfinish"></p>'
       +'<button type="button" class="fbuseinfo" id="fbUseInfo">Use my account info</button>'
-      +'<label>Name<input id="fbFName" type="text" dir="ltr" placeholder="Your name"><small class="fbferr" id="fbErrFName"></small></label>'
-      +'<label>Email<input id="fbFEmail" type="email" readonly dir="ltr"><small class="fbferr" id="fbErrFEmail"></small></label>'
-      +'<label>ID<div class="fbidrow"><span class="fbprefix">42510</span><input id="fbFId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div><small class="fbferr" id="fbErrFId"></small></label>'
-      +'<label>Gender<div class="fbseg" id="fbFGender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button></div><small class="fbferr" id="fbErrFGender"></small></label>'
+      +'<label><span id="fbLFName">Name</span><input id="fbFName" type="text" dir="ltr" placeholder="Your name"><small class="fbferr" id="fbErrFName"></small></label>'
+      +'<label><span id="fbLFEmail">Email</span><input id="fbFEmail" type="email" readonly dir="ltr"><small class="fbferr" id="fbErrFEmail"></small></label>'
+      +'<label><span id="fbLFId">ID</span><div class="fbidrow"><span class="fbprefix">42510</span><input id="fbFId" type="text" inputmode="numeric" maxlength="3" placeholder="000" dir="ltr"></div><small class="fbferr" id="fbErrFId"></small></label>'
+      +'<label><span id="fbLFGender">Gender</span><div class="fbseg" id="fbFGender"><button type="button" data-g="m">Male</button><button type="button" data-g="f">Female</button></div><small class="fbferr" id="fbErrFGender"></small></label>'
       +'<button type="button" class="fbbtn" id="fbFinishGo" disabled>Finish</button>'
     +'</div>'
     +'<p class="fberr" id="fbErr"></p>'
@@ -10544,6 +10572,13 @@ function gateEl(){
       var id=t.getAttribute("data-fbtab");
       g.querySelectorAll(".fbtab").forEach(function(b){ b.classList.toggle("on",b===t); });
       g.querySelectorAll(".fbpane").forEach(function(p){ p.classList.toggle("on",p.getAttribute("data-fbpane")===id); });
+      err("");
+    }
+    var mb=e.target.closest?e.target.closest("[data-fbmode]"):null;
+    if(mb){
+      var mode=mb.getAttribute("data-fbmode");
+      g.querySelectorAll("[data-fbmode]").forEach(function(b){ b.classList.toggle("on",b===mb); });
+      g.querySelectorAll("[data-fbmode-pane]").forEach(function(pn){ pn.classList.toggle("on",pn.getAttribute("data-fbmode-pane")===mode); });
       err("");
     }
     var gb=e.target.closest?e.target.closest("[data-g]"):null;
@@ -10572,9 +10607,58 @@ function gateEl(){
   $("fbCreateGo").addEventListener("click",doCreate);
   $("fbLoginPass").addEventListener("keydown",function(e){ if(e.key==="Enter") doLogin(); });
   $("fbPass").addEventListener("keydown",function(e){ if(e.key==="Enter") doCreate(); });
+  try{ paintGateLang(); }catch(e){}
   return g;
 }
 function err(m){ var e=$("fbErr"); if(e) e.textContent=m||""; }
+/* the two ways in, in the language of the page */
+function paintGateLang(){
+  var ar=false; try{ ar=(window.ML==="ar") }catch(e){}
+  function set(sel,txt){ var e=document.querySelector(sel); if(e) e.textContent=txt; }
+  set("[data-fbmgl]", ar?"جوجل":"Google");
+  set("[data-fbmem]", ar?"إيميل":"Email");
+  set("[data-fbglab]", ar?"سجّل الدخول بحساب جوجل":"Sign in with Google");
+  set("[data-fbghint]", ar?"ضغطة واحدة بحساب جوجل بتاعك — من غير باسورد تفتكره.":"One tap with your Google account — no password to remember.");
+  var m=document.getElementById("fbMode"); if(m) m.setAttribute("dir", ar?"rtl":"ltr");
+  var gb=document.getElementById("fbGoogle"); if(gb) gb.setAttribute("dir", ar?"rtl":"ltr");
+  var h=document.querySelector("[data-fbghint]"); if(h) h.setAttribute("dir", ar?"rtl":"ltr");
+  /* the email side speaks the same language */
+  set("#fbTabLogin", ar?"دخول":"Log in");
+  set("#fbTabCreate", ar?"حساب جديد":"Create account");
+  set("#fbLLoginEmail", ar?"الإيميل":"Email");
+  set("#fbLLoginPass", ar?"الباسورد":"Password");
+  set("#fbLName", ar?"الاسم":"Name");
+  set("#fbLId", ar?"رقم الطالب":"ID");
+  set("#fbLGender", ar?"النوع":"Gender");
+  set("#fbLEmail", ar?"الإيميل":"Email");
+  set("#fbLPass", ar?"الباسورد":"Password");
+  set("#fbLFName", ar?"الاسم":"Name");
+  set("#fbLFEmail", ar?"الإيميل":"Email");
+  set("#fbLFId", ar?"رقم الطالب":"ID");
+  set("#fbLFGender", ar?"النوع":"Gender");
+  set("#fbLoginGo", ar?"دخول":"Log in");
+  set("#fbCreateGo", ar?"اعمل حساب":"Create account");
+  set("#fbFinishGo", ar?"خلّص":"Finish");
+  set("#fbUseInfo", ar?"استخدم بيانات حسابي":"Use my account info");
+  try{
+    var g1=document.querySelectorAll("#fbGender [data-g],#fbFGender [data-g]");
+    for(var i=0;i<g1.length;i++){
+      var k=g1[i].getAttribute("data-g");
+      g1[i].textContent=ar?(k==="m"?"ذكر":"أنثى"):(k==="m"?"Male":"Female");
+    }
+  }catch(e){}
+  try{
+    var pw=document.getElementById("fbPass"); if(pw) pw.setAttribute("placeholder", ar?"6 حروف على الأقل":"At least 6 characters");
+    var nm=document.getElementById("fbName"); if(nm) nm.setAttribute("placeholder", ar?"اسمك":"Your name");
+  }catch(e){}
+}
+try{
+  if(!window.__gateLangHooked){ window.__gateLangHooked=1;
+    document.addEventListener("click",function(e){
+      if(e.target&&e.target.closest&&e.target.closest("[data-lang]")) setTimeout(function(){ try{paintGateLang()}catch(_){} },340);
+    },true);
+  }
+}catch(e){}
 function showGate(){
   var g=gateEl(); g.classList.add("on");
   document.body.classList.add("fblockedpage");
@@ -10815,22 +10899,62 @@ function ensureCompletePanel(){
   if(p) return p;
   p=document.createElement("section"); p.className="panel"; p.id="panel-complete";
   p.innerHTML='<div class="fbcwrap">'
-    +'<div class="fbchead"><h2>Finish your profile</h2>'
-      +'<p>One step before you go in. These details are your student record on the platform, and the admin sees them.</p></div>'
+    +'<div class="fbcwarn" role="alert"><b id="fbcWarnB">Warning</b>'
+      +'<span id="fbcWarnTx"></span></div>'
+    +'<div class="fbchead"><h2 id="fbcH">Finish your profile</h2>'
+      +'<p id="fbcP">One step before you go in. These details are your student record on the platform, and the admin sees them.</p></div>'
     +'<div class="fbcform">'
-      +'<label class="fbcfield"><span>Full name</span><input id="fbcName" type="text" autocomplete="name" placeholder="Your name as it is in the university"></label>'
-      +'<label class="fbcfield"><span>Student ID</span><input id="fbcId" type="text" inputmode="numeric" dir="ltr" placeholder="42510 + 3 digits"></label>'
-      +'<label class="fbcfield"><span>Email</span><input id="fbcEmail" type="email" dir="ltr" readonly></label>'
-      +'<label class="fbcfield"><span>Gender</span><select id="fbcGender"><option value="">Choose…</option><option value="ذكر">Male</option><option value="أنثى">Female</option></select></label>'
+      +'<label class="fbcfield"><span id="fbcLName">Full name</span><input id="fbcName" type="text" autocomplete="name" placeholder="Your name as it is in the university"></label>'
+      +'<label class="fbcfield"><span id="fbcLId">Student ID</span><input id="fbcId" type="text" inputmode="numeric" dir="ltr" placeholder="42510 + 3 digits"></label>'
+      +'<label class="fbcfield"><span id="fbcLEmail">Email</span><input id="fbcEmail" type="email" dir="ltr" readonly></label>'
+      +'<label class="fbcfield"><span id="fbcLGender">Gender</span><select id="fbcGender"><option value="" id="fbcOptPick">Choose…</option><option value="ذكر" id="fbcOptM">Male</option><option value="أنثى" id="fbcOptF">Female</option></select></label>'
     +'</div>'
     +'<p class="fbcerr" id="fbcErr"></p>'
     +'<button type="button" class="fbcbtn" id="fbcSave">Save and continue</button>'
-    +'<p class="fbcnote">You can change these later from My account.</p>'
+    +'<p class="fbcnote" id="fbcNote">You can change these later from My account.</p>'
   +'</div>';
   main.appendChild(p);
   document.getElementById("fbcSave").addEventListener("click",saveCompleteProfile);
+  paintCompleteWarn();
   return p;
 }
+/* the warning he asked for, in whichever language the page is in */
+function paintCompleteWarn(){
+  var ar=false; try{ ar=(window.ML==="ar") }catch(e){}
+  function S(id,txt){ var e=document.getElementById(id); if(e) e.textContent=txt; }
+  var t=document.getElementById("fbcWarnTx");
+  var b=document.getElementById("fbcWarnB"); if(b) b.textContent=ar?"تحذير":"Warning";
+  if(t){
+    t.textContent=ar
+      ? "أي بيانات غلط الحساب بيتقفل من الأدمن. اسم غلط، أو رقم طالب غلط، أو نوع غلط كفاية إن الحساب يتقفل، والحساب المقفول مش بيفتح المنصة."
+      : "Any false information gets the account blocked by the admin. A wrong name, a wrong student ID or a wrong gender is enough to block it, and a blocked account cannot open the platform.";
+    t.setAttribute("dir",ar?"rtl":"ltr");
+  }
+  S("fbcH", ar?"كمّل بياناتك":"Finish your profile");
+  S("fbcP", ar?"خطوة واحدة قبل ما تدخل. البيانات دي هي سجلك كطالب على المنصة، والأدمن بيشوفها.":"One step before you go in. These details are your student record on the platform, and the admin sees them.");
+  S("fbcLName", ar?"الاسم بالكامل":"Full name");
+  S("fbcLId", ar?"رقم الطالب":"Student ID");
+  S("fbcLEmail", ar?"الإيميل":"Email");
+  S("fbcLGender", ar?"النوع":"Gender");
+  S("fbcOptPick", ar?"اختر…":"Choose…");
+  S("fbcOptM", ar?"ذكر":"Male");
+  S("fbcOptF", ar?"أنثى":"Female");
+  S("fbcSave", ar?"احفظ وكمّل":"Save and continue");
+  S("fbcNote", ar?"تقدر تغيّرها بعدين من حسابي.":"You can change these later from My account.");
+  var nm=document.getElementById("fbcName");
+  if(nm) nm.setAttribute("placeholder", ar?"اسمك زي ما هو في الجامعة":"Your name as it is in the university");
+  var idv=document.getElementById("fbcId");
+  if(idv) idv.setAttribute("placeholder", ar?"42510 + 3 أرقام":"42510 + 3 digits");
+  var head=document.querySelector("#panel-complete .fbchead");
+  if(head) head.setAttribute("dir",ar?"rtl":"ltr");
+}
+try{
+  if(!window.__fbcLangHooked){ window.__fbcLangHooked=1;
+    document.addEventListener("click",function(e){
+      if(e.target&&e.target.closest&&e.target.closest("[data-lang]")) setTimeout(function(){ try{paintCompleteWarn()}catch(_){} },340);
+    },true);
+  }
+}catch(e){}
 function showCompletePage(prof,user){
   var p=ensureCompletePanel(); if(!p) return;
   var nm=document.getElementById("fbcName"), idv=document.getElementById("fbcId"),
@@ -10841,6 +10965,7 @@ function showCompletePage(prof,user){
   if(em) em.value=(user&&user.email)||(prof&&prof.email)||"";
   if(g) g.value=(prof&&(prof.gender==="أنثى"||prof.gender==="ذكر"))?prof.gender:"";
   if(e) e.textContent="";
+  try{ paintCompleteWarn(); }catch(_){}
   window.__needsProfile=true;
   if(window.setTab&&!window.__tabGate){
     window.__tabGate=1;
@@ -10855,6 +10980,7 @@ function showCompletePage(prof,user){
   setTimeout(function(){ try{ if(nm) nm.focus(); }catch(err){} },200);
 }
 window.FB__showComplete=function(prof,user){ showCompletePage(prof||{name:"",id:"",gender:""},user||{email:"you@example.com"}); };
+try{ if(TESTBUILD) window.FB__gate=function(){ try{ showGate(); return true; }catch(e){ return String(e.message); } }; }catch(e){}
 /* the details are kept on the phone first and the student goes straight in.
    The record is pushed to Firestore in the background and retried until it
    lands: no network problem can hold anyone on this page. */
@@ -11222,8 +11348,11 @@ function onUserSnap(snap){
     try{ applyAdminNumbers(d); }catch(e){}
     /* and every other surface that reads stored data repaints from it too */
     try{ liveRepaint("user"); }catch(e){}
-    var bb=$("fbblocked");
-    if(bb&&bb.classList.contains("on")){ bb.classList.remove("on"); document.body.classList.remove("fblockedpage"); }
+    if(d.status==="blocked"){ hideGate(); blockedScreen(); }
+    else{
+      var bb=$("fbblocked");
+      if(bb&&bb.classList.contains("on")){ bb.classList.remove("on"); document.body.classList.remove("fblockedpage"); }
+    }
   }catch(e){}
 }
 function watchStudent(uid){
@@ -12040,6 +12169,7 @@ function openDetail(uid){
       +'<div class="fbqbar"><span class="fbqmsg">Nothing to save.</span><button type="button" class="fbabtn fbqsave" disabled>Save changes</button></div>'
       +'<p class="fbanote">Plus and minus change one number at a time and save it straight away. Reset progress is still below.</p></div>':'')
     +'<div class="fbadactions">'
+      +(can("block")?'<button type="button" class="fbabtn" id="fbBlock">'+(r.status==="blocked"?"Unblock":"Block")+'</button>':'')
       +(can("identity")?'<button type="button" class="fbabtn ghost" id="fbEdit">Edit details</button>':'')
       +(can("reset")?'<button type="button" class="fbabtn ghost" id="fbReset">Reset progress</button>':'')
       +'<button type="button" class="fbabtn ghost" id="fbCopy">Copy ID</button>'
@@ -12101,6 +12231,15 @@ function openDetail(uid){
       $("fbMsgText").value=""; toastAdmin("Message sent.");
     }
     catch(e){ toastAdmin("Could not send the message."); }
+  });
+  on("fbBlock","click",function(){
+    if(!can("block")||!canTouchRecord(r)) return;
+    var to=(r.status==="blocked")?"active":"blocked";
+    confirmDo(to==="blocked"?"Block "+r.name+"? They will be locked out until you unblock them.":"Unblock "+r.name+"? They will be able to sign in again.",async function(){
+      await S.updateDoc(S.doc(db,"users",r.uid),{status:to});
+      toastAdmin(to==="blocked"?(r.name+" is blocked now."):(r.name+" can sign in again."));
+      refreshDetail();
+    });
   });
   on("fbEdit","click",function(){
     var box=$("fbEditBox"); box.style.display=(box.style.display==="none"||!box.style.display)?"block":"none";
@@ -12726,6 +12865,10 @@ async function initFB(_m){
       catch(e){ profStalled=true; }
       profile=prof||null;
       syncRole();
+      if(prof&&prof.status==="blocked"){
+        hideGate(); blockedScreen();
+        return;
+      }
       var b=$("fbblocked"); if(b) b.classList.remove("on");
       document.body.classList.remove("fblockedpage");
       hideGate();
@@ -13276,7 +13419,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1528";
+    var BUILD_ID="2027-01-01.1538";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
