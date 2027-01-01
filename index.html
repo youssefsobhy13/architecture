@@ -10795,7 +10795,10 @@ function blockedScreen(msg){
   }
   var ar0=(window.ML==="ar");
   var note="";
-  try{ note=(window.profile&&profile.blockMsg)||""; }catch(e){}
+  /* the record may live in a module variable, not on window: read whichever
+     one this scope can actually see */
+  try{ if(typeof profile!=="undefined"&&profile&&profile.blockMsg) note=profile.blockMsg; }catch(e){}
+  if(!note){ try{ note=(window.profile&&window.profile.blockMsg)||""; }catch(e){} }
   var head=b.querySelector(".fbbt2"), body=b.querySelector(".fbbm2");
   if(head) head.innerHTML=ar0?('الحساب <b>موقوف</b> مؤقتًا'):('Your account is <b>paused</b>');
   if(body) body.textContent=msg||(ar0?"حسابك متوقف دلوقتي. كلّم الأونر لو فاكر إن ده غلط.":"Your account is paused right now. Message the Owner if you think this is a mistake.");
@@ -13717,7 +13720,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1840";
+    var BUILD_ID="2027-01-01.1846";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14365,12 +14368,15 @@ main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
 .fbbcard2{width:min(720px,100%);display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;
   background:linear-gradient(180deg,#0d1626,#0a111d);border:1px solid rgba(90,150,255,.35);border-radius:22px;
   padding:20px 22px;box-shadow:0 30px 80px -34px rgba(0,0,0,.95),inset 0 0 0 1px rgba(245,196,81,.12)}
-.fbbart{display:grid;place-items:center;color:#7fb3ff}
+.fbbart{display:grid;place-items:center;color:#7fb3ff;position:relative;
+  border-inline-end:1px solid rgba(127,179,255,.22);padding-inline-end:18px}
+.fbbart::after{content:"";position:absolute;bottom:6px;left:50%;transform:translateX(-50%);
+  width:96px;height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(90,150,255,.45),transparent)}
 .fbbart svg{width:132px;height:132px;filter:drop-shadow(0 10px 26px rgba(80,140,255,.35))}
 .fbbcol{min-width:0}
 .fbbt2{font-size:26px;line-height:1.2;font-weight:800;color:#f2f6ff;margin:0 0 8px}
 .fbbt2 b{color:#f5c451}
-.fbbm2{margin:0 0 14px;color:#aebdd6;font-size:14px;line-height:1.7}
+.fbbm2{margin:0 0 14px;color:#aebdd6;font-size:14px;line-height:1.7;max-width:46ch}
 .fbbnote2{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:11px 13px;border-radius:13px;
   border:1px solid rgba(90,150,255,.35);background:rgba(90,150,255,.07)}
 .fbbi{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;
