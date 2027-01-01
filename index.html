@@ -10775,22 +10775,35 @@ function blockedScreen(msg){
     b=mk("div","fbblocked"); b.id="fbblocked";
     /* nothing actionable: no sign out, no way to the sign-in page, no second
        account from here. The block message and nothing else. */
-    b.innerHTML='<div class="fbbcard"><div class="fbbt">Account stopped</div>'
+    b.innerHTML='<div class="fbbcard">'
+      +'<div class="fbbmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.2v.2"></path></svg></div>'
+      +'<div class="fbbt"></div>'
       +'<p class="fbbm"></p>'
-      +'<p class="fbbwhy" hidden></p>'
-      +'<a class="fbbwa" href="https://wa.me/201066781530?text='+encodeURIComponent("Hello, I am writing about my account on the platform, which has been stopped.")+'" target="_blank" rel="noopener">WhatsApp the Owner</a>'
+      +'<div class="fbbnote" hidden><span class="fbbnlab"></span><p class="fbbnbody"></p></div>'
+      +'<a class="fbbwa" href="#" target="_blank" rel="noopener"><span class="fbbwav"></span><span class="fbbwax"><b></b><small></small></span></a>'
       +'</div>';
     document.body.appendChild(b);
   }
-  b.querySelector(".fbbm").textContent=msg||"Your account has been stopped. Ask the Owner if you think this is a mistake.";
+  var ar0=(window.ML==="ar");
+  var head=b.querySelector(".fbbt"), body=b.querySelector(".fbbm");
+  if(head) head.textContent=ar0?"الحساب موقوف مؤقتًا":"Your account is paused";
+  if(body) body.textContent=msg||(ar0?"الحساب متوقف دلوقتي. كلّم الأونر لو فاكر إن ده غلط.":"Your account is paused right now. Message the Owner if you think this is a mistake.");
   /* the reason the admin wrote when blocking, shown on this screen itself */
-  var why=b.querySelector(".fbbwhy");
+  var box=b.querySelector(".fbbnote"), lab=b.querySelector(".fbbnlab"), nb=b.querySelector(".fbbnbody");
   var note="";
   try{ note=(window.profile&&profile.blockMsg)||""; }catch(e){}
-  if(why){ if(note){ why.textContent=note; why.hidden=false; } else { why.textContent=""; why.hidden=true; } }
+  if(box){ box.hidden=!note; }
+  if(lab) lab.textContent=ar0?"رسالة من الإدارة":"Message from the admin";
+  if(nb) nb.textContent=note||"";
   var wa=b.querySelector(".fbbwa");
-  if(wa){ var ar=(window.ML==="ar"); wa.textContent=ar?"كلم الأونر على واتساب":"WhatsApp the Owner";
-    wa.href="https://wa.me/201066781530?text="+encodeURIComponent(ar?"أهلاً، بكتبلك بخصوص حسابي على المنصة اللي اتقفل.":"Hello, I am writing about my account on the platform, which has been stopped."); }
+  if(wa){
+    wa.href="https://wa.me/201066781530?text="+encodeURIComponent(ar0?"أهلاً، بكتبلك بخصوص حسابي على المنصة اللي اتقفل.":"Hello, I am writing about my account on the platform, which has been paused.");
+    var av=wa.querySelector(".fbbwav");
+    if(av&&!av.innerHTML){ av.innerHTML='<span class="oavw"><img class="oavph" alt="" src="'+(window.OWNER_PHOTO||"")+'"><span class="oavck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span></span>'; }
+    var bb=wa.querySelector(".fbbwax b"), sm=wa.querySelector(".fbbwax small");
+    if(bb) bb.textContent=ar0?"كلّم الأونر على واتساب":"Message the Owner on WhatsApp";
+    if(sm) sm.textContent=ar0?"رد على سؤالك عن الحساب":"Ask about this account";
+  }
   b.classList.add("on");
   document.body.classList.add("fblockedpage");
   lockBlockedChrome(true);
@@ -12468,7 +12481,9 @@ function openDetail(uid){
       try{ await S.updateDoc(S.doc(db,"users",r.uid),{status:to, blockMsg:(to==="blocked"?(note||""):"")}); }
       catch(e){ adminFail(e); return; }
       /* 2. the message, only if he wrote one, and never in the way of the action */
-      if(!note){ toastAdmin(base); refreshDetail(); return; }
+      /* a block message lives on the block screen only: it is carried by the
+         blockMsg field written above, and never becomes a notification */
+      if(!note||to==="blocked"){ toastAdmin(base+(to==="blocked"&&note?" Reason saved on their screen.":"")); refreshDetail(); return; }
       var sent=await sendNoteTo(r,note);
       toastAdmin(base+(sent?" Message sent.":" The message did not go through."));
       refreshDetail();
@@ -13692,7 +13707,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1824";
+    var BUILD_ID="2027-01-01.1826";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14306,6 +14321,31 @@ main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
   background:rgba(248,113,113,.10);color:#ffe7e7;font-size:13px;line-height:1.7;white-space:pre-wrap}
 .fbbwa{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:11px 16px;border-radius:12px;
   background:#25D366;color:#062b14;font-weight:800;font-size:13px;text-decoration:none}
+</style>
+<style id="blocked-design">
+#fbblocked{position:fixed;inset:0;z-index:9990;display:none;place-items:center;padding:18px;
+  background:radial-gradient(120% 120% at 50% 0%,#0e1524,#060a12 70%)}
+#fbblocked.on{display:grid}
+.fbbcard{width:min(520px,100%);background:linear-gradient(180deg,rgba(20,28,44,.98),rgba(10,15,25,.98));
+  border:1px solid rgba(245,196,81,.28);border-radius:22px;padding:26px 22px 20px;text-align:center;
+  box-shadow:0 30px 80px -30px rgba(0,0,0,.9)}
+.fbbmark{width:46px;height:46px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;
+  color:#f5c451;border:1px solid rgba(245,196,81,.45);background:rgba(245,196,81,.10)}
+.fbbmark svg{width:22px;height:22px}
+.fbbt{font-size:19px;font-weight:800;color:#f6f8ff;margin:0 0 6px}
+.fbbm{margin:0;color:#b9c6dc;font-size:13.5px;line-height:1.75}
+.fbbnote{margin:16px 0 0;text-align:start;border:1px solid rgba(245,196,81,.28);border-radius:14px;
+  background:rgba(245,196,81,.06);padding:12px 14px}
+.fbbnlab{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;color:#f5c451;margin-bottom:6px}
+.fbbnbody{margin:0;color:#e8eefc;font-size:13px;line-height:1.8;white-space:pre-wrap}
+.fbbwa{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:10px 14px;border-radius:16px;
+  background:#25D366;color:#062b14;text-decoration:none;font-weight:800;text-align:start}
+.fbbwa .fbbwav .oavw{width:38px;height:38px;min-width:38px}
+.fbbwa .fbbwav .oavph{border:2px solid #0b1220}
+.fbbwax{display:flex;flex-direction:column;line-height:1.25}
+.fbbwax b{font-size:13.5px}
+.fbbwax small{font-size:11px;font-weight:700;opacity:.75}
+@media(max-width:420px){.fbbcard{padding:22px 16px 16px}.fbbt{font-size:17px}}
 </style>
 </body>
 </html>
