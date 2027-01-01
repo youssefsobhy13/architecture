@@ -3326,7 +3326,8 @@ body.fblockedpage{overflow:hidden!important}
 .fbalockico{font-size:26px;line-height:1;margin-bottom:6px}
 .fbalockt{font-size:14px;font-weight:900;color:#f5c451;letter-spacing:.02em}
 .fbalockm{margin:8px 0 0;font-size:11.5px;line-height:1.75;color:#c2cee2}
-.fbalockrow{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-style:normal;
+.fbc.name{display:flex;align-items:center;gap:6px;min-width:0}
+.fbalockrow{flex:0 0 auto;display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-style:normal;
   font-size:9px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#f5c451;
   background:rgba(245,196,81,.12);border:1px solid rgba(245,196,81,.35);vertical-align:middle}
 .fbaedit{margin:12px 0 4px;padding:14px;border-radius:14px;border:1px solid rgba(245,196,81,.28);background:rgba(255,255,255,.03)}
@@ -3436,6 +3437,26 @@ body.fblockedpage{overflow:hidden!important}
 .adminfab.on{display:inline-flex}
 .adminfab:hover{transform:translateY(-1px)}
 body.adminmode{background:#05080f}
+.fbpage{width:100%;max-width:1280px;margin:0 auto;padding:16px 18px 46px;direction:ltr;text-align:left}
+#fbadmin{position:static!important;inset:auto!important;display:block!important;padding:0!important;
+  background:transparent!important;min-height:0!important;align-items:stretch!important;justify-content:flex-start!important}
+#fbadmin .fbacard.wide{width:100%;max-width:none;height:auto;min-height:0;border:0;border-radius:0;box-shadow:none;
+  background:transparent;overflow:visible;padding:0}
+#fbadmin .fbah{position:sticky;top:0;z-index:20;padding:12px 0;margin-bottom:4px;
+  background:linear-gradient(180deg,rgba(6,10,18,.96),rgba(6,10,18,.86));
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-bottom:1px solid rgba(245,196,81,.16)}
+#fbadmin .fbasum{padding:14px 0 4px;max-width:none}
+#fbadmin .fbanotes{padding:4px 0 12px;max-width:none}
+#fbadmin .fbatools{padding:0 0 14px;max-width:none}
+#fbadmin .fbatable{padding:0 0 20px;overflow:visible;max-width:none}
+#fbadmin .fbarows{overflow:visible}
+#fbadmin .fbadetail{position:fixed;top:96px;right:18px;bottom:18px;width:min(430px,92vw)}
+#fbacct{position:static!important;inset:auto!important;display:block!important;padding:0!important;
+  background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#fbaSave{background:linear-gradient(135deg,#f5c451,#ffd980);color:#1a1200;border:0}
+#fbacct .fbacard{width:100%;max-width:none;max-height:none;border:1px solid rgba(245,196,81,.22);border-radius:18px;
+  background:linear-gradient(180deg,#0d1728,#080d17);box-shadow:0 30px 70px -50px #000;overflow:visible;
+  direction:ltr;text-align:left}
 body.adminmode #topspacer,body.adminmode .topwrap,body.adminmode .toolbar,body.adminmode main#main,
 body.adminmode footer.sitefoot,body.adminmode #menuScrim,body.adminmode #menuDrawer,
 body.adminmode #snowfall,body.adminmode .blob,body.adminmode #focusbar,
@@ -4842,7 +4863,7 @@ th.pans{background:color-mix(in srgb,var(--ac) 18%,#fff);color:#0b1533;text-alig
 </button><button class="mitem" type="button" id="menuInstall">
 <span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3.5v11'/><path d='M7.5 10 12 14.5 16.5 10'/><path d='M4.5 17.5v2a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-2'/></svg></span>
 <span class="mlab">Install app</span>
-</button><div class="mnote ar" id="menuInstHint" dir="rtl" hidden></div></div><div class="mgroup"><h4>Go</h4><button class="mitem" type="button" data-mtab="home"><span class="mic">⌂</span><span class="mlab">Home</span></button></div><div class="mgroup"><h4>Lectures</h4><button class="mitem" type="button" data-mtab="ch4"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='12' r='7'/><circle cx='11' cy='12' r='2.6'/><path d='M17.5 17.5 21 21'/></svg></span><span class="mlab">Chapter 4 — Cache Memory</span><span class="mcnt">46</span></button><button class="mitem" type="button" data-mtab="ch12"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x='3.5' y='3.5' width='7.5' height='7.5' rx='1.5'/><rect x='13' y='3.5' width='7.5' height='7.5' rx='1.5'/><rect x='3.5' y='13' width='7.5' height='7.5' rx='1.5'/><rect x='13' y='13' width='7.5' height='7.5' rx='1.5'/></svg></span><span class="mlab">Chapter 12 — Instruction Sets: Characteristics & Functions</span><span class="mcnt">27</span></button><button class="mitem" type="button" data-mtab="ch13"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='4'/><circle cx='12' cy='12' r='1'/></svg></span><span class="mlab">Chapter 13 — Addressing Modes & Formats</span><span class="mcnt">27</span></button></div><div class="mgroup"><h4>Practice</h4><button class="mitem" type="button" data-mtab="mapping"><span class="mic">◇</span><span class="mlab">Mapping — the doctor's example<em class="mtag">25%</em></span></button><button class="mitem" type="button" data-mtab="stack"><span class="mic">&#9776;</span><span class="mlab">Stack &mdash; postfix conversion<em class="mtag">3</em></span></button><button class="mitem" type="button" data-mtab="solved"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 20h4l10-10-4-4L4 16z'/><path d='M13.4 6.6l4 4'/></svg></span><span class="mlab">Problems — worked solutions<em class="mtag">50%</em></span><span class="mcnt">9</span></button><button class="mitem" type="button" data-mtab="final"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M2.5 8.5 12 4l9.5 4.5L12 13z'/><path d='M6 10.6V16c0 1.6 2.7 2.9 6 2.9s6-1.3 6-2.9v-5.4'/></svg></span><span class="mlab">Doctor’s paper — open final</span><span class="mcnt">23</span></button><button class="mitem" type="button" data-mtab="quiz"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='4'/><circle cx='12' cy='12' r='1'/></svg></span><span class="mlab">MCQ practice<em class="mtag">25%</em></span><span class="mcnt">63</span></button></div><div class="mgroup"><h4>Review</h4><button class="mitem" type="button" data-mtab="laws"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 20V4l16 16z'/><path d='M8 16h4M8 12h4M12 16v4'/></svg></span><span class="mlab">Formulas & Rules</span><span class="mcnt">17</span></button><button class="mitem" type="button" data-mtab="basma"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M13.5 2.5 5 13.6h5.4L10 21.5l8.6-11.2h-5.4z'/></svg></span><span class="mlab">Quick rules</span><span class="mcnt">51</span></button></div><div class="mgroup"><h4>Study</h4><button class="mitem" type="button" data-mtab="study"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='12' r='7'/><circle cx='11' cy='12' r='2.6'/><path d='M17.5 17.5 21 21'/></svg></span><span class="mlab">Flashcards</span></button></div><div class="mgroup"><h4><span class="mwho" id="menuWho">الحساب</span></h4><button class="mitem" type="button" data-mtab="settings"><span class="mic">⚙</span><span class="mlab">Settings</span></button></div></div><div class="mfoot"><span dir="ltr">3 lectures · 63 questions</span></div></aside><button id="menuBtn" class="noprint" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
+</button><div class="mnote ar" id="menuInstHint" dir="rtl" hidden></div></div><div class="mgroup"><h4>Go</h4><button class="mitem" type="button" data-mtab="home"><span class="mic">⌂</span><span class="mlab">Home</span></button><button class="mitem" type="button" data-mtab="account" id="menuAccount"><span class="mic">&#128100;</span><span class="mlab">My account</span></button><button class="mitem" type="button" data-mtab="admin" id="menuAdmin" style="display:none"><span class="mic">&#128737;</span><span class="mlab">Control panel</span></button></div><div class="mgroup"><h4>Lectures</h4><button class="mitem" type="button" data-mtab="ch4"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='12' r='7'/><circle cx='11' cy='12' r='2.6'/><path d='M17.5 17.5 21 21'/></svg></span><span class="mlab">Chapter 4 — Cache Memory</span><span class="mcnt">46</span></button><button class="mitem" type="button" data-mtab="ch12"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><rect x='3.5' y='3.5' width='7.5' height='7.5' rx='1.5'/><rect x='13' y='3.5' width='7.5' height='7.5' rx='1.5'/><rect x='3.5' y='13' width='7.5' height='7.5' rx='1.5'/><rect x='13' y='13' width='7.5' height='7.5' rx='1.5'/></svg></span><span class="mlab">Chapter 12 — Instruction Sets: Characteristics & Functions</span><span class="mcnt">27</span></button><button class="mitem" type="button" data-mtab="ch13"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='4'/><circle cx='12' cy='12' r='1'/></svg></span><span class="mlab">Chapter 13 — Addressing Modes & Formats</span><span class="mcnt">27</span></button></div><div class="mgroup"><h4>Practice</h4><button class="mitem" type="button" data-mtab="mapping"><span class="mic">◇</span><span class="mlab">Mapping — the doctor's example<em class="mtag">25%</em></span></button><button class="mitem" type="button" data-mtab="stack"><span class="mic">&#9776;</span><span class="mlab">Stack &mdash; postfix conversion<em class="mtag">3</em></span></button><button class="mitem" type="button" data-mtab="solved"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 20h4l10-10-4-4L4 16z'/><path d='M13.4 6.6l4 4'/></svg></span><span class="mlab">Problems — worked solutions<em class="mtag">50%</em></span><span class="mcnt">9</span></button><button class="mitem" type="button" data-mtab="final"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M2.5 8.5 12 4l9.5 4.5L12 13z'/><path d='M6 10.6V16c0 1.6 2.7 2.9 6 2.9s6-1.3 6-2.9v-5.4'/></svg></span><span class="mlab">Doctor’s paper — open final</span><span class="mcnt">23</span></button><button class="mitem" type="button" data-mtab="quiz"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='8'/><circle cx='12' cy='12' r='4'/><circle cx='12' cy='12' r='1'/></svg></span><span class="mlab">MCQ practice<em class="mtag">25%</em></span><span class="mcnt">63</span></button></div><div class="mgroup"><h4>Review</h4><button class="mitem" type="button" data-mtab="laws"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M4 20V4l16 16z'/><path d='M8 16h4M8 12h4M12 16v4'/></svg></span><span class="mlab">Formulas & Rules</span><span class="mcnt">17</span></button><button class="mitem" type="button" data-mtab="basma"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><path d='M13.5 2.5 5 13.6h5.4L10 21.5l8.6-11.2h-5.4z'/></svg></span><span class="mlab">Quick rules</span><span class="mcnt">51</span></button></div><div class="mgroup"><h4>Study</h4><button class="mitem" type="button" data-mtab="study"><span class="mic"><svg class='i' viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='12' r='7'/><circle cx='11' cy='12' r='2.6'/><path d='M17.5 17.5 21 21'/></svg></span><span class="mlab">Flashcards</span></button></div><div class="mgroup"><h4><span class="mwho" id="menuWho">الحساب</span></h4><button class="mitem" type="button" data-mtab="settings"><span class="mic">⚙</span><span class="mlab">Settings</span></button></div></div><div class="mfoot"><span dir="ltr">3 lectures · 63 questions</span></div></aside><button id="menuBtn" class="noprint" type="button" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Menu</span></button>
 <script>window.__EXAMT="2027-01-03T13:00:00+02:00";
 
 var CH = [{"id": "ch4", "title": "Cache Memory"}, {"id": "ch12", "title": "Instruction Sets: Characteristics & Functions"}, {"id": "ch13", "title": "Addressing Modes & Formats"}];
@@ -4908,6 +4929,8 @@ function toast(msg){ if(window.FX&&FX.state&&FX.state().toasts===false) return; 
 /* ---------------- tabs ---------------- */
 function setTab(id, scroll){
   if(!id) return;
+  if(id==="account") setTimeout(function(){ try{ if(window.FB__openAccount) window.FB__openAccount(); }catch(e){} },0);
+  if(id==="admin" && (window.FB&&window.FB.admin) && !byId("fbadmin")) setTimeout(function(){ try{ if(window.FB__openAdmin) window.FB__openAdmin(); }catch(e){} },0);
   if(!byId("panel-"+id)) id="solved";
   try{ if(history.replaceState) history.replaceState(null,"","#"+id); }catch(e){}
   var changed = state.tab!==id;
@@ -9795,7 +9818,7 @@ window.FB__onUserSnap=function(stub){ onUserSnap(stub); };
 window.FB__watch=function(uid){ watchStudent(uid); };
 window.FB__showMsg=function(list){ showMessages(list,true); };
 window.FB__adminBtn=function(){ adminButton(); };
-window.FB__adminUi=function(){ adminButton(); var f=$("fbAdminBtn"); if(f) f.classList.remove("on"); adminCard().classList.add("on"); document.body.classList.add("adminmode"); try{ history.replaceState(null,"","#admin"); }catch(e){} };
+window.FB__adminUi=function(){ ensureAdminPanels(); adminButton(); adminCard().classList.add("on"); document.body.classList.remove("adminmode"); try{ setTab("admin"); }catch(e){} };
 function feedMessages(list){
   var added=0, known={}, seen=ls(MSG_KEY)||[];
   for(var i=0;i<NOTIFS.length;i++){ if(String(NOTIFS[i].id).indexOf("msg-")===0) known[NOTIFS[i].id]=1; }
@@ -9944,6 +9967,7 @@ async function saveMyDetails(){
   }catch(err){ if(e) e.textContent="Could not save your details. Try again."; }
 }
 function openAccount(){
+  ensureAdminPanels();
   var box=$("fbacct");
   var u=ls(USER_KEY)||{}; var pr=profile||{};
   var p=progressLine();
@@ -9981,8 +10005,9 @@ function openAccount(){
       +'<p class="fberr" id="fbaErr"></p>'
       +'<div class="fbafoot"><button type="button" class="fbbtn" id="fbaOut">Sign out</button></div>'
       +'</div>';
-    document.body.appendChild(box);
-    $("fbAcctClose").addEventListener("click",function(){ box.classList.remove("on"); });
+    ensureAdminPanels();
+    (byId("fbacctHost")||document.body).appendChild(box);
+    $("fbAcctClose").addEventListener("click",function(){ try{ setTab("home"); }catch(e){} });
     $("fbaOut").addEventListener("click",function(){ box.classList.remove("on"); signOutNow(); });
     $("fbaChange").addEventListener("click",function(){ $("fbaFile").click(); });
     $("fbaFile").addEventListener("change",handleAvatarFile);
@@ -10062,7 +10087,9 @@ function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){retu
 let adminRows=[], adminSort={key:"name",dir:1}, adminQ="", adminFilter="all", adminSel=null, adminUnsub=null;
 
 function adminButton(){
-  if($("fbAdminBtn")) return;
+  ensureAdminPanels();
+  var mi=byId("menuAdmin"); if(mi) mi.style.display="";
+  return;
   var b=mk("button","adminfab on",
     '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3 4 6.5v5.2c0 4.4 3.3 8.3 8 9.3 4.7-1 8-4.9 8-9.3V6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.8 12.2l2.2 2.2 4.2-4.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>'
     +'<span>Control panel</span>');
@@ -10095,6 +10122,19 @@ function todayCount(rows){
   var d0=new Date(); d0.setHours(0,0,0,0);
   return rows.filter(function(r){ return r.last && r.last>=d0; }).length;
 }
+function ensureAdminPanels(){
+  var main=byId("main"); if(!main) return;
+  if(!byId("panel-account")){
+    var a=document.createElement("section"); a.className="panel"; a.id="panel-account";
+    a.innerHTML='<div class="fbpage" id="fbacctHost"></div>'; main.appendChild(a);
+  }
+  if(!byId("panel-admin")){
+    var b=document.createElement("section"); b.className="panel"; b.id="panel-admin";
+    b.innerHTML='<div class="fbpage" id="fbadminHost"></div>'; main.appendChild(b);
+  }
+}
+window.FB__openAccount=function(){ openAccount(); };
+window.FB__panels=function(){ ensureAdminPanels(); return {acct:!!byId("panel-account"),admin:!!byId("panel-admin")}; };
 function adminCard(){
   var box=$("fbadmin");
   if(box) return box;
@@ -10114,7 +10154,8 @@ function adminCard(){
     +'<div class="fbatable"><div class="fbathead" id="fbHead"></div><div class="fbarows" id="fbRows"></div></div>'
     +'<div class="fbadetail" id="fbDetail"></div>'
     +'</div>';
-  document.body.appendChild(box);
+  ensureAdminPanels();
+  (byId("fbadminHost")||document.body).appendChild(box);
   $("fbAdminClose").addEventListener("click",closeAdminPage);
   $("fbOpenPlatform").addEventListener("click",closeAdminPage);
   $("fbSearch").addEventListener("input",function(){ adminQ=this.value||""; renderRows(); });
@@ -10622,15 +10663,16 @@ function subscribeAdmin(){
 function closeAdminPage(){
   var box=$("fbadmin"); if(box) box.classList.remove("on");
   document.body.classList.remove("adminmode");
-  var fab=$("fbAdminBtn"); if(fab) fab.classList.add("on");
-  try{ if(location.hash==="#admin") history.replaceState(null,"",location.pathname+location.search); }catch(e){}
+  try{ setTab("home"); }catch(e){}
 }
+window.FB__openAdmin=function(){ return openAdmin(); };
 async function openAdmin(){
   if(!isAdmin||!S) return;
+  ensureAdminPanels();
   adminCard().classList.add("on");
-  document.body.classList.add("adminmode");
-  var fab=$("fbAdminBtn"); if(fab) fab.classList.remove("on");
-  try{ if(location.hash!=="#admin") location.hash="#admin"; }catch(e){}
+  document.body.classList.remove("adminmode");
+  try{ if(state.tab!=="admin") setTab("admin"); }catch(e){}
+  var mi=byId("menuAdmin"); if(mi) mi.style.display="";
   try{
     var snap=await S.getDocs(S.collection(db,"users"));
     adminRows=[]; snap.forEach(function(d){ adminRows.push(studentOf(d.id,d.data())); });
@@ -10640,12 +10682,11 @@ async function openAdmin(){
 }
 window.FBadminCsv=function(){ return csvText(); };
 window.addEventListener("hashchange",function(){
+  var h=(location.hash||"").replace("#","");
+  if(h==="admin"){ if(isAdmin&&S) openAdmin(); return; }
+  if(h==="account"){ try{ openAccount(); }catch(e){} return; }
   var box=$("fbadmin");
-  if(location.hash==="#admin"){
-    if(isAdmin&&S&&(!box||!box.classList.contains("on"))) openAdmin();
-  }else if(box&&box.classList.contains("on")){
-    closeAdminPage();
-  }
+  if(box&&box.classList.contains("on")) box.classList.remove("on");
 });
 window.FB__setPerms=function(p){ previewPerms=p||{}; };
 window.FBadminPreview=function(rows){
