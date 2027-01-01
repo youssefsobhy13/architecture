@@ -11938,7 +11938,7 @@ function genderLabel(g){
   return v||"—";
 }
 window.FB__genderLabel=genderLabel;
-let adminRows=[], adminSort={key:"name",dir:1}, adminQ="", adminFilter="all", adminSel=null, adminUnsub=null;
+let adminRows=[], adminSort={key:"last",dir:-1}, adminQ="", adminFilter="all", adminSel=null, adminUnsub=null;
 
 function adminButton(){
   ensureAdminPanels();
@@ -12238,6 +12238,20 @@ document.addEventListener("click",function(e){
 function renderRows(){
   var head=$("fbHead"), rowsEl=$("fbRows");
   if(!head||!rowsEl) return;
+  var host=head.parentNode, sb=document.getElementById("fbSortBar");
+  if(!sb){
+    sb=document.createElement("div"); sb.id="fbSortBar"; sb.className="fbsortbar";
+    var ss=document.createElement("select"); ss.id="fbSortSel";
+    [["last","Last seen"],["xp","XP"],["level","Level"],["streak","Streak"],["questions","Questions"],["hours","Hours"],["badges","Badges"],["name","Name"],["id","ID"],["status","Status"]].forEach(function(o){
+      var op=document.createElement("option"); op.value=o[0]; op.textContent=o[1]; op.setAttribute("data-en",o[1]); ss.appendChild(op);
+    });
+    var sd=document.createElement("button"); sd.type="button"; sd.id="fbSortDir"; sd.className="fbsortdir";
+    sb.appendChild(ss); sb.appendChild(sd); host.insertBefore(sb,head);
+    ss.addEventListener("change",function(){ adminSort.key=ss.value; renderRows(); });
+    sd.addEventListener("click",function(){ adminSort.dir*=-1; renderRows(); });
+  }
+  var ss2=document.getElementById("fbSortSel"); if(ss2&&ss2.value!==adminSort.key) ss2.value=adminSort.key;
+  var sd2=document.getElementById("fbSortDir"); if(sd2) sd2.textContent=(adminSort.dir>0?"\u25B2 ":"\u25BC ")+ADMT(adminSort.dir>0?"Ascending":"Descending");
   head.innerHTML='<span class="fbhspacer"></span>'+COLS.map(function(c){
     var on=adminSort.key===c[0];
     return '<button type="button" class="fbhcell'+(on?' on':'')+'" data-sort="'+c[0]+'">'+ADMT(c[1])+(on?(adminSort.dir>0?' ▲':' ▼'):'')+'</button>';
@@ -13651,7 +13665,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1736";
+    var BUILD_ID="2027-01-01.1746";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14147,7 +14161,7 @@ body .ptab td.pans,body .ecard .ptab td.pans{border:1px solid rgba(255,255,255,.
   padding:7px 10px!important}
 body.light .ptab td.pans,body.light .ecard .ptab td.pans{background:#fff!important;border-color:rgba(0,0,0,.14)!important;box-shadow:none!important}
 <style id="practice-check">
-.chkbar{display:flex;align-items:center;gap:10px;margin:8px 0 4px}
+.chkbar{display:flex;align-items:center;gap:10px;margin:14px 0 8px;padding-top:2px}
 .chkbtn{border:1px solid rgba(245,196,81,.5);background:rgba(245,196,81,.12);color:#f5c451;
   font:inherit;font-weight:800;font-size:12px;padding:7px 14px;border-radius:11px;cursor:pointer}
 .chkbtn:hover{background:rgba(245,196,81,.2)}
@@ -14214,7 +14228,15 @@ body.light .ptab td.pans,body.light .ecard .ptab td.pans{background:#fff!importa
 <style id="scroll-margin-tables">
 /* a table and its Check bar never land under the fixed bar when something
    jumps to them */
-table,.chkbar,.tblwrap{scroll-margin-top:72px}
+table,.chkbar,.tblwrap{scroll-margin-top:92px}
+</style>
+<style id="admin-sortbar">
+.fbsortbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.fbsortbar select{border:1px solid rgba(245,196,81,.35);background:#0b1220;color:#eaf0ff;font:inherit;font-size:12px;
+  padding:7px 10px;border-radius:10px;min-width:0;max-width:100%}
+.fbsortdir{border:1px solid rgba(245,196,81,.5);background:rgba(245,196,81,.12);color:#f5c451;font:inherit;
+  font-weight:800;font-size:12px;padding:7px 12px;border-radius:10px;cursor:pointer}
+@media(max-width:480px){.fbsortbar select{flex:1 1 auto}.fbsortdir{flex:0 0 auto}}
 </style>
 </body>
 </html>
