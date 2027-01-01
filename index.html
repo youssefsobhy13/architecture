@@ -5380,7 +5380,6 @@ function setTab(id, scroll){
   var changed = state.tab!==id;
   state.tab=id; store();
   document.body.setAttribute("data-curtab", id);
-  if(changed && window.__ready) showLoader(420);
   var panels=document.querySelectorAll(".panel");
   for(var i=0;i<panels.length;i++) panels[i].classList.toggle("active", panels[i].id==="panel-"+id);
   revealIn(byId("panel-"+id));
@@ -6341,7 +6340,7 @@ function initApp(){
   if(byId("exClear")) byId("exClear").addEventListener("click",function(){ EXAM.deferred=false; byId("examBody").innerHTML=""; updateScores(); toast(M("اتمسح — ابدأ امتحان جديد","Cleared — start a new exam")); });
   window.addEventListener("scroll",function(){ if(byId("toTop")) byId("toTop").classList.toggle("show", window.scrollY>620); });
   applyTheme(); initTimers(); initGroups(); initSubnavs(); initCalc(); initAuth(); initNotifs(); initReveal(); applyUser(); updateProgress(); updateScores();
-  setTimeout(hideLoader, 2600);
+  setTimeout(hideLoader, 420);
   setTab(state.tab,false); applyFilters(); window.__ready=true;
 }
 if(document.readyState==="loading"){ document.addEventListener("DOMContentLoaded",initApp); } else { initApp(); }
@@ -8313,7 +8312,7 @@ function boot(){
   try{hookTimers()}catch(e){}
   try{reveal()}catch(e){}
   try{checkBadges()}catch(e){}
-  setTimeout(function(){document.documentElement.classList.remove("splashhold")},2600);
+  setTimeout(function(){document.documentElement.classList.remove("splashhold")},1400);
   setTimeout(function(){try{injectHUD();reveal();checkBadges()}catch(e){}},1400);
   setTimeout(function(){try{injectHUD();renderBadges()}catch(e){}},3000);
 }
@@ -10076,7 +10075,6 @@ function roleOf(){
   if(SIM) return SIM.role;
   if(!currentUser) return "visitor";
   var p=profile||{};
-  if(p.status==="blocked") return "blocked";
   if(isOwnerEmail(currentUser.email)) return "owner";
   if(p.role==="admin") return "admin";
   if(!profileComplete(p)) return "incomplete";
@@ -11162,11 +11160,8 @@ function onUserSnap(snap){
     try{ applyAdminNumbers(d); }catch(e){}
     /* and every other surface that reads stored data repaints from it too */
     try{ liveRepaint("user"); }catch(e){}
-    if(d.status==="blocked"){ hideGate(); blockedScreen(); }
-    else{
-      var bb=$("fbblocked");
-      if(bb&&bb.classList.contains("on")){ bb.classList.remove("on"); document.body.classList.remove("fblockedpage"); }
-    }
+    var bb=$("fbblocked");
+    if(bb&&bb.classList.contains("on")){ bb.classList.remove("on"); document.body.classList.remove("fblockedpage"); }
   }catch(e){}
 }
 function watchStudent(uid){
@@ -11983,7 +11978,6 @@ function openDetail(uid){
       +'<div class="fbqbar"><span class="fbqmsg">Nothing to save.</span><button type="button" class="fbabtn fbqsave" disabled>Save changes</button></div>'
       +'<p class="fbanote">Plus and minus change one number at a time and save it straight away. Reset progress is still below.</p></div>':'')
     +'<div class="fbadactions">'
-      +(can("block")?'<button type="button" class="fbabtn" id="fbBlock">'+(r.status==="blocked"?"Unblock":"Block")+'</button>':'')
       +(can("identity")?'<button type="button" class="fbabtn ghost" id="fbEdit">Edit details</button>':'')
       +(can("reset")?'<button type="button" class="fbabtn ghost" id="fbReset">Reset progress</button>':'')
       +'<button type="button" class="fbabtn ghost" id="fbCopy">Copy ID</button>'
@@ -12045,15 +12039,6 @@ function openDetail(uid){
       $("fbMsgText").value=""; toastAdmin("Message sent.");
     }
     catch(e){ toastAdmin("Could not send the message."); }
-  });
-  on("fbBlock","click",function(){
-    if(!can("block")||!canTouchRecord(r)) return;
-    var to=(r.status==="blocked")?"active":"blocked";
-    confirmDo(to==="blocked"?"Block "+r.name+"? They will be locked out until you unblock them.":"Unblock "+r.name+"? They will be able to sign in again.",async function(){
-      await S.updateDoc(S.doc(db,"users",r.uid),{status:to});
-      toastAdmin(to==="blocked"?(r.name+" is blocked now."):(r.name+" can sign in again."));
-      refreshDetail();
-    });
   });
   on("fbEdit","click",function(){
     var box=$("fbEditBox"); box.style.display=(box.style.display==="none"||!box.style.display)?"block":"none";
@@ -12631,9 +12616,17 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
 /* ---------- boot ---------- */
 (async function boot(){
   try{
-    var A=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-    var AU=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js");
-    var FS=await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js");
+    /* the platform is already on screen before this line runs. The SDKs get
+       2.5 seconds and nothing on the page waits for them: if they are slow or
+       dead, the app carries on with the local copy. */
+    var _race=function(p,ms){ return Promise.race([p,new Promise(function(_,rej){
+      setTimeout(function(){ rej(new Error("fb-timeout")); },ms); })]); };
+    var _m=await _race(Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+    ]),2500);
+    var A=_m[0], AU=_m[1], FS=_m[2];
     S=Object.assign({},AU,FS,{serverTimestamp:FS.serverTimestamp});
     app=A.initializeApp(FB_CFG);
     auth=AU.getAuth(app);
@@ -12661,19 +12654,24 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
       if(needsVerify(user)){ hideGate(); showVerifyScreen(user); return; }
       var _vb=$("fbverify"); if(_vb) _vb.classList.remove("on");
       window.FB.admin=isAdmin;
-      var prof=null;
-      try{ prof=await loadProfile(user); }catch(e){}
+      var prof=null, profStalled=false;
+      try{ prof=await Promise.race([loadProfile(user),new Promise(function(_,rej){
+        setTimeout(function(){ rej(new Error("profile-timeout")); },3000); })]); }
+      catch(e){ profStalled=true; }
       profile=prof||null;
       syncRole();
-      if(prof&&prof.status==="blocked"){
-        hideGate(); blockedScreen();
-        return;
-      }
       var b=$("fbblocked"); if(b) b.classList.remove("on");
       document.body.classList.remove("fblockedpage");
       hideGate();
       var already="";
       try{ already=sessionStorage.getItem(HYDRATED)||""; }catch(e){}
+      if(!prof && profStalled){
+        /* the read did not answer in time: the platform carries on with the
+           identity saved on this device, no wall and no sign-out */
+        hideGate();
+        try{ applyAvatar(); }catch(e){}
+        return;
+      }
       if(!prof){
         /* signed in but no document yet: create a minimal one from what we have */
         var fallback=ls(USER_KEY)||{};
@@ -12793,7 +12791,6 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
     window.FB.current=function(){ return currentUser?{uid:currentUser.uid,email:currentUser.email,admin:isAdmin}:null; };
     /* test hook: what the admin panel actually calls */
     if(TESTBUILD) window.FB.rawList=async function(){ var r=await S.getDocs(S.collection(db,"users")); var n=0; r.forEach(function(){n++}); return n; };
-    if(TESTBUILD) window.FB.rawBlock=async function(uid,status){ await S.updateDoc(S.doc(db,"users",uid),{status:status}); return true; };
     window.FB.broadcast=async function(text,uids){
       var sent=0, list=uids||[];
       for(var i=0;i<list.length;i++){
@@ -13198,7 +13195,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1006";
+    var BUILD_ID="2027-01-01.1520";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
