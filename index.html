@@ -5221,6 +5221,7 @@ function langWalk(map){
   var w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT,null,false),n;
   while((n=w.nextNode())){
     var pn=n.parentNode; if(!pn||pn.nodeType!==1||skip[pn.nodeName]) continue;
+    if(pn.closest&&pn.closest("[data-notrans]")) continue;
     var raw=n.nodeValue; if(!raw) continue;
     var t=raw.trim(); if(!t) continue;
     var lead=raw.slice(0,raw.length-raw.replace(/^\s+/,"").length);
@@ -7446,7 +7447,7 @@ function renderHome(){
     {ic:(window.ICX?ICX.deck:""),t:"الاختياري — MCQ practice",
      s:"63 سؤال مقسمين على الشباتر، والسبب بعد كل إجابة.",go:"quiz"},
     {ic:(window.ICX?ICX.print:""),t:"قبل الامتحان — Formulas & Rules",
-     s:"ومعاهم Quick rules وFlashcards للمراجعة السريعة.",go:"laws"}
+     s:"ومعاهم Quick rules و Flashcards للمراجعة السريعة.",go:"laws"}
   ];
   function nb(x){return String(x).replace(/([A-Za-z]) (?=[A-Za-z])/g,'$1\u00a0')}
   var h='<div class="hcard stepcard"><div class="shead"><div class="stx">'
@@ -7454,7 +7455,7 @@ function renderHome(){
       +'<span class="scount">'+rows.length+' خطوات</span></div><div class="slist">';
   rows.forEach(function(r){
     h+='<div class="hrow" data-pgo="'+r.go+'"><span class="hic">'+r.ic+'</span>'
-      +'<span class="ht"><b>'+nb(r.t)+'</b><small>'+nb(r.s)+'</small></span>'
+      +'<span class="ht"><b data-notrans>'+nb(r.t)+'</b><small data-notrans>'+nb(r.s)+'</small></span>'
       +(r.acts
         ? '<span class="hacts">'+r.acts.map(function(a){
             return '<button type="button" class="hbtn" data-pgo="'+a.go+'">'+a.t+'</button>';
@@ -12551,11 +12552,10 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
         }
         if(w){
           if(who.parentNode!==w) w.appendChild(who);
+          /* the drawer header is his name and nothing else: his photo lives in
+             the bar, not here */
           var avs=w.querySelectorAll(".oavw");
-          for(var i=1;i<avs.length;i++){ if(avs[i].parentNode) avs[i].parentNode.removeChild(avs[i]); }
-          var one=w.querySelector(".oavw");
-          if(!one) w.insertAdjacentHTML("afterbegin",window.oavHtml(32));
-          else if(one.parentNode!==w) { one.parentNode.removeChild(one); w.insertAdjacentHTML("afterbegin",window.oavHtml(32)); }
+          for(var i=0;i<avs.length;i++){ if(avs[i].parentNode) avs[i].parentNode.removeChild(avs[i]); }
         }
       }
     }
@@ -12649,17 +12649,22 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
 /* ONE avatar component. His admin photo, its gold frame and the verified check
    are drawn here and nowhere else, so no surface can drift from another. The
    check sits inside the frame's own box, so it never pushes text around. */
-.oavw{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;
-  box-sizing:border-box;vertical-align:middle}
+.oavw{--ck:min(46%,21px);position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;
+  box-sizing:border-box;vertical-align:middle;overflow:visible}
 .oavw>.oavph{width:100%!important;height:100%!important;max-width:none!important;border-radius:50%;object-fit:cover;
   display:block;box-sizing:border-box;border:2px solid rgba(245,196,81,.92);
   box-shadow:0 0 0 1px rgba(245,196,81,.32),0 8px 18px -10px rgba(245,196,81,.9);background:#0b1220}
-.oavck{position:absolute;inset-inline-end:0;bottom:0;width:40%;height:40%;max-width:22px;max-height:22px;min-width:12px;min-height:12px;border-radius:50%;
+.oavck{position:absolute;inset-inline-end:0;bottom:calc(-1 * var(--ck));width:var(--ck);height:var(--ck);border-radius:50%;
   display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:4;box-sizing:border-box;
   background:linear-gradient(135deg,#f5c451,#ffd98d);color:#1a1205;
-  box-shadow:0 0 0 2px rgba(8,12,20,.92),0 2px 6px rgba(0,0,0,.45)}
-.oavck svg{width:72%!important;height:72%!important;display:block;max-width:16px;max-height:16px}
-.oavck svg path{stroke:#1a1205!important;stroke-width:4.8!important;stroke-linecap:round;stroke-linejoin:round;fill:none!important}
+  box-shadow:0 0 0 2.5px rgba(8,12,20,.96),0 3px 9px rgba(0,0,0,.55)}
+.oavck svg{width:76%!important;height:76%!important;display:block;max-width:15px;max-height:15px}
+.oavck svg path{stroke:#1a1205!important;stroke-width:5.2!important;stroke-linecap:round;stroke-linejoin:round;fill:none!important}
+/* the tick sits outside the photo edge and must never be clipped by the bar */
+header.topbar{overflow:visible!important}
+#ownAvBtn{padding:0 3px 2px 0!important;overflow:visible!important}
+#ownAvBtn .oavw{--ck:min(34%,11px)}
+#ownAvBtn .oavw{margin:0 2px 2px 0}
 body.light .oavck{box-shadow:0 0 0 2px #fff,0 2px 6px rgba(0,0,0,.22)}
 /* the bar chip and the drawer row are the two places the component is placed
    by script; both size it and nothing else */
@@ -12715,6 +12720,198 @@ body header.topbar #ownAvBtn{order:1!important}
 body[data-lang="ar"] .bsub-ar{display:inline}
 body[data-lang="ar"] .bsub-en{display:none}
 </style>
+<script id="bidi">
+/* Arabic sentences carry Latin words, formulas and numbers with symbols.
+   Inside an RTL block a run like 2*3/(2-1)+5*3 is reordered: the digits are
+   separated by neutral characters ( * / + ( ) ) which resolve to the paragraph
+   direction, so the number groups lay out right to left and the formula comes
+   out reversed. The fix is to isolate the WHOLE run, not pieces of it: every
+   maximal Latin/math run in an RTL context is wrapped, whole, in one
+   <bdi dir="ltr">, and an Arabic block with no direction of its own is
+   declared rtl. A multi-word Latin label is one phrase even when it is written
+   with non-breaking spaces, with an arrow or a dash between the words, or
+   across inline elements, so those pieces are merged into one island too.
+   This only wraps: not one character of the text is changed.
+   The pass is idempotent - a run already inside a bdi is never touched again,
+   and a merged group has a single member so it is never merged twice. */
+(function(){
+  var AR=/[\u0600-\u06FF]/;
+  var SKIP='script,style,code,pre,textarea,bdi,[data-nobidi],.ltr,.code,.mono,kbd,samp,[contenteditable]';
+  var CH='A-Za-z0-9+\\-*/=<>^%()\\[\\]{}_|~$@#&:;.,!?\'"\\\\\u00d7\u00f7\u2248\u2264\u2265\u2212\u2013\u2014\u00b7\u2022\u2190\u2192\u00a0\u202f\u2007 \t';
+  var RUN=new RegExp('['+CH+']+','g');
+  var TRIML=new RegExp('^[ \t:;.,!?\'"\\\\\u00b7\u00a0\u202f\u2007\u2013\u2014\u2022\u2190\u2192]+');
+  var TRIMR=new RegExp('[ \t:;.,!?\'"\\\\\u00b7\u00a0\u202f\u2007\u2013\u2014\u2022\u2190\u2192]+$');
+  var INLINE={SPAN:1,B:1,I:1,EM:1,STRONG:1,SMALL:1,BDI:1,A:1,SUP:1,SUB:1,MARK:1,U:1,S:1,FONT:1,LABEL:1,ABBR:1,CITE:1,Q:1};
+  var busy=false, passes=0, wrapped=0, merged=0;
+  function rtlAt(el){ try{ return getComputedStyle(el).direction==='rtl'; }catch(e){ return false; } }
+  function blockish(el){ var d=getComputedStyle(el).display; return d==='block'||d==='list-item'||d==='table-cell'||d==='flex'||d==='grid'||d==='inline-block'; }
+  function qualifies(core){
+    if(!/[A-Za-z0-9]/.test(core)) return false;
+    if(/[A-Za-z]/.test(core)) return true;
+    return /[+\-*/=<>^%()\[\]{}\u00d7\u00f7\u2248\u2264\u2265\u2212]/.test(core);
+  }
+  function wrapNode(node){
+    var v=node.nodeValue; if(!v||!v.replace(/\s+/g,'')) return 0;
+    var par=node.parentNode; if(!par||!par.closest) return 0;
+    if(par.closest(SKIP)) return 0;
+    var hasAr=AR.test(v);
+    if(!hasAr && !rtlAt(par)) return 0;
+    var frag=document.createDocumentFragment(), last=0, m, n=0;
+    RUN.lastIndex=0;
+    while((m=RUN.exec(v))){
+      var raw=m[0];
+      var core=raw.replace(TRIML,'').replace(TRIMR,'');
+      if(!core) continue;
+      if(!qualifies(core)) continue;
+      var a=m.index+raw.indexOf(core), b=a+core.length;
+      if(a>last) frag.appendChild(document.createTextNode(v.slice(last,a)));
+      var bd=document.createElement('bdi'); bd.setAttribute('dir','ltr'); bd.textContent=core;
+      /* a formula is one unit: keep a short run on one line so a line break can
+         never split it into two fragments that look reordered */
+      if(core.length<=28) bd.style.whiteSpace='nowrap';
+      frag.appendChild(bd); last=b; n++;
+    }
+    if(!n) return 0;
+    if(last<v.length) frag.appendChild(document.createTextNode(v.slice(last)));
+    par.replaceChild(frag,node);
+    return n;
+  }
+  function latinOnly(n){
+    if(n.nodeType===3){ var v=n.nodeValue; if(!v||!v.replace(/\s+/g,'')) return false; return !AR.test(v); }
+    if(n.nodeType!==1) return false;
+    if(!INLINE[n.tagName]) return false;
+    if(n.tagName!=='BDI' && n.closest && n.closest(SKIP)) return false;
+    var t=n.textContent||''; if(!t||AR.test(t)) return false;
+    return /[A-Za-z]/.test(t);
+  }
+  /* merge consecutive Latin pieces of one label into a single island: a phrase
+     written as "Quick&nbsp;rules" or "Exam <b>←</b> Doctor's paper" must not be
+     two runs, because two runs order right-to-left against each other. */
+  function dispOf(n){ try{ return getComputedStyle(n).display||''; }catch(e){ return ''; } }
+  function mergeIn(el){
+    if(!el||el.nodeType!==1) return 0;
+    if(el.closest&&el.closest(SKIP)) return 0;
+    var kids=[].slice.call(el.childNodes), groups=[], cur=[];
+    for(var i=0;i<kids.length;i++){
+      var n=kids[i];
+      if(n.nodeType===3 && !n.nodeValue.replace(/\s+/g,'')){ if(cur.length) cur.push(n); continue; }
+      if(latinOnly(n)) cur.push(n);
+      else { if(cur.length){ groups.push(cur); cur=[]; } }
+    }
+    if(cur.length) groups.push(cur);
+    var cand=0;
+    for(var g0=0;g0<groups.length;g0++){
+      var c0=groups[g0].filter(function(x){ return !(x.nodeType===3 && !x.nodeValue.replace(/\s+/g,'')); });
+      if(c0.length>=2) cand++;
+    }
+    if(!cand) return 0;
+    /* in a flex or grid container the children are items, not inline siblings:
+       moving them inside one inline box would change their layout */
+    var pd=dispOf(el);
+    if(/flex|grid/.test(pd)) return 0;
+    var made=0;
+    for(var g=0;g<groups.length;g++){
+      var grp=groups[g].filter(function(x){
+        if(x.nodeType===3) return !!x.nodeValue.replace(/\s+/g,'');
+        var d=dispOf(x);
+        return d.indexOf('inline')===0 || d==='contents';
+      });
+      if(grp.length<2) continue;
+      var txt=grp.map(function(x){ return x.textContent||x.nodeValue||''; }).join(' ');
+      if((txt.match(/[A-Za-z]{2,}/g)||[]).length<2) continue;
+      var bd=document.createElement('bdi'); bd.setAttribute('dir','ltr');
+      if(txt.length<=28) bd.style.whiteSpace='nowrap';
+      var first=groups[g][0], last=groups[g][groups[g].length-1], stop=last.nextSibling;
+      el.insertBefore(bd,first);
+      var node=first;
+      while(node&&node!==stop){ var nx=node.nextSibling; bd.appendChild(node); node=nx; }
+      made++;
+    }
+    return made;
+  }
+  function mergePass(root){
+    var els=(root.querySelectorAll?root.querySelectorAll('*'):[]), n=0;
+    for(var i=0;i<els.length;i++){ if(els[i].closest&&els[i].closest(SKIP)) continue; n+=mergeIn(els[i]); }
+    return n;
+  }
+  function dirPass(root){
+    var els=root.querySelectorAll?root.querySelectorAll('*'):[];
+    for(var j=0;j<els.length;j++){
+      var el=els[j];
+      if(el.getAttribute('dir')||el.closest(SKIP)) continue;
+      var own='';
+      for(var c=el.firstChild;c;c=c.nextSibling){ if(c.nodeType===3) own+=c.nodeValue; }
+      if(!AR.test(own)||!blockish(el)) continue;
+      var hasDir=false, e2=el;
+      while(e2&&e2!==root.parentNode){ if(e2.getAttribute&&e2.getAttribute('dir')){ hasDir=true; break; } e2=e2.parentNode; }
+      if(hasDir) continue;
+      var lat=(own.match(/[A-Za-z]/g)||[]).length, ar=(own.match(/[\u0600-\u06FF]/g)||[]).length;
+      if(lat>ar) continue;
+      el.setAttribute('dir','rtl');
+    }
+  }
+  var lastMs=0;
+  function fix(root){
+    if(!root||busy) return 0;
+    busy=true; var n=0, t0=(window.performance&&performance.now)?performance.now():Date.now();
+    try{
+      var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null), t, nodes=[];
+      while((t=walker.nextNode())) nodes.push(t);
+      for(var i=0;i<nodes.length;i++) n+=wrapNode(nodes[i]);
+      dirPass(root);
+      var mg=mergePass(root); merged+=mg;
+      passes++; wrapped+=n;
+      lastMs=Math.round(((window.performance&&performance.now)?performance.now():Date.now())-t0);
+    }catch(e){}finally{ busy=false; }
+    return n;
+  }
+  window.__bidiFix=fix;
+  window.__bidiStats=function(){ return {passes:passes, wrapped:wrapped, merged:merged, lastMs:lastMs, bdis:document.querySelectorAll('bdi[dir="ltr"]').length}; };
+  function runAll(){ try{ fix(document.body); }catch(e){} }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(runAll,260); });
+  else setTimeout(runAll,260);
+  var orig=window.setTab;
+  if(orig&&!orig.__bidi){ var w=function(){ var r=orig.apply(this,arguments); setTimeout(runAll,80); return r; }; w.__bidi=1; window.setTab=w; }
+  function fixSubtree(node){
+    if(!node) return 0;
+    if(node.nodeType===3) return wrapNode(node);
+    if(node.nodeType!==1) return 0;
+    if(node.closest&&node.closest(SKIP)) return 0;
+    var w=document.createTreeWalker(node,NodeFilter.SHOW_TEXT,null), t, arr=[];
+    while((t=w.nextNode())) arr.push(t);
+    var n=0; for(var i=0;i<arr.length;i++) n+=wrapNode(arr[i]);
+    n+=mergeIn(node); if(node.parentElement) n+=mergeIn(node.parentElement);
+    return n;
+  }
+  var mo=null;
+  function watch(){
+    var m=document.getElementById('main'); if(!m||mo) return;
+    mo=new MutationObserver(function(list){
+      if(busy) return;
+      mo._q=mo._q||[];
+      for(var i=0;i<list.length;i++){
+        var r=list[i];
+        if(r.type==='characterData'){ mo._q.push(r.target); }
+        else { for(var j=0;j<r.addedNodes.length;j++) mo._q.push(r.addedNodes[j]); }
+      }
+      clearTimeout(mo._t);
+      mo._t=setTimeout(function(){
+        if(busy){ mo._t=setTimeout(arguments.callee,180); return; }
+        var q=mo._q||[]; mo._q=[];
+        busy=true; var n=0, t0=(window.performance&&performance.now)?performance.now():Date.now();
+        try{
+          for(var k=0;k<q.length;k++){ var nd=q[k]; if(!nd) continue; if(nd.nodeType===1&&!nd.isConnected) continue; n+=fixSubtree(nd); }
+          passes++; wrapped+=n;
+          lastMs=Math.round(((window.performance&&performance.now)?performance.now():Date.now())-t0);
+        }catch(e){}finally{ busy=false; }
+      },180);
+    });
+    mo.observe(m,{childList:true,characterData:true,subtree:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(watch,300); });
+  else setTimeout(watch,300);
+})();
+</script>
 <script id="no-auto-nav">
 /* Nothing the app does on its own may change the page he is on.
    A page change is allowed when he tapped a navigation control a moment
@@ -12779,7 +12976,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.0758";
+    var BUILD_ID="2027-01-01.0900";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -13058,7 +13255,7 @@ body[data-lang="ar"] #fbadmin .fbhcell{font-size:10.5px;letter-spacing:0}
   background:linear-gradient(160deg,rgba(245,196,81,.22),rgba(245,196,81,.07))!important;
   border:2px solid rgba(245,196,81,.55)!important;text-transform:uppercase}
 #fbadmin .fbarow .fbav .oavw{width:34px!important;height:34px!important;min-width:34px!important}
-#fbadmin .fbarow .fbav .oavw .oavck{width:38%!important;height:38%!important;min-width:9px!important;min-height:9px!important}
+#fbadmin .fbarow .fbav .oavw{--ck:min(38%,20px)}
 /* the detail view draws the same circle, larger */
 #fbadmin .fbaprofav{width:96px!important;height:96px!important;min-width:96px!important;border-radius:50%!important;overflow:visible!important;
   display:flex!important;align-items:center!important;justify-content:center!important}
