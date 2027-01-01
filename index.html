@@ -1190,6 +1190,11 @@ body.light .nbubble .nbh{color:#26364f}
 .nitem.unread .ndot{background:#7c9cff;box-shadow:0 0 10px #7c9cff}
 .nitem.unread{border-color:rgba(124,156,255,.34);background:linear-gradient(180deg,rgba(24,34,56,.95),rgba(11,17,30,.96))}
 .nbody{flex:1;min-width:0}
+/* a message card reads in three lines: the sender, then the title with its
+   time, then the body. The sender's check badge hangs below the avatar, so the
+   title line starts clear of it instead of running into it. */
+.nitem .nbody>.fbsender{margin:0 0 16px}
+.nitem .nbody>.ntop{margin:0;align-items:baseline}
 .ntop{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap}
 .ntop b{font-size:13.5px;font-weight:900;color:#fff}
 .ntime{font-size:10px;color:var(--dim2);white-space:nowrap}
@@ -13528,7 +13533,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1601";
+    var BUILD_ID="2027-01-01.1602";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
