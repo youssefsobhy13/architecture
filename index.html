@@ -8652,7 +8652,7 @@ window.__adminApply=function(changed,adminBadges,opt){
         /* one state per edit per student: an edit already seen, or already put
            off to the next open, never pops up again in this session */
         var _dis=(window.profile&&window.profile.extra&&Array.isArray(window.profile.extra.dismissed))?window.profile.extra.dismissed:[];
-        if(!(seen&&seen.sig===sig)&&_dis.indexOf(sig)<0&&window.admEditPopup) window.admEditPopup(lines,sig,ar);
+        if(!(seen&&seen.sig===sig)&&_dis.indexOf(sig)<0&&window.admEditPopup) window.admEditPopup(lines,sig,ar,G.xp);
       }
     }catch(e){}
     return true;
@@ -11509,7 +11509,7 @@ function whoEdited(){
   try{ if(typeof instructorName==="function"){ var n=instructorName(); if(n) return n; } }catch(e){}
   return "Youssef Sobhy";
 }
-function admEditPopup(lines,sig,ar){
+function admEditPopup(lines,sig,ar,totalXp){
   var arp=(ar!=null)?!!ar:(window.ML==="ar");
   var C=window.__celebrate||window.celebrate;
   if(!C) return;
@@ -11519,8 +11519,11 @@ function admEditPopup(lines,sig,ar){
   var h3=cel.querySelector("h3"); if(h3) h3.textContent=whoEdited();
   var cx=cel.querySelector(".celx");
   if(cx){
+    /* the row under the name shows the same total the line above it was built
+       from, so a card can never print two different XP numbers */
     var xpNow=null;
-    try{ xpNow=(window.FX&&window.FX.state)?window.FX.state().xp:null; }catch(e){}
+    if(totalXp!=null&&isFinite(Number(totalXp))) xpNow=Number(totalXp);
+    else { try{ xpNow=(window.FX&&window.FX.state)?window.FX.state().xp:null; }catch(e){} }
     var digits=(cx.textContent||"").replace(/[^\d]/g,"");
     cx.innerHTML='<span dir="'+(arp?"rtl":"ltr")+'">'+(arp?"مجموع النقاط: ":"Total XP: ")+'<bdi dir="ltr">'+((xpNow!=null)?xpNow:(digits||""))+'</bdi></span>';
   }
@@ -14004,7 +14007,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2210";
+    var BUILD_ID="2027-01-01.2220";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
