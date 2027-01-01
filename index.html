@@ -10817,8 +10817,6 @@ function ensureCompletePanel(){
   p.innerHTML='<div class="fbcwrap">'
     +'<div class="fbchead"><h2>Finish your profile</h2>'
       +'<p>One step before you go in. These details are your student record on the platform, and the admin sees them.</p></div>'
-    +'<div class="fbcwarn" role="alert"><b>Warning</b>'
-      +'<span>Any false information gets the account blocked by the admin. A wrong name, a wrong student ID or a wrong gender is enough to block it, and a blocked account cannot open the platform.</span></div>'
     +'<div class="fbcform">'
       +'<label class="fbcfield"><span>Full name</span><input id="fbcName" type="text" autocomplete="name" placeholder="Your name as it is in the university"></label>'
       +'<label class="fbcfield"><span>Student ID</span><input id="fbcId" type="text" inputmode="numeric" dir="ltr" placeholder="42510 + 3 digits"></label>'
@@ -10857,7 +10855,11 @@ function showCompletePage(prof,user){
   setTimeout(function(){ try{ if(nm) nm.focus(); }catch(err){} },200);
 }
 window.FB__showComplete=function(prof,user){ showCompletePage(prof||{name:"",id:"",gender:""},user||{email:"you@example.com"}); };
-async function saveCompleteProfile(){
+/* the details are kept on the phone first and the student goes straight in.
+   The record is pushed to Firestore in the background and retried until it
+   lands: no network problem can hold anyone on this page. */
+var PENDING_PROFILE="csa_pending_profile_v1";
+function saveCompleteProfile(){
   var e=document.getElementById("fbcErr"); if(e) e.textContent="";
   var nm=(document.getElementById("fbcName").value||"").trim();
   var idv=(document.getElementById("fbcId").value||"").replace(/[^0-9]/g,"");
@@ -10865,21 +10867,81 @@ async function saveCompleteProfile(){
   if(nm.length<2){ if(e) e.textContent="Write your full name, at least two letters."; return; }
   if(idv.length!==8||idv.indexOf("42510")!==0){ if(e) e.textContent="The student ID is 42510 plus three digits (8 numbers)."; return; }
   if(g!=="ذكر"&&g!=="أنثى"){ if(e) e.textContent="Choose your gender."; return; }
-  if(!currentUser||!S||!db){ if(e) e.textContent="Sign in again to save."; return; }
-  var btn=document.getElementById("fbcSave"); if(btn){ btn.disabled=true; btn.textContent="Saving…"; }
-  try{
-    await S.updateDoc(S.doc(db,"users",currentUser.uid),{name:nm,id:idv,gender:g,
-      email:currentUser.email||document.getElementById("fbcEmail").value||"",lastSeen:S.serverTimestamp()});
-    var prof=await loadProfile(currentUser);
-    window.__needsProfile=false;
-    profile=prof;
-    try{ hydrate(prof||{name:nm,id:idv,gender:g},currentUser.uid); }
-    catch(err){ try{ softRefresh(); }catch(_){} }
-  }catch(err){
-    if(btn){ btn.disabled=false; btn.textContent="Save and continue"; }
-    if(e) e.textContent="Could not save your details. Check your connection and try again.";
-  }
+  var emEl=document.getElementById("fbcEmail");
+  var uid=(currentUser&&currentUser.uid)||"";
+  var email=(currentUser&&currentUser.email)||(emEl&&emEl.value)||"";
+  var rec={name:nm,id:idv,gender:g,email:email};
+  /* on this device, now */
+  try{ lss(USER_KEY,{name:nm,id:idv,g:(g==="أنثى"?"f":"m"),uid:uid,email:email}); }catch(_){}
+  try{ profile=Object.assign({},profile||{},rec); }catch(_){}
+  window.__needsProfile=false;
+  try{ if(uid) sessionStorage.setItem(HYDRATED,uid); }catch(_){}
+  try{ if(window.applyUser) applyUser(); }catch(_){}
+  try{ if(window.applyAvatar) applyAvatar(); }catch(_){}
+  try{ softRefresh(); }catch(_){}
+  queueProfileSave(rec);
+  try{ toast("اتحفظت على الموبايل ✓  ·  Saved on this phone"); }catch(_){}
+  try{ setTab("home"); }catch(_){}
+  try{ window.scrollTo(0,0); }catch(_){}
 }
+function queueProfileSave(rec){
+  try{ localStorage.setItem(PENDING_PROFILE,JSON.stringify(rec)); }catch(e){}
+  pushProfileNow(0);
+}
+function pushProfileNow(tries){
+  tries=tries||0;
+  var raw=null;
+  try{ raw=JSON.parse(localStorage.getItem(PENDING_PROFILE)||"null"); }catch(e){}
+  if(!raw) return;
+  /* never write without a signed-in user: request.auth.uid is what the rules
+     check, so the queued record waits for auth instead of bouncing */
+  if(!(window.FB&&window.FB.ready)||!S||!db||!currentUser){ scheduleProfileRetry(tries); return; }
+  var ref=S.doc(db,"users",currentUser.uid);
+  var base={name:raw.name,id:raw.id,gender:raw.gender,
+            email:raw.email||currentUser.email||"",lastSeen:S.serverTimestamp()};
+  /* the create rule needs status 'active' and only these keys; an existing
+     record keeps whatever status it has, so the status-free form is the
+     fallback when the server refuses the first shape */
+  var withStatus=Object.assign({status:"active"},base);
+  var done=function(){
+    try{ localStorage.removeItem(PENDING_PROFILE); }catch(e){}
+    try{ window.__lastSaveError=null; }catch(e){}
+    try{ toast("بياناتك اتحفظت على حسابك ✓  ·  Your details are saved to your account"); }catch(e){}
+    try{ loadProfile(currentUser).then(function(pp){ if(pp){ profile=pp; try{softRefresh()}catch(e){} } }); }catch(e){}
+  };
+  var refused=function(err){
+    var code=(err&&err.code)||"unknown";
+    try{ window.__lastSaveError={code:code,message:String((err&&err.message)||err).slice(0,220)}; }catch(e){}
+    try{ console.warn("[profile-save] the server refused the write:",code,(err&&err.message)||err); }catch(e){}
+    if(!window.__saveNoteShown){
+      window.__saveNoteShown=1;
+      try{ toast("محفوظة على الموبايل — نسخة الحساب اترفضت ("+code+") وبنعيد المحاولة  ·  Saved on this phone, the account copy was refused ("+code+"), retrying"); }catch(e){}
+    }
+    scheduleProfileRetry(tries);
+  };
+  try{
+    S.setDoc(ref,withStatus,{merge:true}).then(done,function(e){
+      if(((e&&e.code)||"")==="permission-denied"){
+        try{ S.setDoc(ref,base,{merge:true}).then(done,refused); }catch(_){ refused(e); }
+        return;
+      }
+      refused(e);
+    });
+  }catch(e){ refused(e); }
+}
+function scheduleProfileRetry(tries){
+  tries=(tries||0)+1;
+  if(tries>40) return;
+  setTimeout(function(){ try{ pushProfileNow(tries); }catch(e){} }, Math.min(30000,1500*Math.pow(1.35,tries)));
+}
+try{ window.addEventListener("online",function(){ try{ pushProfileNow(0); }catch(e){} }); }catch(e){}
+try{ window.__fbFlush=function(){ try{ pushProfileNow(0); }catch(e){} }; }catch(e){}
+/* test hook: drive the queued profile write with a fake Firestore */
+try{ if(TESTBUILD) window.FB__flushWith=function(fakeS,fakeDb,fakeUser){
+  S=fakeS; db=fakeDb; currentUser=fakeUser; window.FB={ready:true};
+  try{ pushProfileNow(0); }catch(e){ return String(e&&e.message||e); }
+  return "queued";
+}; }catch(e){}
 function hydrate(prof,uid){
   var u={name:prof.name||"",id:prof.id||"",g:(prof.gender==="أنثى"?"f":"m"),uid:uid,email:prof.email||""};
   lss(USER_KEY,u);
@@ -12614,19 +12676,20 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
 };
 
 /* ---------- boot ---------- */
-(async function boot(){
+var __fbMods=null;
+function __fbLoad(){
+  if(!__fbMods) __fbMods=Promise.all([
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
+    import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+  ]);
+  return __fbMods;
+}
+/* the page never waits for these files, but they are never abandoned either:
+   the moment they land the app initialises and any queued write goes out */
+async function initFB(_m){
+  var A=_m[0], AU=_m[1], FS=_m[2];
   try{
-    /* the platform is already on screen before this line runs. The SDKs get
-       2.5 seconds and nothing on the page waits for them: if they are slow or
-       dead, the app carries on with the local copy. */
-    var _race=function(p,ms){ return Promise.race([p,new Promise(function(_,rej){
-      setTimeout(function(){ rej(new Error("fb-timeout")); },ms); })]); };
-    var _m=await _race(Promise.all([
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js"),
-      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
-    ]),2500);
-    var A=_m[0], AU=_m[1], FS=_m[2];
     S=Object.assign({},AU,FS,{serverTimestamp:FS.serverTimestamp});
     app=A.initializeApp(FB_CFG);
     auth=AU.getAuth(app);
@@ -12638,6 +12701,9 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
 
     AU.onAuthStateChanged(auth,async function(user){
       currentUser=user||null;
+      /* a record saved while auth was still resolving goes out the moment the
+         uid exists: the rules check request.auth.uid */
+      try{ if(user&&window.__fbFlush) window.__fbFlush(); }catch(e){}
       if(!user){
         profile=null; isAdmin=false; adminSel=null;
         var ab=$("fbAdminBtn"); if(ab) ab.remove();
@@ -12799,7 +12865,7 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
       }
       return sent;
     };
-    if(TESTBUILD) window.FB.rawMsg=async function(uid,text){ var face=await senderFace(); await S.addDoc(S.collection(db,"messages"),{to:uid,text:text,from:"admin",fromName:face.name||instructorName(),fromPhoto:face.photo||OWNER_PHOTO,createdAt:S.serverTimestamp()}); return true; };
+    if(TESTBUILD) window.FB__rawMsg=async function(uid,text){ var face=await senderFace(); await S.addDoc(S.collection(db,"messages"),{to:uid,text:text,from:"admin",fromName:face.name||instructorName(),fromPhoto:face.photo||OWNER_PHOTO,createdAt:S.serverTimestamp()}); return true; };
     window.FB.delMsg=async function(id){
       if(!id) return false;
       await S.deleteDoc(S.doc(db,"messages",id));
@@ -12821,6 +12887,21 @@ if(TESTBUILD) window.FBadminPreview=function(rows){
     /* offline or blocked CDN: leave the page on its local copy */
     window.FB.ready=false; window.FB.error=String(e&&e.message||e);
   }
+  /* anything saved while the SDK was still on its way goes out now */
+  try{ if(window.__fbFlush) window.__fbFlush(); }catch(e){}
+}
+(async function boot(){
+  var p=__fbLoad(), m=null;
+  try{
+    m=await Promise.race([p,new Promise(function(res){ setTimeout(function(){ res(null); },2500); })]);
+  }catch(e){ m=null; }
+  if(m) return initFB(m);
+  /* slow or dead right now: the platform is already usable, the files keep
+     loading in the background, and the app initialises whenever they arrive */
+  try{ window.FB.slow=true; }catch(e){}
+  p.then(function(mm){ return initFB(mm); }).catch(function(e){
+    window.FB.ready=false; window.FB.error=String(e&&e.message||e);
+  });
 })();
 
 </script>
@@ -13195,7 +13276,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1520";
+    var BUILD_ID="2027-01-01.1528";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
