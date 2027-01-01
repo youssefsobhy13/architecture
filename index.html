@@ -10776,10 +10776,21 @@ function blockedScreen(msg){
     /* nothing actionable: no sign out, no way to the sign-in page, no second
        account from here. The block message and nothing else. */
     b.innerHTML='<div class="fbbcard"><div class="fbbt">Account stopped</div>'
-      +'<p class="fbbm"></p></div>';
+      +'<p class="fbbm"></p>'
+      +'<p class="fbbwhy" hidden></p>'
+      +'<a class="fbbwa" href="https://wa.me/201066781530?text='+encodeURIComponent("Hello, I am writing about my account on the platform, which has been stopped.")+'" target="_blank" rel="noopener">WhatsApp the Owner</a>'
+      +'</div>';
     document.body.appendChild(b);
   }
   b.querySelector(".fbbm").textContent=msg||"Your account has been stopped. Ask the Owner if you think this is a mistake.";
+  /* the reason the admin wrote when blocking, shown on this screen itself */
+  var why=b.querySelector(".fbbwhy");
+  var note="";
+  try{ note=(window.profile&&profile.blockMsg)||""; }catch(e){}
+  if(why){ if(note){ why.textContent=note; why.hidden=false; } else { why.textContent=""; why.hidden=true; } }
+  var wa=b.querySelector(".fbbwa");
+  if(wa){ var ar=(window.ML==="ar"); wa.textContent=ar?"كلم الأونر على واتساب":"WhatsApp the Owner";
+    wa.href="https://wa.me/201066781530?text="+encodeURIComponent(ar?"أهلاً، بكتبلك بخصوص حسابي على المنصة اللي اتقفل.":"Hello, I am writing about my account on the platform, which has been stopped."); }
   b.classList.add("on");
   document.body.classList.add("fblockedpage");
   lockBlockedChrome(true);
@@ -12454,7 +12465,7 @@ function openDetail(uid){
     confirmDo(to==="blocked"?"Block "+r.name+"? They will be locked out until you unblock them.":"Unblock "+r.name+"? They will be able to sign in again.",async function(){
       var base=to==="blocked"?(r.name+" is blocked now."):(r.name+" can sign in again.");
       /* 1. the action itself */
-      try{ await S.updateDoc(S.doc(db,"users",r.uid),{status:to}); }
+      try{ await S.updateDoc(S.doc(db,"users",r.uid),{status:to, blockMsg:(to==="blocked"?(note||""):"")}); }
       catch(e){ adminFail(e); return; }
       /* 2. the message, only if he wrote one, and never in the way of the action */
       if(!note){ toastAdmin(base); refreshDetail(); return; }
@@ -13681,7 +13692,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1820";
+    var BUILD_ID="2027-01-01.1824";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14290,5 +14301,11 @@ main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
   },30000);
 })();
 </script>
+<style id="blocked-why">
+.fbbwhy{margin:10px 0 0;padding:10px 12px;border-radius:12px;border:1px solid rgba(248,113,113,.35);
+  background:rgba(248,113,113,.10);color:#ffe7e7;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.fbbwa{display:inline-flex;align-items:center;justify-content:center;margin-top:12px;padding:11px 16px;border-radius:12px;
+  background:#25D366;color:#062b14;font-weight:800;font-size:13px;text-decoration:none}
+</style>
 </body>
 </html>
