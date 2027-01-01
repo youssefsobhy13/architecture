@@ -10782,52 +10782,37 @@ function blockedScreen(msg){
     b=mk("div","fbblocked"); b.id="fbblocked";
     /* nothing actionable: no sign out, no way to the sign-in page, no second
        account from here. The block message and nothing else. */
-    /* the block card is the same component as the admin-edit card: it is
-       cloned from it so the crown, the laurel, the gold ring and the tick can
-       never drift apart between the two */
-    var cel0=document.getElementById("celebrate");
-    var cardSrc=cel0?(cel0.querySelector(".celcard")||cel0.firstElementChild):null;
-    if(cardSrc){
-      var card=cardSrc.cloneNode(true);
-      var oldBtns=card.querySelector(".celbtns"); if(oldBtns) oldBtns.remove();
-      var oldX=card.querySelector(".celx"); if(oldX) oldX.remove();
-      var oldClose=card.querySelector(".celclose"); if(oldClose) oldClose.remove();
-      b.innerHTML=''; b.appendChild(card);
-    }
-    if(!b.firstElementChild){
-      b.innerHTML='<div class="fbbcard">'
-        +'<div class="fbbmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5"></path><path d="M12 16.2v.2"></path></svg></div>'
-        +'<div class="fbbt"></div>'
-        +'<p class="fbbm"></p>'
-        +'</div>';
-    }
+    var waSvg='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.8 14.03c-.24.68-1.4 1.3-1.93 1.35-.5.05-1.08.15-3.13-.65-2.46-.97-4.03-3.5-4.15-3.66-.12-.16-.99-1.32-.99-2.52s.63-1.79.85-2.03c.22-.24.48-.3.64-.3.16 0 .32 0 .46.01.15.01.35-.06.55.42.2.48.68 1.66.74 1.78.06.12.1.26.02.42-.08.16-.12.26-.24.4-.12.14-.25.31-.36.42-.12.12-.24.25-.1.49.14.24.62 1.02 1.33 1.65.91.81 1.68 1.06 1.92 1.18.24.12.38.1.52-.06.14-.16.6-.7.76-.94.16-.24.32-.2.54-.12.22.08 1.4.66 1.64.78.24.12.4.18.46.28.06.1.06.58-.18 1.26z"/></svg>';
+    b.innerHTML='<div class="fbbcard2">'
+      +'<div class="fbbart" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3l7 3v5.2c0 4.2-2.9 7.6-7 9.3-4.1-1.7-7-5.1-7-9.3V6l7-3z" fill="rgba(245,196,81,.16)"/><path d="M9.6 10.4v3.2M12 10.4v3.2M14.4 10.4v3.2" stroke="#f5c451" stroke-width="1.9" stroke-linecap="round"/></svg></div>'
+      +'<div class="fbbcol">'
+      +'<div class="fbbt2"></div>'
+      +'<p class="fbbm2"></p>'
+      +'<div class="fbbnote2" hidden><span class="fbbi" aria-hidden="true">i</span><div><b class="fbbnlab2"></b><p class="fbbnbody2"></p></div></div>'
+      +'<a class="fbbwa2" href="#" target="_blank" rel="noopener"><span class="fbbwav2"></span><span class="fbbwai">'+waSvg+'</span><span class="fbbwat"></span><span class="fbbwar" aria-hidden="true">&rsaquo;</span></a>'
+      +'</div></div>';
     document.body.appendChild(b);
   }
   var ar0=(window.ML==="ar");
   var note="";
   try{ note=(window.profile&&profile.blockMsg)||""; }catch(e){}
-  var head=b.querySelector(".fbbt")||b.querySelector("h3");
-  var body=b.querySelector(".fbbm")||b.querySelector("p");
-  if(head) head.textContent=ar0?"الحساب موقوف مؤقتًا":"Your account is paused";
-  if(body) body.textContent=msg||(ar0?"الحساب متوقف دلوقتي. كلّم الأونر لو فاكر إن ده غلط.":"Your account is paused right now. Message the Owner if you think this is a mistake.");
-  var host=b.querySelector(".fbbcard")||b.querySelector(".celcard")||b.firstElementChild;
-  var box=b.querySelector(".fbbnote");
-  if(!box&&host){ box=document.createElement("div"); box.className="fbbnote"; box.hidden=true;
-    box.innerHTML='<span class="fbbnlab"></span><p class="fbbnbody"></p>'; host.appendChild(box); }
-  if(box){ box.hidden=!note;
-    var lab=box.querySelector(".fbbnlab"), nb=box.querySelector(".fbbnbody");
-    if(lab) lab.textContent=ar0?"رسالة من الإدارة":"Message from the admin";
-    if(nb) nb.textContent=note||""; }
-  var wa=b.querySelector(".fbbwa");
-  if(!wa&&host){ wa=document.createElement("a"); wa.className="fbbwa"; wa.target="_blank"; wa.rel="noopener";
-    wa.innerHTML='<span class="fbbwav"></span><span class="fbbwax"><b></b><small></small></span>'; host.appendChild(wa); }
+  var head=b.querySelector(".fbbt2"), body=b.querySelector(".fbbm2");
+  if(head) head.innerHTML=ar0?('الحساب <b>موقوف</b> مؤقتًا'):('Your account is <b>paused</b>');
+  if(body) body.textContent=msg||(ar0?"حسابك متوقف دلوقتي. كلّم الأونر لو فاكر إن ده غلط.":"Your account is paused right now. Message the Owner if you think this is a mistake.");
+  var box=b.querySelector(".fbbnote2");
+  if(box){
+    box.hidden=!note;
+    var lab=box.querySelector(".fbbnlab2"), nb=box.querySelector(".fbbnbody2");
+    if(lab) lab.textContent=ar0?"رسالة من الإدارة:":"Message from the Admin:";
+    if(nb) nb.textContent=note||"";
+  }
+  var wa=b.querySelector(".fbbwa2");
   if(wa){
     wa.href="https://wa.me/201066781530?text="+encodeURIComponent(ar0?"أهلاً، بكتبلك بخصوص حسابي على المنصة اللي اتقفل.":"Hello, I am writing about my account on the platform, which has been paused.");
-    var av=wa.querySelector(".fbbwav");
+    var av=wa.querySelector(".fbbwav2");
     if(av&&!av.innerHTML){ av.innerHTML='<span class="oavw"><img class="oavph" alt="" src="'+(window.OWNER_PHOTO||"")+'"><span class="oavck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg></span></span>'; }
-    var bb=wa.querySelector(".fbbwax b"), sm=wa.querySelector(".fbbwax small");
-    if(bb) bb.textContent=ar0?"كلّم الأونر على واتساب":"Message the Owner on WhatsApp";
-    if(sm) sm.textContent=ar0?"رد على سؤالك عن الحساب":"Ask about this account";
+    var tx=wa.querySelector(".fbbwat");
+    if(tx) tx.textContent=ar0?"كلّم الأونر على واتساب":"Message the Owner on WhatsApp";
   }
   b.classList.add("on");
   document.body.classList.add("fblockedpage");
@@ -13732,7 +13717,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1836";
+    var BUILD_ID="2027-01-01.1840";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14364,13 +14349,42 @@ main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
 .fbbnlab{display:block;font-size:11px;font-weight:800;letter-spacing:.04em;color:#f5c451;margin-bottom:6px}
 .fbbnbody{margin:0;color:#e8eefc;font-size:13px;line-height:1.8;white-space:pre-wrap}
 .fbbwa{display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:10px 14px;border-radius:16px;
-  background:#25D366;color:#062b14;text-decoration:none;font-weight:800;text-align:start}
+  background:linear-gradient(180deg,rgba(245,196,81,.18),rgba(245,196,81,.08));
+  border:1px solid rgba(245,196,81,.45);color:#f5c451;text-decoration:none;font-weight:800;text-align:start}
 .fbbwa .fbbwav .oavw{width:38px;height:38px;min-width:38px}
 .fbbwa .fbbwav .oavph{border:2px solid #0b1220}
 .fbbwax{display:flex;flex-direction:column;line-height:1.25}
 .fbbwax b{font-size:13.5px}
-.fbbwax small{font-size:11px;font-weight:700;opacity:.75}
+.fbbwax small{font-size:11px;font-weight:700;color:#9fb0cc;opacity:1}
 @media(max-width:420px){.fbbcard{padding:22px 16px 16px}.fbbt{font-size:17px}}
+</style>
+<style id="blocked-card2">
+#fbblocked{position:fixed;inset:0;z-index:9990;display:none;place-items:center;padding:18px;
+  background:radial-gradient(120% 120% at 50% 0%,#0b1220,#05080f 70%)}
+#fbblocked.on{display:grid}
+.fbbcard2{width:min(720px,100%);display:grid;grid-template-columns:200px 1fr;gap:20px;align-items:center;
+  background:linear-gradient(180deg,#0d1626,#0a111d);border:1px solid rgba(90,150,255,.35);border-radius:22px;
+  padding:20px 22px;box-shadow:0 30px 80px -34px rgba(0,0,0,.95),inset 0 0 0 1px rgba(245,196,81,.12)}
+.fbbart{display:grid;place-items:center;color:#7fb3ff}
+.fbbart svg{width:132px;height:132px;filter:drop-shadow(0 10px 26px rgba(80,140,255,.35))}
+.fbbcol{min-width:0}
+.fbbt2{font-size:26px;line-height:1.2;font-weight:800;color:#f2f6ff;margin:0 0 8px}
+.fbbt2 b{color:#f5c451}
+.fbbm2{margin:0 0 14px;color:#aebdd6;font-size:14px;line-height:1.7}
+.fbbnote2{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:11px 13px;border-radius:13px;
+  border:1px solid rgba(90,150,255,.35);background:rgba(90,150,255,.07)}
+.fbbi{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;
+  color:#7fb3ff;border:1px solid rgba(127,179,255,.55);margin-top:1px}
+.fbbnlab2{display:block;font-size:12px;font-weight:800;color:#f5c451;margin-bottom:3px}
+.fbbnbody2{margin:0;color:#cfdaea;font-size:13px;line-height:1.7;white-space:pre-wrap}
+.fbbwa2{display:flex;align-items:center;gap:10px;padding:9px 14px;border-radius:14px;text-decoration:none;
+  background:linear-gradient(180deg,#2fbf5c,#1f9a49);border:1px solid rgba(255,255,255,.14);color:#fff;font-weight:800}
+.fbbwa2 .fbbwav2 .oavw{width:30px;height:30px;min-width:30px}
+.fbbwa2 .fbbwai svg{width:20px;height:20px;display:block}
+.fbbwat{flex:1 1 auto;font-size:14px}
+.fbbwar{font-size:22px;line-height:1;opacity:.9}
+@media(max-width:640px){.fbbcard2{grid-template-columns:1fr;gap:10px;padding:18px 16px;text-align:start}
+  .fbbart svg{width:84px;height:84px}.fbbt2{font-size:21px}}
 </style>
 </body>
 </html>
