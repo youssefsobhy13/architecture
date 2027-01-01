@@ -5181,6 +5181,10 @@ try{
    the way to English. Content that is not a key (the explanation, the
    questions, the formulas) is never touched. */
 var LANGDICT={
+"Formulas":"القوانين","Doctor's paper":"ورقة الدكتور","My Profile":"حسابي","My progress":"تقدمي","My Progress":"تقدمي","Continue":"كمّل","Platform":"المنصة",
+"Mark all read":"تعليم الكل كمقروء","3 lectures in order":"3 محاضرات بالترتيب",
+"17 formulas with a worked example":"17 قانون بمثال محلول","63 multiple-choice questions":"63 سؤال اختياري",
+"last year's final, fully solved":"فاينل السنة اللي فاتت محلول بالكامل",
 "Home":"الرئيسية","My account":"حسابي","My Account":"حسابي","Control panel":"لوحة التحكم",
 "Owner":"المالك","My Progress":"تقدمي","Settings":"الإعدادات","Menu":"القائمة",
 "Problems":"المسائل","Study":"المذاكرة","Lectures":"المحاضرات","Review":"المراجعة","Exam":"الامتحان",
@@ -6696,16 +6700,16 @@ function refreshStudy(){
   var hp=document.getElementById("homeProg");
   if(hp){
     var h='<div class="sgrid">';
-    h+='<div class="scard"><h4>Progress</h4><div class="ringrow"><div class="ring" style="--p:'+o.p+'"><i></i><b>'+o.p+'%</b></div>'
-      +'<div class="rtxt"><b dir="ltr">'+o.done+' / '+o.total+'</b>parts read · questions right</div></div></div>';
-    h+='<div class="scard"><h4>Streak</h4><div class="ringrow"><div class="ring" style="--p:'+Math.max(2,Math.min(100,(ST.streak||0)*20))+'"><i></i><b>'+(ST.streak||0)+'</b></div>'
+    h+='<div class="scard"><h4>'+T("التقدم","Progress")+'</h4><div class="ringrow"><div class="ring" style="--p:'+o.p+'"><i></i><b>'+o.p+'%</b></div>'
+      +'<div class="rtxt"><b dir="ltr">'+o.done+' / '+o.total+'</b>'+T("جزء مقروء · سؤال صح","parts read · questions right")+'</div></div></div>';
+    h+='<div class="scard"><h4>'+T("السلسلة","Streak")+'</h4><div class="ringrow"><div class="ring" style="--p:'+Math.max(2,Math.min(100,(ST.streak||0)*20))+'"><i></i><b>'+(ST.streak||0)+'</b></div>'
       +'<div class="rtxt"><span class="l1"><b>'+T("يوم ورا يوم","Day after day")+'</b><i class="dyAside">'+T("(متغنيش احنا مش بنهزر 😂)","(no skipping, we are not joking 😂)")+'</i></span>'
       +T("النهاردة: ","Today: ")+(d.cards||0)+T(" كارت · "," cards · ")+(d.q||0)+T(" سؤال · "," questions · ")+(d.parts||0)+T(" جزء"," parts")+'</div></div></div>';
-    h+='<div class="scard"><h4>Flashcards due</h4><div class="ringrow"><div class="ring" style="--p:'+Math.max(2,Math.min(100,due?Math.round(100-due*2):100))+'"><i></i><b>'+due+'</b></div>'
+    h+='<div class="scard"><h4>'+T("كروت مستحقة","Flashcards due")+'</h4><div class="ringrow"><div class="ring" style="--p:'+Math.max(2,Math.min(100,due?Math.round(100-due*2):100))+'"><i></i><b>'+due+'</b></div>'
       +'<div class="rtxt"><b>'+T("كروت مستحقة","Cards due")+'</b>'+T("اضغط «ذاكر الكروت» وابدأ من المستحق","Tap Study the cards and start with what is due")+'</div></div>'
       +'<button class="btn solid" type="button" style="margin-top:10px;width:100%" data-tab="study" data-fc="1">'+(window.ICX?ICX.deck:"")+' '+T("ذاكر الكروت","Study the cards")+'</button></div>';
     h+='</div>';
-    h+='<div class="scard" style="margin-top:14px"><h4>Per chapter</h4>';
+    h+='<div class="scard" style="margin-top:14px"><h4>'+T("لكل شابتر","Per chapter")+'</h4>';
     s.forEach(function(c){var v=pct(c.pr+c.rm+c.qc,c.parts+c.rules+c.qs);
       h+=bar({name:c.id.toUpperCase(),v:v})});
     h+='</div>';
@@ -6720,7 +6724,7 @@ function refreshStudy(){
   }
   var sp=document.getElementById("studyBox");
   if(sp){
-    var t='<div class="scard"><h4>خطة المذاكرة لحد يوم الأحد 3 يناير</h4><ul class="planlist">';
+    var t='<div class="scard"><h4>'+T("خطة المذاكرة لحد يوم الأحد 3 يناير","The study plan up to Sunday 3 January")+'</h4><ul class="planlist">';
     var days=planDays();
     if(!days.length)t+='<li><span class="pd">✓</span><span>كل الشباتر خلصت — راجع الأخطاء والكروت بس.</span></li>';
     days.forEach(function(x){
@@ -13592,7 +13596,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1615";
+    var BUILD_ID="2027-01-01.1617";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
