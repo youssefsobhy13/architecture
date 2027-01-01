@@ -4140,33 +4140,28 @@ body.light .ecard .rnote{color:#4a4a4a}
   .tab:hover,.gitem:hover,.mitem:hover,.pback:hover,.mclose:hover,.nbx:hover,.copybtn:hover,
   .hintbtn:hover,.preveal:hover,.pclear:hover,.cnb:hover,.lkf:hover,.ctagh:hover,.hgo:hover,
   .fxsw:hover,.skip:hover{
-    scale:1.045;
     box-shadow:0 0 0 1px rgba(245,196,81,.34), 0 10px 26px -16px rgba(245,196,81,.85),
                0 0 26px rgba(245,196,81,.18);
   }
   /* hero buttons: the loudest of the set, they are the way in */
   .hb1:hover,.hb2:hover,.hstart:hover,.hstart2:hover,.ctabig:hover{
-    scale:1.032;
     box-shadow:0 0 0 1px rgba(245,196,81,.45), 0 18px 44px -22px rgba(245,196,81,.95),
                0 0 40px rgba(245,196,81,.24);
   }
   /* cards: barely bigger, but a wide soft glow around them */
   .seccard:hover,.qcard:hover,.ecard:hover,.fcard:hover,.scard:hover,.contcard:hover,
   .lkcard:hover,.flcard:hover,.authcard:hover,.rule:hover,.mem:hover,.fqcard:hover{
-    scale:1.012;
     box-shadow:0 24px 52px -30px rgba(0,0,0,.92), 0 0 0 1px rgba(245,196,81,.30),
                0 0 36px rgba(245,196,81,.12);
   }
   /* wide rows: no visible zoom, just a halo so the line lifts off the page */
   .brow:hover,.hrow:hover,.nitem:hover,.setrow:hover,.cbrow:hover,.ringrow:hover,
   .prow:hover,.psrow:hover,.qfold>summary:hover{
-    scale:1.006;
     box-shadow:inset 0 0 0 1px rgba(245,196,81,.30), 0 10px 26px -20px rgba(245,196,81,.9),
                0 0 22px rgba(245,196,81,.10);
   }
   /* answer options: a hair of zoom, blue halo to match their own hover */
   .opt:hover:not(:disabled){
-    scale:1.018;
     box-shadow:0 0 0 1px rgba(124,156,255,.35), 0 10px 24px -18px rgba(124,156,255,.9),
                0 0 22px rgba(124,156,255,.14) !important;
   }
@@ -13665,7 +13660,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.1746";
+    var BUILD_ID="2027-01-01.1800";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
@@ -14237,6 +14232,14 @@ table,.chkbar,.tblwrap{scroll-margin-top:92px}
 .fbsortdir{border:1px solid rgba(245,196,81,.5);background:rgba(245,196,81,.12);color:#f5c451;font:inherit;
   font-weight:800;font-size:12px;padding:7px 12px;border-radius:10px;cursor:pointer}
 @media(max-width:480px){.fbsortbar select{flex:1 1 auto}.fbsortdir{flex:0 0 auto}}
+</style>
+<style id="no-scale-content">
+/* nothing in the content may change size on hover, focus or press: the glow,
+   the border colour and the tint stay, the size does not. The top-bar
+   controls, the menu items, the hero buttons, the language button, the links
+   and the share card are controls, not content, and keep their small lift. */
+main,main *,header.topbar ~ *,#menuDrawer *{scale:1!important}
+.ctabig,.langbtn,.btn,.shbtn,#shareCard *{scale:auto!important}
 </style>
 </body>
 </html>
