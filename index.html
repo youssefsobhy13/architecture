@@ -12274,7 +12274,7 @@ function adminStats(){
   rows.forEach(function(r){
     var ls=r.lastSeen, t=r.lastSeenMs||0;
     if(!t&&ls){ t = ls.toMillis?ls.toMillis():(ls.getTime?ls.getTime():Date.parse(ls)||0); }
-    if(t&&(now-t)<120000) live++;
+    if(t&&(now-t)<3600000) live++;
   });
   return {
     total: rows.length,
@@ -12287,8 +12287,8 @@ function adminStats(){
 }
 function renderSummary(){
   var el=$("fbSum"); if(!el) return;
-  var st=adminStats();
-  el.innerHTML=[[st.total,"Accounts"],[st.online,"On the platform now"],[st.today,"Signed in today"],[st.blocked,"Blocked"],[st.questions,"Questions answered"],[st.avgXp,"Average XP"]]
+  var st=adminStats(); if(!st.total){ st.online="—"; }
+  el.innerHTML=[[st.total,"Accounts"],[st.online,(window.ML==="ar"?"نشط في آخر ساعة":"Active in the last hour")],[st.today,"Signed in today"],[st.blocked,"Blocked"],[st.questions,"Questions answered"],[st.avgXp,"Average XP"]]
     .map(function(pair){ return [pair[0],ADMT(pair[1])]; })
     .map(function(x){ return '<div class="fbasumc"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>'; }).join("");
   var we=window.__lastSaveError;
@@ -13752,7 +13752,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2020";
+    var BUILD_ID="2027-01-01.2024";
     window.BUILD_ID=BUILD_ID;
     function paintBuild(){
       try{
