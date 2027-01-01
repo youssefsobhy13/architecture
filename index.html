@@ -14007,7 +14007,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-01.2220";
+    var BUILD_ID="2027-01-01.2230";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -14780,6 +14780,20 @@ pre{overflow-x:auto}
 @media print{html,body{overflow-x:visible!important}}
 </style>
 
+<style id="head-row-fix">
+/* a header button must never sit on top of another control: the chapter print
+   button takes its own row, and nothing inside it can be positioned over the
+   header above */
+body .chead>.chprint{display:flex!important;align-items:center!important;gap:8px!important;
+  width:auto!important;max-width:100%!important;position:static!important;
+  margin:14px 0 0!important;clear:both!important;float:none!important;inset:auto!important}
+body .chead>.chprint *{position:static!important;float:none!important}
+body .chead>.chprint svg,body .chead>.chprint .bi{flex:0 0 auto!important}
+/* the header's controls sit in a row that wraps instead of overlapping */
+body .chead .metas{display:flex!important;flex-wrap:wrap!important;gap:10px!important;row-gap:10px!important}
+body .chead .metas>*{position:static!important;flex:0 0 auto!important;margin:0!important;float:none!important}
+body .chead .sbtn,body .chead .ntag,body .chead .bi{position:static!important;float:none!important}
+</style>
 <style id="notices-design">
 /* ---- the two notices, in the design he approved -------------------------
    Only how they look: what each notice says and when it appears is unchanged. */
