@@ -5455,6 +5455,7 @@ function setTab(id, scroll){
   var changed = state.tab!==id;
   state.tab=id; store();
   document.body.setAttribute("data-curtab", id);
+  try{ document.body.classList.toggle("adminopen", id==="admin"); }catch(e){}
   var panels=document.querySelectorAll(".panel");
   for(var i=0;i<panels.length;i++) panels[i].classList.toggle("active", panels[i].id==="panel-"+id);
   revealIn(byId("panel-"+id));
@@ -12590,7 +12591,8 @@ function fbCastMount(){
   box.innerHTML='<h4>'+(window.ML==="ar"?"إرسال لكل الطلبة":"Send to everyone")+'</h4>'
     +'<textarea id="fbCastText" placeholder="'+(window.ML==="ar"?"اكتب الرسالة اللي كل طالب هيشوفها":"Write the message every student will get")+'"></textarea>'
     +'<div class="fbcastprev"><div class="lbl">'+(window.ML==="ar"?"اللي الطالب هيشوفه":"What each student sees")+'</div>'
-    +'<div class="pbody"><span id="fbCastAv"></span><div class="ptx" id="fbCastPrev"></div></div></div>'
+    +'<div class="pbody"><span id="fbCastAv" class="fbpvav"></span>'
+      +'<div class="fbpvcol"><b class="fbpvname" id="fbCastName"></b><div class="ptx" id="fbCastPrev"></div></div></div></div>'
     +'<div class="fbcastrow"><span class="cnt" id="fbCastCount">0</span>'
     +'<button type="button" class="send" id="fbCastSend" disabled>'+(window.ML==="ar"?"إرسال للكل":"Send to all")+'</button></div>'
     +'<div class="fbcastdone" id="fbCastDone"></div>'
@@ -12598,20 +12600,23 @@ function fbCastMount(){
       +(window.ML==="ar"?"الرسائل":"Messages")+'</button></div>';
   var slot=document.getElementById("fbCastSlot");
   if(slot) slot.appendChild(box);
-  else{
-    var rows=document.querySelector("#fbadmin .fbarows");
-    if(rows&&rows.parentNode) rows.parentNode.insertBefore(box,rows);
-    else (host.querySelector(".fbacard")||host).appendChild(box);
-  }
+  else (host.querySelector(".fbacard")||host).appendChild(box);
   var mo=box.querySelector("#fbMsgsOpen");
   if(mo) mo.onclick=function(){ try{ openMsgScreen(); }catch(e){} };
   var av=box.querySelector("#fbCastAv"); if(av&&window.oavHtml) av.innerHTML=window.oavHtml(40);
   var ta=box.querySelector("#fbCastText"), send=box.querySelector("#fbCastSend");
   function paint(){
     var t=(ta.value||"").trim();
+    var nm=box.querySelector("#fbCastName");
+    if(nm){
+      var who="";
+      try{ who=(window.OWNER_ID&&window.OWNER_ID.name)||""; }catch(e){}
+      if(!who){ try{ who=(typeof instructorName==="function")?instructorName():""; }catch(e){} }
+      nm.textContent=who||"Youssef";
+    }
     box.querySelector("#fbCastPrev").textContent=t||"—";
     var n=fbCastRecipients().length;
-    box.querySelector("#fbCastCount").textContent=(window.ML==="ar"?(n+" طالب"):(n+" students"));
+    box.querySelector("#fbCastCount").textContent=(window.ML==="ar"?(n===1?"طالب واحد":(n+" طالب")):(n===1?"1 student":(n+" students")));
     send.disabled=!t||!n;
   }
   ta.addEventListener("input",paint);
@@ -12632,7 +12637,7 @@ function fbCastLang(){
   if(lbls[1]) lbls[1].textContent=ar?"اللي اتبعت":"What has been sent";
   var send=box.querySelector("#fbCastSend"); if(send) send.textContent=ar?"إرسال للكل":"Send to all";
   var n=fbCastRecipients().length;
-  var c=box.querySelector("#fbCastCount"); if(c) c.textContent=ar?(n+" طالب"):(n+" students");
+  var c=box.querySelector("#fbCastCount"); if(c) c.textContent=ar?(n===1?"طالب واحد":(n+" طالب")):(n===1?"1 student":(n+" students"));
   var empty=box.querySelector(".fbcastlog .empty"); if(empty) empty.textContent=ar?"لسه مفيش رسائل اتبعتت":"Nothing sent yet.";
 }
 window.fbCastLang=fbCastLang;
@@ -13100,6 +13105,7 @@ function adminCard(){
   box.querySelectorAll(".fbsec").forEach(function(b){
     b.addEventListener("click",function(){ try{ admShow(b.getAttribute("data-sec")); }catch(e){} });
   });
+  try{ document.body.classList.add("adminopen"); }catch(e){}
   try{ admShow(localStorage.getItem("csa_admsec_v1")||"users"); }catch(e){ admShow("users"); }
   return box;
 }
@@ -13111,7 +13117,7 @@ function admShow(sec){
   window.__admSec=sec;
   try{ localStorage.setItem("csa_admsec_v1",sec); }catch(e){}
   var map={users:"fbViewUsers",msgs:"fbViewMsgs",blocked:"fbViewBlocked",today:"fbViewToday"};
-  Object.keys(map).forEach(function(k){ var el=$(map[k]); if(el) el.style.display=(k===sec?"":"none"); });
+  Object.keys(map).forEach(function(k){ var el=$(map[k]); if(el) el.style.display=(k===sec?"block":"none"); });
   [].slice.call(document.querySelectorAll("#fbadmin .fbsec")).forEach(function(b){
     b.classList.toggle("on",b.getAttribute("data-sec")===sec);
   });
@@ -13167,7 +13173,7 @@ function renderMsgsViewBody(host){
     var name=r.name||r.email||String(p.uid).slice(0,8);
     var body='<div class="fbprow'+(open?" open":"")+'" data-puid="'+esc(p.uid)+'">'
       +'<div class="fbpav">'+admFace(r)+'</div>'
-      +'<div class="fbpi"><b>'+esc(name)+'</b><span>'+esc(String(r.id||""))+(r.id?" · ":"")+esc((p.count||0)+" "+(ar?"رسالة":"messages"))+'</span></div>'
+      +'<div class="fbpi"><b>'+esc(name)+'</b><span>'+esc(String(r.id||""))+(r.id?" · ":"")+esc((p.count||0)+" "+(ar?(p.count===1?"رسالة":"رسائل"):(p.count===1?"message":"messages")))+'</span></div>'
       +'<div class="fbpacts">'
         +'<button type="button" class="fbabtn" data-popen="'+esc(p.uid)+'">'+(open?(ar?"إغلاق":"Close"):(ar?"افتح":"Open"))+'</button>'
         +'<button type="button" class="fbabtn ghost" data-pedit="'+esc(p.uid)+'">'+(ar?"تعديل":"Edit")+'</button>'
@@ -13192,6 +13198,10 @@ function renderMsgsViewBody(host){
     +'<div class="fbmsgsec"><h4>'+(ar?"الناس":"People")+'</h4><div class="fbpeople">'+rowsHtml+'</div></div>';
 
   try{ if(window.fbCastMount) window.fbCastMount(); }catch(e){}
+  try{
+    var cb=document.getElementById("fbCast"), sl=document.getElementById("fbCastSlot");
+    if(cb&&sl&&cb.parentNode!==sl) sl.appendChild(cb);
+  }catch(e){}
 
   [].slice.call(host.querySelectorAll("[data-popen]")).forEach(function(b){
     b.onclick=function(ev){ ev.stopPropagation();
@@ -14410,6 +14420,7 @@ function subscribeAdmin(){
 }
 function closeAdminPage(){
   var box=$("fbadmin"); if(box) box.classList.remove("on");
+  document.body.classList.remove("adminopen");
   document.body.classList.remove("adminmode");
   try{ setTab("home"); }catch(e){}
 }
@@ -16550,7 +16561,7 @@ body.light #fbMsgScreen .pmsg .t{color:#12203a}
 #ctrlFab:hover{border-color:#f5c451}
 #ctrlFab:active{transform:translateY(1px)}
 body[data-role="owner"] #ctrlFab,body[data-role="admin"] #ctrlFab{display:inline-flex} body[data-fab="off"] #ctrlFab{display:none!important}
-body[data-curtab="admin"] #ctrlFab{display:none!important}
+body[data-curtab="admin"] #ctrlFab,body.adminopen #ctrlFab{display:none!important}
 @media(max-width:430px){
   #ctrlFab{right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));padding:11px 14px;font-size:12px}
 }
@@ -16630,12 +16641,37 @@ body.light .opt:not(.ok):not(.bad):not(.dim):active:not(:disabled){
 .fbchip.gen{background:rgba(80,220,140,.18);color:#b7f5d3}
 .fbchip.msg{background:rgba(255,255,255,.1);color:#dfe8f6}
 @media (max-width:560px){
-  .fbsecrow{grid-template-columns:1fr 1fr}
+  .fbsecrow{grid-template-columns:repeat(3,1fr);gap:6px}
+  .fbsec{padding:10px 9px}
+  .fbsec b{font-size:17px}
+  .fbsec .fsl{font-size:10px}
   .fbsec.big .fsx{display:none}
   .fbpacts{width:100%;justify-content:flex-start}
   .fbprow{flex-wrap:wrap}
   .fbpmsgs{padding-inline-start:0}
 }
+
+/* inside the messages view the composer keeps one heading, not two */
+#fbCastSlot .fbcast h4{display:none}
+#fbCastSlot .fbcast{padding:0;border:0;background:none;box-shadow:none}
+#fbCastSlot .fbcastrow2{display:none}
+#fbCastSlot .fbcastlog{margin-top:6px}
+
+/* the composer is only ever drawn inside the messages view */
+.fbacard > .fbcast{display:none!important}
+#fbCastSlot .fbcast{display:block!important}
+
+/* the composer's preview: photo, name, then the words; the count has its own line */
+.fbcastprev{overflow:visible}
+.fbpvav{flex:0 0 auto;width:34px;height:34px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.08)}
+.fbpvav img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.fbpvcol{min-width:0;flex:1 1 auto;display:flex;flex-direction:column;gap:2px}
+.fbpvname{font-size:12.5px;font-weight:800;color:#ffe9b0;line-height:1.2}
+.fbcastrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.fbcastrow .cnt{flex:0 0 100%;order:2}
+.fbcastrow .send{flex:0 0 100%;order:3;margin:0;width:100%}
+
+#fbCastSlot .fbcastrow .cnt{background:none!important;border:0!important;color:#cbd6ea!important;padding:0!important;font-size:12px!important}
 </style>
 <button id="ctrlFab" type="button" aria-label="Control panel">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19 6v5.7c0 4.4-3 7.5-7 9.1-4-1.6-7-4.7-7-9.1V6z"/><path d="m9.1 12.1 2.1 2.1 3.7-3.9"/></svg>
