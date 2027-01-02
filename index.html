@@ -4381,7 +4381,8 @@ body.light .idrow .idfix{background:rgba(176,142,58,.14);border-color:rgba(176,1
 <style id="paper-reveal">
 /* the doctor's paper: the answer is hidden until he asks for it */
 #panel-final .fqcard.mq:not(.show-ans) .fqo.ok{
-  border-color:var(--line);background:none;color:var(--dim);font-weight:400}
+  border-color:rgba(200,215,240,.34);background:rgba(255,255,255,.10);color:#f1f6ff;font-weight:400;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 9px -5px rgba(0,0,0,.85)}
 #panel-final .fqcard.mq:not(.show-ans) .fqo.ok .k{
   background:rgba(255,255,255,.07);color:var(--dim)}
 #panel-final .fqcard.mq:not(.show-ans) .fqwhy{display:none}
@@ -4396,7 +4397,8 @@ body.light .idrow .idfix{background:rgba(176,142,58,.14);border-color:rgba(176,1
 #panel-final .fqcard.mq .fqo.bad .k{background:rgba(255,120,110,.85)!important;color:#2a0b08!important}
 #panel-final .fqcard.mq.answered .paperans{opacity:.85}
 #panel-final .fqcard.mq:not(.show-ans) .fqans{display:none}
-body.light #panel-final .fqcard.mq:not(.show-ans) .fqo.ok{color:#33475f}
+body.light #panel-final .fqcard.mq:not(.show-ans) .fqo.ok{color:#1b1030;background:#fff;border-color:rgba(70,40,110,.30);
+  box-shadow:0 2px 9px -5px rgba(60,30,100,.45),inset 0 1px 0 #fff}
 .paperans{margin-top:10px;display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:11px;cursor:pointer;
   font-family:inherit;font-size:12px;font-weight:800;color:#ffe9b0;border:1px solid rgba(245,196,81,.45);
   background:rgba(245,196,81,.10);transition:transform .18s,background .18s}
@@ -11819,6 +11821,22 @@ async function loadMessages(){
   }catch(e){ window.__msgErr=1; try{ renderNotifs(); }catch(_){} return 0; }
 }
 window.FB__loadMessages=loadMessages;
+/* the question and its options follow the language of their own words: an
+   English question reads left to right even while the app is in Arabic */
+function dirAuto(){
+  try{
+    var sel=".qcard .qt,.qcard .opt>span:last-child,.fqcard .fqhead h4,.fqcard .fqo>span:last-child";
+    document.querySelectorAll(sel).forEach(function(el){
+      if(el.getAttribute("dir")!=="auto") el.setAttribute("dir","auto");
+      if(el.style.textAlign!=="start") el.style.textAlign="start";
+    });
+  }catch(e){}
+}
+window.FB__dirAuto=dirAuto;
+try{ dirAuto(); }catch(e){}
+document.addEventListener("click",function(){ setTimeout(dirAuto,40); },true);
+document.addEventListener("DOMContentLoaded",dirAuto);
+
 /* the text-size buttons, wired where nothing can swallow the tap: the size is
    applied and kept whether or not the app's own font state was ever created */
 document.addEventListener("click",function(ev){
@@ -14850,7 +14868,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0370";
+    var BUILD_ID="2027-01-02.0372";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -16296,6 +16314,32 @@ body[data-curtab="admin"] #ctrlFab{display:none!important}
   #ctrlFab{right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));padding:11px 14px;font-size:12px}
 }
 @media print{#ctrlFab{display:none!important}}
+
+/* ---- before he answers, every option looks the same: no fill, no gold edge,
+        no lift - not at rest, not under the pointer, not when focused ---- */
+#panel-final .fqcard.mq:not(.show-ans):not(.answered) .fqo:hover,
+#panel-final .fqcard.mq:not(.show-ans):not(.answered) .fqo:focus,
+#panel-final .fqcard.mq:not(.show-ans):not(.answered) .fqo:active,
+#panel-final .fqcard.mq:not(.show-ans):not(.answered) .fqo:focus-visible{
+  border-color:rgba(200,215,240,.34)!important;background:rgba(255,255,255,.10)!important;color:#f1f6ff!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 9px -5px rgba(0,0,0,.85)!important;transform:none!important;scale:1!important}
+body.light #panel-final .fqcard.mq:not(.show-ans):not(.answered) .fqo:hover,
+body.light #panel-final .fqcard.mq:not(.show-ans):not(.answered) .fqo:focus,
+body.light #panel-final .fqcard.mq:not(.show-ans):not(.answered) .fqo:active{
+  border-color:rgba(70,40,110,.30)!important;background:#fff!important;color:#1b1030!important;
+  box-shadow:0 2px 9px -5px rgba(60,30,100,.45),inset 0 1px 0 #fff!important}
+.opt:not(.ok):not(.bad):not(.dim):hover:not(:disabled),
+.opt:not(.ok):not(.bad):not(.dim):focus:not(:disabled),
+.opt:not(.ok):not(.bad):not(.dim):active:not(:disabled){
+  background:rgba(255,255,255,.10)!important;border-color:rgba(200,215,240,.34)!important;
+  color:#f1f6ff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.10)!important;transform:none!important;scale:1!important}
+body.light .opt:not(.ok):not(.bad):not(.dim):hover:not(:disabled),
+body.light .opt:not(.ok):not(.bad):not(.dim):focus:not(:disabled),
+body.light .opt:not(.ok):not(.bad):not(.dim):active:not(:disabled){
+  background:#ffffff!important;border-color:rgba(70,40,110,.30)!important;color:#1b1030!important;
+  box-shadow:0 2px 9px -5px rgba(60,30,100,.45)!important}
+/* a question line follows the language of the text itself, not the interface */
+.qcard .qt,.qcard .opt span:last-child,.fqcard .fqhead h4,.fqcard .fqo span:last-child{text-align:start}
 </style>
 <button id="ctrlFab" type="button" aria-label="Control panel">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19 6v5.7c0 4.4-3 7.5-7 9.1-4-1.6-7-4.7-7-9.1V6z"/><path d="m9.1 12.1 2.1 2.1 3.7-3.9"/></svg>
