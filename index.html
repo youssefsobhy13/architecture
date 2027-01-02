@@ -11994,6 +11994,12 @@ window.FB__ownerId=function(o){ if(o){ window.OWNER_ID={name:o.name||"",photo:o.
 /* a changed owner identity is repainted everywhere it is already drawn: his
    photo on the page, the notifications, and every surface that reads it */
 window.FB__paintOwnerFace=function(){
+  /* his name is part of the same identity: an edit to it must reach every
+     surface that draws the owner, not just his photo */
+  try{
+    var nm=(window.OWNER_ID&&window.OWNER_ID.name)||"";
+    if(nm){ window.FIXED_NAME=nm; window.OWNER_NAME=nm; }
+  }catch(e){}
   try{
     var ph=(window.OWNER_ID&&window.OWNER_ID.photo)||"";
     if(ph){
@@ -13675,6 +13681,13 @@ async function adminSaveAll(r){
       else if(f==="credits"||f==="earned"||f==="days"){ var am=Object.assign({},r.adm||{}); am[f]=vals[f]; r.adm=am; r[f]=vals[f]; }
       else r[f]=vals[f];
     });
+    /* he is the owner and the admin at once: an identity change he makes on his own
+       record from the panel is the platform owner identity, so it goes out with the save */
+    try{ var _me=(window.FB&&window.FB.current)?window.FB.current():null;
+      if(_me&&_me.uid===r.uid&&window.FB__saveOwnerId){
+        var _nm=(vals&&vals.name)||r.name||"";
+        if(_nm) await window.FB__saveOwnerId(_nm,(r.adm&&r.adm.photo)||(((profile&&profile.progress)||{}).gphoto)||((window.OWNER_ID&&window.OWNER_ID.photo)||""));
+      } }catch(e){}
     delete adminPending[r.uid];
     if(window.__clearDraft) window.__clearDraft(["fbq:*"]);
     adminRows=adminRows.map(function(x){ return x.uid===r.uid?r:x; });
@@ -14665,7 +14678,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0360";
+    var BUILD_ID="2027-01-02.0362";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
