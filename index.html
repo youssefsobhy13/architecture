@@ -10704,8 +10704,10 @@ function applyRoleUi(r){
   var stale=document.getElementById("fbAdminEntry"); if(stale) stale.remove();
   var mi=document.getElementById("menuAdmin");
   if(mi) mi.style.display=(adm&&canUsePlatform())?"":"none";
-  /* no admin surface may exist in the document for anyone else */
-  if(!adm){
+  /* no admin surface may exist in the document for anyone else - but a role
+     that is still loading is not a demotion, and nothing takes the panel, the
+     page or the words away from him while he is typing */
+  if(!adm && !(window.__hasDrafts&&window.__hasDrafts())){
     var box=document.getElementById("fbadmin"); if(box) box.remove();
     var pan=document.getElementById("panel-admin"); if(pan) pan.remove();
     if(adminSel){ adminSel=null; try{ unwatchThread(); }catch(e){} }
@@ -11509,7 +11511,10 @@ function liveRepaint(kind){
       } } }catch(e){}
     if((window.pageYOffset||0)!==sy||(window.pageXOffset||0)!==sx){ try{ window.scrollTo(sx,sy); }catch(e){} }
     var nowAct=document.querySelector(".panel.active");
-    if(actId&&nowAct&&nowAct.id!==actId){ try{ if(window.setTab) window.setTab(actId.replace(/^panel-/,"")); }catch(e){} }
+    /* nothing moves him off the page he is on, least of all while he types */
+    if(actId&&nowAct&&nowAct.id!==actId&&!(window.__hasDrafts&&window.__hasDrafts())){
+      try{ if(window.setTab) window.setTab(actId.replace(/^panel-/,"")); }catch(e){}
+    }
     window.__liveState.n++;
   }catch(e){}
 }
@@ -11571,6 +11576,10 @@ function admEditPopup(lines,sig,ar,totalXp,note){
   /* one line per thing the edit really changed; his own sentence when the
      payload carries none */
   var list=(lines&&lines.length)?lines:[(arp?"تم تحديث بياناتك بنجاح":"Your profile has been updated successfully")];
+  /* the lines become fields: what was added, and where it now stands. A field
+     with no number (a name) keeps its label and its new value and invents
+     nothing. */
+  var FIELDS=[];
   /* how much XP the edit added, taken from the line the payload carries */
   var dXp=null;
   try{ list.forEach(function(t){ if(dXp!=null) return;
@@ -11578,13 +11587,18 @@ function admEditPopup(lines,sig,ar,totalXp,note){
     if(m) dXp=(m[1]==="+"?1:-1)*Number(m[2]); }); }catch(e){}
   var noteHtml="";
   list.forEach(function(t){
-    var s0=String(t||"").trim();
-    /* the same palette as the XP figures: what was added in gold, what was
-       taken away in the soft red, and a plain statement in the page's own
-       text colour */
-    var cls=/^\+/.test(s0)?" gain":(/^[\u2212-]/.test(s0)?" drop":" flat");
-    noteHtml+='<span class="celline'+cls+'" dir="'+(arp?"rtl":"ltr")+'" lang="'+(arp?"ar":"en")+'">'+escx(t)+'</span>';
+    var s0=String(t||"").trim(); if(!s0) return;
+    var m=/^([+\u2212-])\s*([\d.]+)\s*(.+?)\s*·\s*(?:now|الآن)\s*(.+)$/.exec(s0);
+    if(m){ FIELDS.push({k:m[3].trim(), delta:(m[1]==="+"?"+":"\u2212")+m[2],
+      now:m[4].trim(), sign:(m[1]==="+"?1:-1)}); return; }
+    var m2=/^([^:：]{1,24})[:：]\s*(.+)$/.exec(s0);
+    if(m2){ FIELDS.push({k:m2[1].trim(), delta:null, now:m2[2].trim(), sign:0}); return; }
+    FIELDS.push({k:"", delta:null, now:s0, sign:0});
   });
+  var _hasXp=FIELDS.some(function(f){ return /^xp$/i.test(String(f.k)); });
+  if(!_hasXp) FIELDS.unshift({k:"XP",
+    delta:(dXp==null?null:((dXp>0?"+":"\u2212")+Math.abs(dXp))),
+    now:String(xpNow), sign:(dXp==null?0:(dXp>0?1:-1))});
   box.innerHTML='<div class="ysn">'
     +'<section class="card edit" role="dialog" aria-modal="true" aria-labelledby="ysnEt">'
       +'<button class="x" type="button" aria-label="Close">&times;</button>'
@@ -11594,16 +11608,23 @@ function admEditPopup(lines,sig,ar,totalXp,note){
       +'</div>'
       /* his own title, exactly as he drew it */
       +'<h2 id="ysnEt">Edited by the admin</h2>'
-      /* the changed fields sit in the same frame as the XP row below them,
-         so the two read as one pair */
-      +(noteHtml?('<div class="deltas">'+noteHtml+'</div>'):'')
-      +'<div class="xp"><div dir="ltr">XP<b class="add">'+(dXp==null?escx(xpNow):((dXp>0?"+":"")+dXp))+'</b></div>'
-      +'<div>'+(arp?"مجموع النقاط":"Total XP")+'<b class="tot">'+escx(xpNow)+'</b></div></div>'
-      /* the words he wrote with the edit live in the band between the numbers
-         and the buttons; with no note the band collapses to nothing */
-      +((note&&String(note).trim())?('<div class="msgband" dir="'+(arp?"rtl":"ltr")+'">'
-          +'<span class="msglbl">'+(arp?"رسالتك":"Your message")+'</span>'
-          +'<span class="msgtx">'+escx(String(note).trim())+'</span></div>'):'')
+      +'<div class="ebody">'
+        /* one card per changed field, each built like the XP card: the label
+           and what was added on one side, the word Now and the new value on
+           the other */
+        +FIELDS.map(function(f){
+          var cls=(f.sign>0?" gain":(f.sign<0?" drop":""));
+          return '<div class="fld">'
+            +'<div class="side l">'+(f.k?'<span class="k">'+escx(f.k)+'</span>':'')+
+              (f.delta!=null?'<b class="v'+cls+'">'+escx(f.delta)+'</b>':'')+'</div>'
+            +'<div class="side r"><span class="k">'+(arp?"الآن":"Now")+'</span>'
+              +'<b class="v now">'+escx(f.now)+'</b></div>'
+          +'</div>';
+        }).join("")
+        /* his words, with no heading over them */
+        +((note&&String(note).trim())?('<div class="msgband" dir="'+(arp?"rtl":"ltr")+'">'
+            +'<span class="msgtx">'+escx(String(note).trim())+'</span></div>'):'')
+      +'</div>'
       +'<div class="row"><button class="btn ok" type="button"><span dir="ltr">✓ OK</span></button><button class="btn later" type="button">Remind me later</button></div>'
     +'</section></div>';
   function close(){ box.classList.remove("on"); box.innerHTML=""; }
@@ -13139,6 +13160,7 @@ function openDetail(uid){
   try{ wireQuick(d,r); }catch(e){}
   try{ adminDirty(r); }catch(e){}
   try{ paintAdminMsgHints(); }catch(e){}
+  window.__admSelUid=String(r.uid||"");
   var ac=adminCard(); if(ac) ac.classList.add("fbdetail-open");
   try{ history.replaceState(null,"","#admin/"+r.uid); }catch(e){}
   watchThread(r.uid);
@@ -13153,7 +13175,7 @@ function openDetail(uid){
       var face=await senderFace();
       await S.addDoc(S.collection(db,"messages"),{to:r.uid,text:t,from:"owner",
         fromName:face.name||instructorName(),fromPhoto:face.photo||OWNER_PHOTO,createdAt:S.serverTimestamp()});
-      $("fbMsgText").value=""; toastAdmin("Message sent.");
+      $("fbMsgText").value=""; if(window.__clearDraft) window.__clearDraft(["fbMsgText"]); toastAdmin("Message sent.");
     }
     catch(e){
       /* a refused write names itself: the code decides whether the account
@@ -13183,6 +13205,7 @@ function openDetail(uid){
       /* 1. the action itself */
       try{ await S.updateDoc(S.doc(db,"users",r.uid),{status:to, blockMsg:(to==="blocked"?(note||""):"")}); }
       catch(e){ adminFail(e); return; }
+      if(window.__clearDraft) window.__clearDraft(["fbBlockMsg"]);
       /* 2. the message, only if he wrote one, and never in the way of the action */
       /* a block message lives on the block screen only: it is carried by the
          blockMsg field written above, and never becomes a notification */
@@ -13203,6 +13226,7 @@ function openDetail(uid){
     if(!Object.keys(built.patch).length){ toastAdmin("Nothing changed."); return; }
     try{
       await S.updateDoc(S.doc(db,"users",r.uid),built.patch);
+      if(window.__clearDraft) window.__clearDraft(["fbEName","fbEId","fbEEmail","fbEGender","fbEXP","fbELevel","fbEStreak","fbEDays","fbEHours","fbEQuestions","fbEBadges","fbECredits","fbEEarned","fbBlockMsg"]);
       var now=Object.assign({},r,built.view||{});
       adminRows=adminRows.map(function(x){ return x.uid===r.uid?now:x; });
       /* the message he typed in this row goes out with the save, through the
@@ -13326,12 +13350,17 @@ async function senderFace(){
   return f;
 }
 function closeDetail(){
+  /* closing it himself is the cancel: the drafts for this row go with it */
+  if(window.__clearDraft) window.__clearDraft(["fbq:*","fbMsgText","fbQuickMsg","fbBlockMsg"]);
   var d=$("fbDetail"); if(d){ d.classList.remove("on"); d.innerHTML=""; }
   var ac=adminCard(); if(ac) ac.classList.remove("fbdetail-open");
   adminSel=null; unwatchThread();
   try{ history.replaceState(null,"","#admin"); }catch(e){}
 }
 window.FB__closeDetail=closeDetail;
+/* the panel repaints through here, so a held draft is put back afterwards */
+window.__admFlushFn=function(){ try{ renderAdmin(); }catch(e){} try{ refreshDetail(); }catch(e){} };
+try{ window.renderAdmin=renderAdmin; window.refreshDetail=refreshDetail; }catch(e){}
 var QUICK=[["xp","XP","xp",1],["level","Level","level",1],["streak","Streak (days)","streak",1],
   ["days","Days active","days",1],["hours","Hours studied","hours",0.5],["questions","Questions answered","questions",1],
   ["badges","Badges","badges",1],["credits","Credits","credits",1],["earned","Earned","earned",1]];
@@ -13526,6 +13555,7 @@ async function adminSaveAll(r){
       else r[f]=vals[f];
     });
     delete adminPending[r.uid];
+    if(window.__clearDraft) window.__clearDraft(["fbq:*"]);
     adminRows=adminRows.map(function(x){ return x.uid===r.uid?r:x; });
     var qf=$("fbQuickMsg"), qnote=qf?String(qf.value||"").trim():"";
     if(!qnote){ toastAdmin("Saved."); adminDirty(r); return; }
@@ -13690,6 +13720,8 @@ window.FB__account=function(){ openAccount(); };
 if(TESTBUILD) window.FB__editPatch=function(){ var r=adminRows.filter(function(x){return x.uid===adminSel;})[0]; return r?buildEditPatch(r):{err:"no student"}; };
 function refreshDetail(){
   if(!adminSel) return;
+  /* while he is typing the panel waits: no rebuild, no lost caret */
+  if(window.__hasDrafts&&window.__hasDrafts()){ window.__admPendingRender=1; return; }
   var d=$("fbDetail");
   if(!d.classList.contains("on")) return;
   var r=adminRows.filter(function(x){return x.uid===adminSel;})[0];
@@ -13702,6 +13734,7 @@ function refreshDetail(){
   openDetail(adminSel);
   try{ window.scrollTo(sx,sy); }catch(e){}
   if(typed&&$("fbMsgText")) $("fbMsgText").value=typed;
+  try{ if(window.__restoreDrafts) window.__restoreDrafts(); }catch(e){}
 }
 function confirmDo(msg,fn){
   var c=$("fbconfirm");
@@ -13747,9 +13780,12 @@ function exportCsv(){
   setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },1500);
 }
 function renderAdmin(){
+  /* a snapshot waits while a draft is on screen */
+  if(window.__hasDrafts&&window.__hasDrafts()){ window.__admPendingRender=1; return; }
   try{ if(window.fbCastMount) window.fbCastMount(); }catch(e){}
   try{ if(window.__castWatch) window.__castWatch(); }catch(e){}
   renderSummary(); renderNotes(); renderRows();
+  try{ if(window.__restoreDrafts) window.__restoreDrafts(); }catch(e){}
 }
 function subscribeAdmin(){
   if(!canSeePanel()||!S) return;
@@ -14466,13 +14502,142 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0347";
+    var BUILD_ID="2027-01-02.0349";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
        reload, does not re-render that form and does not drop what he typed. */
+    /* ---------- what he types is never lost ----------
+       Every field in the admin panel and the account panel keeps its text and
+       its caret in a live map as he types. Any repaint puts it back, every
+       automatic reload stands down while a draft is there, and only a save
+       that went through, or his own cancel, clears it. */
+    var __drafts = {};
+    function __draftRoot(el){
+      var n = el;
+      while(n && n.nodeType === 1){
+        if(n.id === "fbadmin") return n;
+        n = n.parentNode;
+      }
+      return null;
+    }
+    function __draftKey(el){
+      try{
+        if(!el || el.nodeType !== 1) return "";
+        if(el.id) return el.id;
+        var row = el.closest ? el.closest(".fbq") : null;
+        if(row) return "fbq:" + (row.getAttribute("data-f") || "") + ":" + (window.__admSelUid || "");
+        var rt = __draftRoot(el);
+        if(rt){
+          var all = rt.querySelectorAll("input,textarea,select");
+          var i = Array.prototype.indexOf.call(all, el);
+          if(i >= 0) return "pos:" + el.tagName + ":" + i;
+        }
+      }catch(e){}
+      return "";
+    }
+    function __hasDrafts(){
+      try{ return Object.keys(__drafts).length > 0; }catch(e){ return false; }
+    }
+    window.__hasDrafts = __hasDrafts;
+    function __admFlush(){
+      try{
+        if(!window.__admPendingRender) return;
+        if(__hasDrafts()) return;
+        window.__admPendingRender = 0;
+        if(typeof window.__admFlushFn === "function") window.__admFlushFn();
+      }catch(e){}
+    }
+    function __clearDraft(keys){
+      try{
+        if(keys == null){ __drafts = {}; }
+        else {
+          if(typeof keys === "string") keys = [keys];
+          keys.forEach(function(k){
+            if(!k) return;
+            if(k.slice(-1) === "*"){
+              var pre = k.slice(0, -1);
+              Object.keys(__drafts).forEach(function(d){ if(d.indexOf(pre) === 0) delete __drafts[d]; });
+            } else { delete __drafts[k]; }
+          });
+        }
+        __admFlush();
+      }catch(e){}
+    }
+    window.__clearDraft = __clearDraft;
+    function __draftSet(el){
+      try{
+        var k = __draftKey(el); if(!k) return;
+        var v = (el.type === "checkbox") ? (el.checked ? "1" : "") : String(el.value == null ? "" : el.value);
+        var start=null, end=null;
+        try{ if(typeof el.selectionStart === "number"){ start=el.selectionStart; end=el.selectionEnd; } }catch(e){}
+        __drafts[k] = {v:v, s:start, e:end, t:Date.now()};
+      }catch(e){}
+    }
+    /* a repaint never wins over a field he has touched */
+    function __restoreDrafts(){
+      try{
+        var roots = [document.getElementById("fbadmin")];
+        var back = window.__admFocusKey || "";
+        roots.forEach(function(rt){
+          if(!rt) return;
+          var els = rt.querySelectorAll("input,textarea,select");
+          for(var i = 0; i < els.length; i++){
+            var el = els[i], k = __draftKey(el), d = k ? __drafts[k] : null;
+            if(!d) continue;
+            if(document.activeElement === el) continue;
+            if(el.type === "checkbox"){ if(!!d.v !== !!el.checked) el.checked = !!d.v; }
+            else if(String(el.value) !== String(d.v)) el.value = d.v;
+          }
+        });
+        if(back){
+          var target = null;
+          roots.forEach(function(rt){
+            if(!rt || target) return;
+            var els = rt.querySelectorAll("input,textarea,select");
+            for(var i = 0; i < els.length && !target; i++){ if(__draftKey(els[i]) === back) target = els[i]; }
+          });
+          var dd = __drafts[back];
+          if(target && dd && document.activeElement !== target){
+            try{ target.focus({preventScroll:true}); }catch(e){ try{ target.focus(); }catch(_){} }
+            if(dd.s != null){ try{ target.setSelectionRange(dd.s, dd.e); }catch(e){} }
+          }
+        }
+        return true;
+      }catch(e){ return false; }
+    }
+    window.__restoreDrafts = __restoreDrafts;
+    function __draftEvent(ev){
+      try{
+        var el = ev.target;
+        if(!el || el.nodeType !== 1) return;
+        if(!__draftRoot(el)) return;
+        var tg = (el.tagName || "").toUpperCase();
+        if(tg !== "INPUT" && tg !== "TEXTAREA" && tg !== "SELECT") return;
+        window.__admFocusKey = __draftKey(el);
+        __draftSet(el);
+      }catch(e){}
+    }
+    function __draftCaret(ev){
+      try{
+        var el = ev.target;
+        if(!el || !__draftRoot(el)) return;
+        var d = __drafts[__draftKey(el)];
+        if(d){ d.s = el.selectionStart; d.e = el.selectionEnd; }
+        window.__admFocusKey = __draftKey(el);
+      }catch(e){}
+    }
+    document.addEventListener("input", __draftEvent, true);
+    document.addEventListener("change", __draftEvent, true);
+    document.addEventListener("keyup", __draftCaret, true);
+    document.addEventListener("mouseup", __draftCaret, true);
+    document.addEventListener("focusin", function(ev){
+      try{ var el = ev.target; if(el && __draftRoot(el)) window.__admFocusKey = __draftKey(el); }catch(e){}
+    }, true);
     function busyEditing(){
       try{
+        /* a draft is worth more than a fresh build: nothing reloads over it */
+        if(__hasDrafts()) return true;
         var a=document.activeElement;
         if(a){
           var tg=(a.tagName||"").toUpperCase();
@@ -15331,6 +15496,35 @@ body.light .fbcastlog .prow.open .pn{color:#7a5200}
 .fbcastlog .castrow .delall:hover{background:rgba(220,90,110,.22)}
 body.light .fbcastlog .castrow{background:rgba(199,154,46,.08);border-color:rgba(199,154,46,.45)}
 body.light .fbcastlog .castrow .ct{color:#1c1630}
+</style>
+<style id="ysn-fields">
+/* the body scrolls, the buttons never move out of reach */
+.ysn .card.edit{max-height:calc(100vh - 20px);display:flex;flex-direction:column;overflow:hidden}
+.ysn .ebody{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;padding:2px 2px 6px;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ysn .card.edit .row{flex:0 0 auto;padding-top:12px}
+.ysn .card.edit h2{margin-top:4px}
+/* one card per field, in the same frame as the XP row used to have */
+.ysn .fld{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin:10px 0;padding:14px 16px;border:1px solid #4a6fc0;border-radius:14px;
+  background:linear-gradient(110deg,#132b55,#241b4d)}
+.ysn .fld .side{display:flex;align-items:baseline;gap:8px;min-width:0}
+.ysn .fld .side.r{justify-content:flex-end;text-align:end}
+.ysn .fld .k{font-size:12px;font-weight:700;color:#9fb0cc;white-space:nowrap}
+.ysn .fld .v{font-size:24px;font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.ysn .fld .v.gain{color:#f5c451;text-shadow:0 0 12px #ffb30066}
+.ysn .fld .v.drop{color:#ffb4a8}
+.ysn .fld .v.now{color:#5fe0a0}
+.ysn .msgband .msgtx{color:#eaf6ef;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+@media(max-width:420px){
+  .ysn .fld{padding:12px 13px;gap:6px}
+  .ysn .fld .v{font-size:21px}
+  .ysn .fld .k{font-size:11px}
+}
+body.light .ysn .fld{background:#eef2ff;border-color:rgba(74,111,192,.45)}
+body.light .ysn .fld .k{color:#4a5b78}
+body.light .ysn .fld .v.now{color:#0f7a50}
+body.light .ysn .fld .v.gain{color:#8a5f10}
 </style>
 <style id="ysn-panels">
 /* the changed fields and the XP row are one pair: same frame, radius, fill */
