@@ -2,6 +2,12 @@
 <html lang="ar" dir="rtl" class="no-js">
 <head>
 <meta charset="utf-8">
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com">
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js" crossorigin>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04070c">
 <meta name="color-scheme" content="dark light">
@@ -14737,7 +14743,7 @@ async function initFB(_m){
 (async function boot(){
   var p=__fbLoad(), m=null;
   try{
-    m=await Promise.race([p,new Promise(function(res){ setTimeout(function(){ res(null); },2500); })]);
+    m=await Promise.race([p,new Promise(function(res){ setTimeout(function(){ res(null); },1200); })]);
   }catch(e){ m=null; }
   if(m) return initFB(m);
   /* slow or dead right now: the platform is already usable, the files keep
