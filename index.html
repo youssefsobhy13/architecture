@@ -10960,7 +10960,7 @@ function blockedScreen(msg){
     /* his four pieces, in the order his file draws them: the striped banner,
        then the student row, then the paused card. Nothing actionable: no sign
        out, no way to the sign-in page, no second account from here. */
-    var tick='<svg class="tick" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#4a90d0" stroke="#0b1424" stroke-width="4"/><path d="m11 19.5 5.5 5.5L28 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var tick='<svg class="tick" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#f5c451" stroke="#0b1424" stroke-width="4"/><path d="m11 19.5 5.5 5.5L28 14" fill="none" stroke="#04121a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     var stop='<span class="stop" role="img" aria-label="Paused"></span>';
     b.innerHTML='<div class="ysn ysn-page">'
       +'<div class="ysn-status">'
@@ -11007,9 +11007,10 @@ function blockedScreen(msg){
   try{ if(typeof profile!=="undefined"&&profile&&profile.name) nm=profile.name; }catch(e){}
   if(!nm){ try{ nm=(window.profile&&window.profile.name)||((window.USER&&window.USER.name)||""); }catch(e){} }
   nm=String(nm||"").trim()||(ar0?"طالب":"Student");
-  var src="";
-  try{ if(typeof currentAvatar==="function") src=currentAvatar(); }catch(e){}
-  if(!src||/^data:image\/gif/i.test(String(src))) src=(window.OWNER_PHOTO||"");
+  var src=(window.OWNER_PHOTO||"");
+  /* his card carries the photo his own profile shows, never whoever happens
+     to be signed in */
+  if(!src){ try{ if(typeof currentAvatar==="function") src=currentAvatar(); }catch(e){} }
   var bar=b.querySelector(".bar .ysn-bartx");
   if(bar) bar.textContent=ar0?"⏸ حسابك موقوف. بعض الميزات غير متاحة.":"⏸ Your account is paused. Some features are unavailable.";
   var strong=b.querySelector(".profile strong");
@@ -11562,28 +11563,40 @@ function admEditPopup(lines,sig,ar,totalXp){
   if(totalXp!=null&&isFinite(Number(totalXp))) xpNow=Number(totalXp);
   else { try{ xpNow=(window.FX&&window.FX.state)?window.FX.state().xp:null; }catch(e){} }
   if(xpNow==null) xpNow=0;
-  var src="";
-  try{ if(typeof currentAvatar==="function") src=currentAvatar(); }catch(e){}
-  if(!src||/^data:image\/gif/i.test(String(src))) src=(window.OWNER_PHOTO||"");
+  var src=(window.OWNER_PHOTO||"");
+  /* his card carries the photo his own profile shows, never whoever happens
+     to be signed in */
+  if(!src){ try{ if(typeof currentAvatar==="function") src=currentAvatar(); }catch(e){} }
   function escx(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   /* one line per thing the edit really changed; his own sentence when the
      payload carries none */
   var list=(lines&&lines.length)?lines:[(arp?"تم تحديث بياناتك بنجاح":"Your profile has been updated successfully")];
+  /* how much XP the edit added, taken from the line the payload carries */
+  var dXp=null;
+  try{ list.forEach(function(t){ if(dXp!=null) return;
+    var m=/([+\u2212-])\s*(\d+)\s*XP/.exec(String(t||""));
+    if(m) dXp=(m[1]==="+"?1:-1)*Number(m[2]); }); }catch(e){}
   var noteHtml="";
   list.forEach(function(t){
-    noteHtml+='<span class="celline" dir="'+(arp?"rtl":"ltr")+'" lang="'+(arp?"ar":"en")+'">'+escx(t)+'</span>';
+    var s0=String(t||"").trim();
+    /* the same palette as the XP figures: what was added in gold, what was
+       taken away in the soft red, and a plain statement in the page's own
+       text colour */
+    var cls=/^\+/.test(s0)?" gain":(/^[\u2212-]/.test(s0)?" drop":" flat");
+    noteHtml+='<span class="celline'+cls+'" dir="'+(arp?"rtl":"ltr")+'" lang="'+(arp?"ar":"en")+'">'+escx(t)+'</span>';
   });
   box.innerHTML='<div class="ysn">'
     +'<section class="card edit" role="dialog" aria-modal="true" aria-labelledby="ysnEt">'
       +'<button class="x" type="button" aria-label="Close">&times;</button>'
       +'<div class="av"><img alt="" src="'+escx(src)+'">'
-        +'<svg class="tick" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#4a90d0" stroke="#0b1424" stroke-width="4"/><path d="m11 19.5 5.5 5.5L28 14" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+        +'<svg class="tick" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17" fill="#f5c451" stroke="#0b1424" stroke-width="4"/><path d="m11 19.5 5.5 5.5L28 14" fill="none" stroke="#04121a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
         +'<svg class="crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M6 38 2 10l17 12L32 3l13 19 17-12-4 28Z" fill="#ffd15c" stroke="#ff9f2e" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="28" r="5" fill="#ff5d72"/></svg>'
       +'</div>'
       /* his own title, exactly as he drew it */
       +'<h2 id="ysnEt">Edited by the admin</h2>'
       +'<p class="ysn-note">'+noteHtml+'</p>'
-      +'<div class="xp"><div dir="ltr">XP<b>'+escx(xpNow)+'</b></div><div>'+(arp?"مجموع النقاط":"Total XP")+'<b>'+escx(xpNow)+'</b></div></div>'
+      +'<div class="xp"><div dir="ltr">XP<b class="add">'+(dXp==null?escx(xpNow):((dXp>0?"+":"")+dXp))+'</b></div>'
+      +'<div>'+(arp?"مجموع النقاط":"Total XP")+'<b class="tot">'+escx(xpNow)+'</b></div></div>'
       +'<div class="row"><button class="btn ok" type="button"><span dir="ltr">✓ OK</span></button><button class="btn later" type="button">Remind me later</button></div>'
     +'</section></div>';
   function close(){ box.classList.remove("on"); box.innerHTML=""; }
@@ -11767,6 +11780,14 @@ function applyAdminNumbers(d){
     var prev=window.__admPrev||null;
     var first=!prev;
     var changed={}, any=false;
+    var prevDoc=window.__admPrevDoc||null;
+    var docNow={name:(d&&d.name)||"",id:(d&&d.id)||"",status:(d&&d.status)||"active"};
+    if(!first&&prevDoc){
+      ["name","id","status"].forEach(function(k){
+        if(String(docNow[k])!==String(prevDoc[k]||"")){ changed[k]=docNow[k]; any=true; }
+      });
+    }
+    window.__admPrevDoc=docNow;
     ["xp","level","streak","mins","credits","questions"].forEach(function(k){
       var nowV=am[k];
       if(nowV==null||nowV==="") return;
@@ -11841,7 +11862,11 @@ function watchStudent(uid){
         try{ var bb=byId("bellBadge"); if(bb&&bb.animate){ bb.animate([{transform:"scale(1)"},{transform:"scale(1.4)"},{transform:"scale(1)"}],{duration:560}); } }catch(e){}
         try{ showBubble(all.filter(function(m){ return !m.read; }).slice(-1)[0]||all[all.length-1]); }catch(e){}
       }
-    },function(){});
+    },function(e){
+      /* a listener that is refused used to fail in silence, which looks exactly
+         like "no messages": keep the reason where it can be read */
+      try{ window.__msgListenErr=String((e&&(e.code?e.code+": ":"")+(e.message||e))||e||"unknown"); }catch(_){}
+    });
   }catch(e){}
 }
 if(TESTBUILD) window.FB__onUserSnap=function(stub){ onUserSnap(stub); };
@@ -13112,15 +13137,35 @@ function openDetail(uid){
   watchThread(r.uid);
   $("fbDetClose").addEventListener("click",function(){ closeDetail(); });
   on("fbMsgSend","click",async function(){
-    if(!can("message")||!canTouchRecord(r)){ toastAdmin("You cannot message this account."); return; }
-    var t=($("fbMsgText").value||"").trim(); if(!t) return;
+    /* nothing may stop the send without saying why: each of these is named */
+    if(!can("message")){ toastAdmin("Not sent: this account has no message permission (perms.message)."); return; }
+    if(!canTouchRecord(r)){ toastAdmin("Not sent: this record cannot be messaged from this account."); return; }
+    var t=($("fbMsgText").value||"").trim();
+    if(!t){ toastAdmin("Not sent: the message is empty."); return; }
     try{
       var face=await senderFace();
       await S.addDoc(S.collection(db,"messages"),{to:r.uid,text:t,from:"owner",
         fromName:face.name||instructorName(),fromPhoto:face.photo||OWNER_PHOTO,createdAt:S.serverTimestamp()});
       $("fbMsgText").value=""; toastAdmin("Message sent.");
     }
-    catch(e){ toastAdmin("Could not send the message."); }
+    catch(e){
+      /* a refused write names itself: the code decides whether the account
+         lacks the message permission, whether the rules refused the document,
+         or whether the connection is down */
+      var why=String((e&&(e.code?e.code+": ":"")+(e.message||e))||e||"unknown");
+      /* the values that decide a refused write, printed with the refusal so one
+         attempt says whether it is the rules or the path */
+      var diag="";
+      try{
+        var mine=(window.profile&&window.profile.perms)||{};
+        diag=" | admin:"+(isAdminRole()?"yes":"no")
+            +" | perms.message:"+(mine.message===true?"yes":"no")
+            +" | to:"+String(r.uid||"")
+            +" | path:"+String(("messages"));
+      }catch(_){}
+      try{ window.__msgSendErr=why+diag; }catch(_){}
+      toastAdmin("Not sent. "+why+diag);
+    }
   });
   on("fbBlock","click",function(){
     if(!can("block")||!canTouchRecord(r)) return;
@@ -14407,7 +14452,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0343";
+    var BUILD_ID="2027-01-02.0345";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -15272,6 +15317,17 @@ body.light .fbcastlog .prow.open .pn{color:#7a5200}
 .fbcastlog .castrow .delall:hover{background:rgba(220,90,110,.22)}
 body.light .fbcastlog .castrow{background:rgba(199,154,46,.08);border-color:rgba(199,154,46,.45)}
 body.light .fbcastlog .castrow .ct{color:#1c1630}
+</style>
+<style id="ysn-colours">
+.ysn .celline{display:block}
+.ysn .celline.gain{color:#f5c451}
+.ysn .celline.drop{color:#ffb4a8}
+.ysn .celline.flat{color:#e9eef7}
+.ysn .xp b.add{color:#f5c451}
+.ysn .xp b.tot{color:#5fe0a0}
+body.light .ysn .celline.gain{color:#8a5f10}
+body.light .ysn .celline.drop{color:#a3271b}
+body.light .ysn .celline.flat{color:#1c1630}
 </style>
 <style id="toast-fit">
 /* a long message used to become a tall pill in the middle of the phone. On a
