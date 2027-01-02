@@ -12889,7 +12889,7 @@ function adminStats(){
   var rows=adminRows||[];
   var now=Date.now(), live=0;
   rows.forEach(function(r){
-    var ls=r.lastSeen, t=r.lastSeenMs||0;
+    var ls=r.last||r.lastSeen, t=r.lastSeenMs||0;
     if(!t&&ls){ t = ls.toMillis?ls.toMillis():(ls.getTime?ls.getTime():Date.parse(ls)||0); }
     if(t&&(now-t)<3600000) live++;
   });
@@ -14452,7 +14452,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0345";
+    var BUILD_ID="2027-01-02.0346";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
