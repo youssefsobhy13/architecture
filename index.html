@@ -8564,7 +8564,7 @@ window.__adminApply=function(changed,adminBadges,opt){
   try{
     if(!changed||typeof changed!=="object") changed={};
     var o={};
-    ["xp","streak","mins","credits"].forEach(function(k){
+    ["xp","streak","mins","credits","days","earned"].forEach(function(k){
       if(changed[k]!=null&&changed[k]!==""&&isFinite(Number(changed[k]))) o[k]=Number(changed[k]);
     });
     if(changed.level!=null&&changed.level!==""&&isFinite(Number(changed.level))&&Number(changed.level)>=1){
@@ -8575,6 +8575,9 @@ window.__adminApply=function(changed,adminBadges,opt){
       else if(want<have) o.xp=need;
     }
     var PREV={}; try{ for(var pk in G){ PREV[pk]=G[pk]; } }catch(e){}
+    /* the numbers the admin had before this edit are the true "before", so a
+       card that arrives after a reload still shows what actually moved */
+    try{ if(opt&&opt.prev&&typeof opt.prev==="object"){ for(var pk2 in opt.prev){ if(opt.prev[pk2]!=null) PREV[pk2]=opt.prev[pk2]; } } }catch(e){}
     for(var k2 in o) G[k2]=o[k2];
     if(adminBadges&&adminBadges.length){
       var cur=G.badges||[], miss=adminBadges.filter(function(b){return cur.indexOf(b)<0;});
@@ -8602,27 +8605,28 @@ window.__adminApply=function(changed,adminBadges,opt){
          720" tells him an edit happened where nothing changed, and it is the
          one thing he reads first. Only what really moved is named. */
       if(changed.xp!=null){ var dxp=dt(G.xp,PREV.xp);
-        if(dxp===null) moved.push("XP "+G.xp);
-        else if(dxp!==0) moved.push((dxp>0?"+":"")+dxp+" XP · "+M("الآن","now")+" "+G.xp); }
+        if(dxp!==null&&dxp!==0) moved.push((dxp>0?"+":"")+dxp+" XP · "+M("الآن","now")+" "+G.xp); }
       if(changed.level!=null){ var dlv=dt(levelOf(G.xp),PREV.xp!=null?levelOf(PREV.xp):null);
-        if(dlv===null) moved.push(M("المستوى","Level")+" "+levelOf(G.xp));
-        else if(dlv!==0) moved.push((dlv>0?"+":"")+dlv+" "+M("مستوى","level")+" · "+M("الآن","now")+" "+levelOf(G.xp)); }
+        if(dlv!==null&&dlv!==0) moved.push((dlv>0?"+":"")+dlv+" "+M("مستوى","level")+" · "+M("الآن","now")+" "+levelOf(G.xp)); }
       /* a study counter ticks by fractions of a minute, so a difference under
          half a minute is not a change and never prints as "-0.0 hours" */
       if(changed.mins!=null){ var dmn=dt(G.mins||0,PREV.mins);
         var hNow=((G.mins||0)/60).toFixed(1);
-        if(dmn===null){ moved.push(hNow+" "+M("ساعة مذاكرة","hours studied")); }
-        else if(Math.abs(dmn)>=0.5){
+        if(dmn!==null&&Math.abs(dmn)>=0.5){
           var dh=(dmn/60).toFixed(1);
           if(dh!=="0.0"&&dh!=="-0.0") moved.push(((dmn>0?"+":"")+dh)+" "+M("ساعة","hours")+" · "+M("الآن","now")+" "+hNow);
         } }
       if(changed.credits!=null){ var dc=dt(G.credits==null?0:G.credits,PREV.credits==null?null:(PREV.credits||0));
         var cNow=(G.credits==null?0:G.credits);
-        if(dc===null) moved.push(cNow+" "+M("رصيد التلميحات","hint credits"));
-        else if(dc!==0) moved.push((dc>0?"+":"")+dc+" "+M("تلميح","hints")+" · "+M("الآن","now")+" "+cNow); }
+        if(dc!==null&&dc!==0) moved.push((dc>0?"+":"")+dc+" "+M("تلميح","hints")+" · "+M("الآن","now")+" "+cNow); }
       if(changed.streak!=null){ var ds=dt(G.streak||0,PREV.streak==null?null:(PREV.streak||0));
-        if(ds===null) moved.push((G.streak||0)+" "+M("يوم متتابع","day streak"));
-        else if(ds!==0) moved.push((ds>0?"+":"")+ds+" "+M("يوم","days")+" · "+M("الآن","now")+" "+(G.streak||0)); }
+        if(ds!==null&&ds!==0) moved.push((ds>0?"+":"")+ds+" "+M("يوم","days")+" · "+M("الآن","now")+" "+(G.streak||0)); }
+      if(changed.days!=null){ var dd2=dt(Number(changed.days),PREV.days==null?null:Number(PREV.days));
+        var dNow=Number(changed.days);
+        if(dd2!==null&&dd2!==0) moved.push((dd2>0?"+":"")+dd2+" "+M("يوم","days")+" · "+M("الآن","now")+" "+dNow); }
+      if(changed.earned!=null){ var de=dt(Number(changed.earned),PREV.earned==null?null:Number(PREV.earned));
+        var eNow=Number(changed.earned);
+        if(de!==null&&de!==0) moved.push((de>0?"+":"")+de+" "+M("رصيد","credits")+" · "+M("الآن","now")+" "+eNow); }
       if(changed.questions!=null){ var dq=dt(Number(changed.questions),PREV.questions==null?null:Number(PREV.questions));
         /* no earlier value means no delta, and a line with no delta says
            nothing - it printed as a bare "18 questions" */
@@ -8634,7 +8638,7 @@ window.__adminApply=function(changed,adminBadges,opt){
       if(changed.status!=null) moved.push(M("الحالة","Status")+": "+(String(G.status||"")==="blocked"?M("موقوف","blocked"):M("نشط","active")));
       if(changed.perms!=null) moved.push(M("الصلاحيات","Permissions")+": "+M("اتغيرت","updated"));
       if(changed.progress!=null||changed.reset===true) moved.push(M("التقدم","Progress")+": "+M("اتصفّر","reset"));
-      if(won.length||moved.length){
+      if(won.length||moved.length||((opt&&opt.note&&String(opt.note).trim())?true:false)){
         var ENB={lvl5:"Level 5 achievement",study60:"1 hour studied",study300:"5 hours studied"};
         var lines=[];
         won.forEach(function(id){
@@ -8648,7 +8652,8 @@ window.__adminApply=function(changed,adminBadges,opt){
         /* one state per edit per student: an edit already seen, or already put
            off to the next open, never pops up again in this session */
         var _dis=(window.profile&&window.profile.extra&&Array.isArray(window.profile.extra.dismissed))?window.profile.extra.dismissed:[];
-        if(!(seen&&seen.sig===sig)&&_dis.indexOf(sig)<0&&window.admEditPopup) window.admEditPopup(lines,sig,ar,G.xp,(opt&&opt.note)||"");
+        var snoozedSameOpen=!!(seen&&seen.sig===sig&&seen.state==="later"&&seen.sess===window.__admSess);
+        if((!seen||seen.sig!==sig)&&_dis.indexOf(sig)<0&&window.admEditPopup) window.admEditPopup(lines,sig,ar,G.xp,(opt&&opt.note)||"");
       }
     }catch(e){}
     return true;
@@ -10377,7 +10382,9 @@ function can(p){
 /* which records this viewer may change from the panel */
 function canTouchRecord(r){
   if(!r||!isAdminRole()) return false;
-  if(isOwnerEmail(r.email)) return false;                 /* the owner edits himself, from My account */
+  /* the owner may edit anything, his own record included; everyone else is
+     still stopped from touching the owner's row */
+  if(isOwnerEmail(r.email) && !isOwnerRole()) return false;
   if(r.role==="admin"&&!isOwnerRole()) return false;      /* power flows down, never sideways */
   return true;
 }
@@ -10707,7 +10714,10 @@ function applyRoleUi(r){
   /* no admin surface may exist in the document for anyone else - but a role
      that is still loading is not a demotion, and nothing takes the panel, the
      page or the words away from him while he is typing */
-  if(!adm && !(window.__hasDrafts&&window.__hasDrafts())){
+  /* a role that cannot be read yet is not a demotion: with a signed-in user
+     and no profile loaded, the panel is left exactly as it is */
+  var roleKnown=!!profile||!currentUser;
+  if(!adm && roleKnown && !(window.__hasDrafts&&window.__hasDrafts())){
     var box=document.getElementById("fbadmin"); if(box) box.remove();
     var pan=document.getElementById("panel-admin"); if(pan) pan.remove();
     if(adminSel){ adminSel=null; try{ unwatchThread(); }catch(e){} }
@@ -11134,7 +11144,9 @@ async function doFinishGoogle(){
   try{
     var nd={name:name, id:full, gender:(g==="m"?"ذكر":"أنثى"), email:currentUser.email||"",
       status:"active", lastSeen:S.serverTimestamp()};
-    if((currentUser.email||"").toLowerCase()!==ADMIN_EMAIL.toLowerCase()) nd.progress=(ls(FX_KEY)||{});
+    /* the first record of every account carries its progress, the owner's and
+       every admin's included */
+    nd.progress=(ls(FX_KEY)||{});
     await S.setDoc(S.doc(db,"users",currentUser.uid),nd,{merge:true});
     lss(USER_KEY,{name:name,id:full,g:g,uid:currentUser.uid,email:currentUser.email||""});
     try{ if(window.vlSendVisit) window.vlSendVisit(name,full,g,currentUser.email||""); }catch(e){}
@@ -11531,9 +11543,13 @@ let lastPushed="";
 /* everything the page keeps for a student, in one map, so more can be added
    later without touching what is already stored */
 /* ---- the admin-edit popup and the state it keeps per student ---- */
+/* one id per open of the platform: a snoozed edit comes back on the next
+   open, and a dismissed one never does */
+window.__admSess=(function(){ try{ return String(Date.now())+"-"+Math.random().toString(36).slice(2); }catch(e){ return "s"; } })();
 function admEditState(){ try{ return JSON.parse(localStorage.getItem("csa_admedit_v1")||"{}")||{}; }catch(e){ return {}; } }
-function admEditSave(o){
+function admEditSave(o,localOnly){
   try{ localStorage.setItem("csa_admedit_v1",JSON.stringify(o||{})); }catch(e){}
+  if(localOnly) return;
   /* the dismissal lives on the account too, so a refresh - on any device -
      cannot bring a card back that he has already pressed OK on */
   try{
@@ -11575,7 +11591,7 @@ function admEditPopup(lines,sig,ar,totalXp,note){
   function escx(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   /* one line per thing the edit really changed; his own sentence when the
      payload carries none */
-  var list=(lines&&lines.length)?lines:[(arp?"تم تحديث بياناتك بنجاح":"Your profile has been updated successfully")];
+  var list=(lines&&lines.length)?lines:(((note&&String(note).trim())?[]:[(arp?"تم تحديث بياناتك بنجاح":"Your profile has been updated successfully")]));
   /* the lines become fields: what was added, and where it now stands. A field
      with no number (a name) keeps its label and its new value and invents
      nothing. */
@@ -11593,7 +11609,7 @@ function admEditPopup(lines,sig,ar,totalXp,note){
       now:m[4].trim(), sign:(m[1]==="+"?1:-1)}); return; }
     var m2=/^([^:：]{1,24})[:：]\s*(.+)$/.exec(s0);
     if(m2){ FIELDS.push({k:m2[1].trim(), delta:null, now:m2[2].trim(), sign:0}); return; }
-    FIELDS.push({k:"", delta:null, now:s0, sign:0});
+    FIELDS.push({k:"", delta:null, now:s0, sign:0, plain:true});
   });
   var _hasXp=FIELDS.some(function(f){ return /^xp$/i.test(String(f.k)); });
   if(!_hasXp) FIELDS.unshift({k:"XP",
@@ -11614,6 +11630,9 @@ function admEditPopup(lines,sig,ar,totalXp,note){
            the other */
         +FIELDS.map(function(f){
           var cls=(f.sign>0?" gain":(f.sign<0?" drop":""));
+          /* a line with no number and no pair (an achievement, a sentence) is
+             a statement, not a field: it keeps the frame and drops the split */
+          if(f.plain) return '<div class="fld plain"><b class="v">'+escx(f.now)+'</b></div>';
           return '<div class="fld">'
             +'<div class="side l">'+(f.k?'<span class="k">'+escx(f.k)+'</span>':'')+
               (f.delta!=null?'<b class="v'+cls+'">'+escx(f.delta)+'</b>':'')+'</div>'
@@ -11632,7 +11651,7 @@ function admEditPopup(lines,sig,ar,totalXp,note){
   box.onclick=function(e){ if(e.target===box) close(); };
   var later=box.querySelector(".later");
   if(later) later.onclick=function(){
-    var st=admEditState(); st[admEditUid()]={sig:sig,state:"later",lines:lines}; admEditSave(st);
+    var st=admEditState(); st[admEditUid()]={sig:sig,state:"later",lines:lines,sess:window.__admSess}; admEditSave(st,true);
     close();
   };
   var ok=box.querySelector(".ok");
@@ -11716,11 +11735,12 @@ function progressIsEmpty(d){
 }
 async function pushProgress(force){
   if(!currentUser||!S||!db) return;
-  /* one rule for every automatic write: only a plain student's own record,
-     and only while they are still a plain student. The owner's record and
-     every admin's record are constants as far as this sync is concerned. */
+  /* every account that can use the platform saves its own progress, the
+     owner and admins included: an admin studies and earns XP like anyone
+     else, and only a blocked or unfinished account is held back */
   syncRole();
-  if(roleOf()!=="student") return;
+  var _r=roleOf();
+  if(_r!=="student"&&_r!=="owner"&&_r!=="admin") return;
   if(!window.FX||!window.FX.state) return;
   var doc=progressDoc();
   try{
@@ -11816,7 +11836,7 @@ function applyAdminNumbers(d){
       });
     }
     window.__admPrevDoc=docNow;
-    ["xp","level","streak","mins","credits","questions"].forEach(function(k){
+    ["xp","level","streak","mins","credits","questions","days","earned"].forEach(function(k){
       var nowV=am[k];
       if(nowV==null||nowV==="") return;
       if(first){ changed[k]=nowV; return; }
@@ -11828,8 +11848,43 @@ function applyAdminNumbers(d){
        new signature and resurrect a card he already dismissed */
     var sig="adm|"+JSON.stringify(am)+"|"+JSON.stringify(adminBadges);
     if(first){
+      /* what this device last saw, kept here so an edit the student missed
+         while the page was closed is still announced when he comes back -
+         once, and with the same differences he would have seen live */
+      var st=null;
+      try{ st=JSON.parse(localStorage.getItem("csa_adm_state")||"null"); }catch(e){ st=null; }
+      function keep(){ try{ localStorage.setItem("csa_adm_state",JSON.stringify({sig:sig,am:am,badges:adminBadges})); }catch(e){} }
+      /* Remind me later: the card closed now and comes back on the next open,
+         with the same lines it had, until he presses OK */
+      var ed=null;
+      try{ ed=(window.admEditState?window.admEditState():{})[window.admEditUid?window.admEditUid():"local"]||null; }catch(e){ ed=null; }
+      if(st&&st.sig===sig&&ed&&ed.state==="later"&&ed.sess!==window.__admSess){
+        window.__admPrev=Object.assign({},am);
+        window.__admBadges=adminBadges;
+        try{ localStorage.setItem("csa_adm_state",JSON.stringify({sig:sig,am:am,badges:adminBadges})); }catch(e){}
+        try{ if(window.admEditPopup) window.admEditPopup((ed.lines||[]).slice(),sig,(window.ML==="ar"),((window.FX&&window.FX.state)?window.FX.state().xp:0),(typeof am.note==="string"?am.note:"")); }catch(e){}
+        try{ softRefresh(); }catch(e){}
+        return;
+      }
+      if(st&&st.sig&&st.sig!==sig&&st.am){
+        var ch2={}, any2=false;
+        ["xp","level","streak","mins","credits","questions","days","earned"].forEach(function(k){
+          var nowV=am[k];
+          if(nowV==null||nowV==="") return;
+          if(String(nowV)!==String(st.am[k]==null?"":st.am[k])){ ch2[k]=nowV; any2=true; }
+        });
+        var badgesNew2=JSON.stringify(adminBadges)!==JSON.stringify(st.badges||[]);
+        window.__admPrev=Object.assign({},am);
+        window.__admBadges=adminBadges;
+        keep();
+        var noteTxt=(typeof am.note==="string")?am.note:"";
+        if(window.__adminApply) window.__adminApply(ch2,adminBadges,(any2||badgesNew2||noteTxt.trim())?({sig:sig,note:noteTxt,prev:st.am}):({quiet:true,sig:sig}));
+        try{ softRefresh(); }catch(e){}
+        return;
+      }
       window.__admPrev=Object.assign({},am);
       window.__admBadges=adminBadges;
+      keep();
       if(window.__adminApply) window.__adminApply(changed,adminBadges,{quiet:true,sig:sig});
       try{ softRefresh(); }catch(e){}
       return;
@@ -11838,7 +11893,8 @@ function applyAdminNumbers(d){
     window.__admPrev=Object.assign({},am);
     window.__admBadges=adminBadges;
     if(!any&&!badgesNew) return;
-    if(window.__adminApply) window.__adminApply(changed,adminBadges,{sig:sig,note:(typeof am.note==="string"?am.note:"")});
+    if(window.__adminApply) window.__adminApply(changed,adminBadges,{sig:sig,note:(typeof am.note==="string"?am.note:""),prev:prev});
+    try{ localStorage.setItem("csa_adm_state",JSON.stringify({sig:sig,am:am,badges:adminBadges})); }catch(e){}
     try{ softRefresh(); }catch(e){}
   }catch(e){}
 }
@@ -11859,6 +11915,7 @@ function onUserSnap(snap){
     /* the record is the source: a role, permission or status change lands
        here without a reload */
     profile=d; try{ readIdsFromProfile(d); if(typeof renderNotifs==="function") renderNotifs(); }catch(e){}
+    try{ loadOwnerIdentity(); }catch(e){}
     try{ syncRole(); }catch(e){}
     /* a number the admin set arrives on this snapshot: it lands now, with no reload */
     try{ applyAdminNumbers(d); }catch(e){}
@@ -11926,7 +11983,39 @@ function bellEl(){
   return byId("bellBtn")||document.querySelector(".topwrap [aria-label*='notif' i], .topwrap .bell, .topwrap button[title*='otif']");
 }
 function hideBubble(){ var el=$("fbBubble"); if(el) el.classList.remove("on"); }
-function instructorName(){ return (window.FIXED_NAME||"Youssef Sobhy"); }
+/* one owner identity for the whole platform: his name and photo come from
+   the record he edits in his own account, and every client draws that one */
+window.OWNER_ID={name:"",photo:""};
+function instructorName(){
+  var n=(window.OWNER_ID&&window.OWNER_ID.name)||"";
+  return n||(window.FIXED_NAME||"Youssef Sobhy");
+}
+window.FB__ownerId=function(o){ if(o){ window.OWNER_ID={name:o.name||"",photo:o.photo||""}; } return window.OWNER_ID; };
+/* read once per load, and again after the owner saves his account */
+async function loadOwnerIdentity(){
+  try{
+    if(!S||!db) return null;
+    var snap=await S.getDoc(S.doc(db,"public","owner"));
+    var d=(snap&&snap.exists&&snap.exists())?(snap.data()||{}):null;
+    if(d){
+      window.OWNER_ID={name:String(d.name||""),photo:String(d.photo||"")};
+      try{ if(window.FB__paintOwnerFace) window.FB__paintOwnerFace(); }catch(e){}
+    }
+    return window.OWNER_ID;
+  }catch(e){ return null; }
+}
+window.FB__loadOwnerId=loadOwnerIdentity;
+async function saveOwnerIdentity(name,photo){
+  try{
+    if(!S||!db) return false;
+    if(!isOwnerRole()) return false;
+    await S.setDoc(S.doc(db,"public","owner"),{name:String(name||""),photo:String(photo||"")},{merge:true});
+    window.OWNER_ID={name:String(name||""),photo:String(photo||"")};
+    try{ if(window.FB__paintOwnerFace) window.FB__paintOwnerFace(); }catch(e){}
+    return true;
+  }catch(e){ return false; }
+}
+window.FB__saveOwnerId=saveOwnerIdentity;
 /* a message from the owner must never arrive faceless: if the record carries no
    photo, the receiver uses the constant photo embedded in this build */
 function faceOf(m){
@@ -11935,7 +12024,7 @@ function faceOf(m){
   /* his photo is a constant, by his own instruction: it never comes from the
      signed-in account and never turns into initials. Every message a student
      receives is from the owner, so a missing or foreign photo means the constant. */
-  if(!ph||String(ph).indexOf("data:")!==0) ph=OWNER_PHOTO;
+  if(!ph||String(ph).indexOf("data:")!==0) ph=(window.OWNER_ID&&window.OWNER_ID.photo)||OWNER_PHOTO;
   var nm=(m&&(m.fromName||m.from))||"";
   if(!nm||nm==="admin"||nm==="owner") nm=instructorName();
   return {name:nm,photo:ph,admin:adm};
@@ -12165,6 +12254,9 @@ async function saveMyDetails(){
     var u=ls(USER_KEY)||{}; u.name=nm; u.id=idv; u.g=(g==="أنثى"?"f":"m"); lss(USER_KEY,u);
     try{ profile=await loadProfile(currentUser); }catch(err){}
     toastAdmin("Your details are saved.");
+    /* his name is the platform's one owner identity: it goes out with the save */
+    try{ if(isOwnerRole()) await saveOwnerIdentity(nm,((profile&&profile.progress)||{}).gphoto||(window.OWNER_ID&&window.OWNER_ID.photo)||""); }catch(e){}
+    if(window.__clearDraft) window.__clearDraft(["fbaEName","fbaEId","fbaEGender"]);
     openAccount();
   }catch(err){ if(e) e.textContent="Could not save your details. Try again."; }
 }
@@ -12273,6 +12365,8 @@ function handleAvatarFile(ev){
         applyAvatar();
         if(profile&&profile.progress){ profile.progress.photo=out; } else if(profile){ profile.progress={photo:out}; }
         pushProgress(true);
+        /* a new owner photo is the platform's photo: published with the save */
+        try{ if(isOwnerRole()) saveOwnerIdentity((profile&&profile.name)||instructorName(),out); }catch(e){}
         if(e) e.textContent="";
       }catch(err){ if(e) e.textContent="Could not read that image. Try another one."; }
     };
@@ -12835,6 +12929,7 @@ function adminCard(){
       +'<input id="fbSearch" type="search" placeholder="Search name, ID or email">'
       +'<select id="fbFilter"><option value="all">All</option><option value="active">Active</option><option value="blocked">Blocked</option></select>'
       +'<button type="button" class="fbabtn" id="fbCsv">Export CSV</button>'
+      +'<button type="button" class="fbabtn" id="fbMsgsBtn">Messages</button>'
     +'</div>'
     +'<p class="fbaswipe"> sideways to see every column</p>'
     +'<div class="fbatable"><div class="fbathead" id="fbHead"></div><div class="fbarows" id="fbRows"></div></div>'
@@ -12847,6 +12942,9 @@ function adminCard(){
   $("fbSearch").addEventListener("input",function(){ adminQ=this.value||""; renderRows(); });
   $("fbFilter").addEventListener("change",function(){ adminFilter=this.value; renderRows(); });
   $("fbCsv").addEventListener("click",exportCsv);
+  /* the messages page gets its own ordinary button, where the other tools are */
+  var _mb=$("fbMsgsBtn");
+  if(_mb) _mb.addEventListener("click",function(){ try{ openMsgScreen(); }catch(e){} });
   return box;
 }
 /* the control panel's own wording follows the page language; the students'
@@ -13312,6 +13410,15 @@ function openDetail(uid){
 let threadUnsub=null;
 function unwatchThread(){ if(threadUnsub){ try{ threadUnsub(); }catch(e){} threadUnsub=null; } }
 function senderFaceSync(){
+  /* the owner's own account is the one identity: his name and photo are what
+     every student sees on a message from him */
+  if(isOwnerRole()){
+    var on=(profile&&profile.name)||(window.OWNER_ID&&window.OWNER_ID.name)||instructorName();
+    var op=(window.OWNER_ID&&window.OWNER_ID.photo)||"";
+    try{ if(!op) op=currentAvatar()||""; }catch(e){}
+    if(op&&op.indexOf("data:")!==0) op="";
+    return {name:on,photo:op};
+  }
   var nm="";
   try{ nm=(profile&&profile.name)||""; }catch(e){}
   if(!nm){ var u=ls(USER_KEY)||{}; nm=u.name||""; }
@@ -13599,6 +13706,39 @@ function wireQuick(d,r){
 }
 /* one builder for the thread he reads in the panel, so what he sees there is
    exactly what the student receives */
+/* one sent message, opened and rewritten in place: the same row, a box with
+   the words, Save and Cancel. Only the words change, nothing else. */
+function editMessageInline(row,mid){
+  try{
+    if(!row||row.querySelector(".fbamed")) return;
+    var p=row.querySelector("p"); if(!p) return;
+    var was=p.textContent;
+    var box=document.createElement("div"); box.className="fbamed";
+    box.innerHTML='<textarea class="fbamedtx" rows="3" dir="auto"></textarea>'
+      +'<div class="fbamedrow"><button type="button" class="fbabtn fbsave">Save</button>'
+      +'<button type="button" class="fbabtn ghost fbcancel">Cancel</button></div>';
+    var tx=box.querySelector(".fbamedtx");
+    tx.value=was;
+    p.style.display="none";
+    row.appendChild(box);
+    tx.focus(); try{ tx.setSelectionRange(tx.value.length,tx.value.length); }catch(e){}
+    box.querySelector(".fbcancel").onclick=function(){ box.remove(); p.style.display=""; };
+    box.querySelector(".fbsave").onclick=async function(){
+      var t=String(tx.value||"").trim();
+      if(!t){ toastAdmin("The message cannot be empty."); return; }
+      if(t===was){ box.remove(); p.style.display=""; return; }
+      try{
+        await S.updateDoc(S.doc(db,"messages",mid),{text:t});
+        p.textContent=t; box.remove(); p.style.display="";
+        toastAdmin("Message updated.");
+      }catch(e){
+        var why=String((e&&(e.code?e.code+": ":"")+(e.message||e))||e||"unknown");
+        toastAdmin("Could not update the message. "+why);
+      }
+    };
+  }catch(e){}
+}
+window.FB__editMessageInline=editMessageInline;
 function threadHtml(msgs,face){
   face=face||{name:instructorName(),photo:OWNER_PHOTO};
   if(!msgs||!msgs.length) return '<div class="fbatempty">No messages yet.</div>';
@@ -13606,11 +13746,13 @@ function threadHtml(msgs,face){
     var mf=faceOf(m); if(!mf.name) mf.name=face.name; if(!mf.photo) mf.photo=face.photo;
     return '<div class="fbam">'+senderCard(mf.name,mf.photo,"flat","Owner")
       +'<p>'+esc(m.text)+'</p><span>sent</span>'
+      +(can("message")?'<button type="button" class="fbamedit" data-edit="'+esc(m.id)+'" title="Edit this message">✎</button>':'')
       +(can("message")?'<button type="button" class="fbamdel" data-del="'+esc(m.id)+'" title="Delete this message">✕</button>':'')
       +'</div>';
   }).join("");
 }
 if(TESTBUILD) window.FB__thread=function(msgs){ var b=$("fbThread"); if(b){ b.innerHTML=threadHtml(msgs,senderFaceSync());
+  b.querySelectorAll("[data-edit]").forEach(function(x){ x.addEventListener("click",function(){ editMessageInline(x.closest(".fbam"),x.getAttribute("data-edit")); }); });
   b.querySelectorAll("[data-del]").forEach(function(x){ x.addEventListener("click",function(){}); }); } return !!b; };
 function watchThread(uid){
   unwatchThread();
@@ -13621,6 +13763,13 @@ function watchThread(uid){
       var msgs=[]; snap.forEach(function(d){ var m=d.data()||{}; msgs.push({id:d.id,text:m.text||"",at:m.createdAt,fromName:m.fromName||"",fromPhoto:m.fromPhoto||""}); });
       msgs.sort(function(a,b){ return (a.at&&a.at.seconds||0)-(b.at&&b.at.seconds||0); });
       box.innerHTML=threadHtml(msgs,senderFaceSync());
+      box.querySelectorAll("[data-edit]").forEach(function(b){
+        b.addEventListener("click",function(){
+          var mid=b.getAttribute("data-edit");
+          var row=b.closest(".fbam");
+          editMessageInline(row,mid);
+        });
+      });
       box.querySelectorAll("[data-del]").forEach(function(b){
         b.addEventListener("click",function(){
           var mid=b.getAttribute("data-del");
@@ -14502,7 +14651,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0349";
+    var BUILD_ID="2027-01-02.0359";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -14516,7 +14665,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     function __draftRoot(el){
       var n = el;
       while(n && n.nodeType === 1){
-        if(n.id === "fbadmin") return n;
+        if(n.id === "fbadmin" || n.id === "fbacct") return n;
         n = n.parentNode;
       }
       return null;
@@ -14537,7 +14686,8 @@ body[data-lang="ar"] .bsub-en{display:none}
       return "";
     }
     function __hasDrafts(){
-      try{ return Object.keys(__drafts).length > 0; }catch(e){ return false; }
+      try{ for(var k in __drafts){ if(__drafts[k]) return true; } }catch(e){}
+      return false;
     }
     window.__hasDrafts = __hasDrafts;
     function __admFlush(){
@@ -14569,15 +14719,14 @@ body[data-lang="ar"] .bsub-en{display:none}
       try{
         var k = __draftKey(el); if(!k) return;
         var v = (el.type === "checkbox") ? (el.checked ? "1" : "") : String(el.value == null ? "" : el.value);
-        var start=null, end=null;
-        try{ if(typeof el.selectionStart === "number"){ start=el.selectionStart; end=el.selectionEnd; } }catch(e){}
-        __drafts[k] = {v:v, s:start, e:end, t:Date.now()};
+        __drafts[k] = {v:v, s:el.selectionStart, e:el.selectionEnd, t:Date.now()};
+        if(!__hasDrafts()) __admFlush();
       }catch(e){}
     }
     /* a repaint never wins over a field he has touched */
     function __restoreDrafts(){
       try{
-        var roots = [document.getElementById("fbadmin")];
+        var roots = [document.getElementById("fbadmin"), document.getElementById("fbacct")];
         var back = window.__admFocusKey || "";
         roots.forEach(function(rt){
           if(!rt) return;
@@ -15515,6 +15664,8 @@ body.light .fbcastlog .castrow .ct{color:#1c1630}
 .ysn .fld .v.gain{color:#f5c451;text-shadow:0 0 12px #ffb30066}
 .ysn .fld .v.drop{color:#ffb4a8}
 .ysn .fld .v.now{color:#5fe0a0}
+.ysn .fld.plain{justify-content:center}
+.ysn .fld.plain .v{font-size:15px;font-weight:800;color:#f5c451;text-align:center}
 .ysn .msgband .msgtx{color:#eaf6ef;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 @media(max-width:420px){
   .ysn .fld{padding:12px 13px;gap:6px}
@@ -15882,5 +16033,91 @@ body.light .ptwrap>table th:first-child,body.light .ptwrap>table td:first-child{
   document.addEventListener('click',function(){ setTimeout(wire,300); },true);
 })();
 </script>
-</body>
+
+<style id="msgs-tidy">
+/* the messages page, drawn like the rest of the panel instead of a plain list */
+#fbMsgScreen .fbmscard{border-radius:20px;border:1px solid rgba(245,196,81,.34);
+  background:linear-gradient(180deg,#0d1626,#080f1c);box-shadow:0 24px 60px #000c,inset 0 1px 0 rgba(255,255,255,.05)}
+#fbMsgScreen .fbmshead{padding:14px 16px;background:linear-gradient(180deg,rgba(245,196,81,.10),transparent);
+  border-bottom:1px solid rgba(245,196,81,.22)}
+#fbMsgScreen .fbmshead b{font-size:17px;letter-spacing:.01em}
+#fbMsgScreen .fbmsbody{padding:14px 14px 20px}
+#fbMsgScreen .castsec+.castsec{margin-top:22px;padding-top:18px;border-top:1px solid rgba(255,255,255,.07)}
+#fbMsgScreen .casthead{font-size:11.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;
+  color:#f5c451;opacity:.9;margin:0 0 10px}
+#fbMsgScreen .pmsg{position:relative;padding:13px 14px;border-radius:14px;margin:0 0 10px;
+  border:1px solid rgba(110,168,216,.24);background:linear-gradient(150deg,#0f1d33,#0a1424)}
+#fbMsgScreen .pmsg .t{display:block;font-size:13.5px;line-height:1.55;color:#eaf2ff;margin-bottom:6px}
+#fbMsgScreen .pmsg .m{display:block;font-size:11px;color:#8fa4c4}
+#fbMsgScreen .pmsg .delall{margin-top:10px;display:inline-flex;align-items:center;gap:6px;min-height:38px;
+  padding:8px 14px;border-radius:11px;font-size:12px;font-weight:800;
+  border:1px solid rgba(255,120,140,.4);background:rgba(255,90,120,.08);color:#ffb4c0}
+#fbMsgScreen .pmsg .delall:active{transform:translateY(1px)}
+#fbMsgScreen .castrow{display:flex;align-items:center;gap:10px}
+#fbMsgScreen .pmsgs{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.07)}
+#fbMsgScreen .empty{padding:18px 12px;text-align:center;color:#8fa4c4;font-size:12.5px;
+  border:1px dashed rgba(110,168,216,.28);border-radius:14px}
+@media(max-width:430px){
+  #fbMsgScreen .fbmscard{max-height:calc(100vh - 16px)}
+  #fbMsgScreen .fbmsbody{padding:12px 11px 18px}
+  #fbMsgScreen .pmsg{padding:12px 12px}
+}
+body.light #fbMsgScreen .fbmscard{background:#f7f9ff;border-color:rgba(245,196,81,.5)}
+body.light #fbMsgScreen .pmsg{background:#fff;border-color:rgba(74,111,192,.25)}
+body.light #fbMsgScreen .pmsg .t{color:#12203a}
+</style>
+<style id="msg-edit">
+/* rewriting a sent message, in the row it already lives in */
+.fbam{position:relative}
+.fbamedit{position:absolute;top:8px;inset-inline-end:34px;width:26px;height:26px;border-radius:8px;
+  border:1px solid rgba(245,196,81,.35);background:rgba(245,196,81,.08);color:#f5c451;font-size:13px;
+  line-height:1;display:grid;place-items:center;cursor:pointer;padding:0}
+.fbamedit:active{transform:translateY(1px)}
+.fbamed{margin-top:8px}
+.fbamedtx{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;resize:vertical;
+  border:1px solid #3d5a86;background:#0a1526;color:#eaf2ff;font:inherit;font-size:13px;line-height:1.5}
+.fbamedtx:focus{outline:none;border-color:#6ea8d8;box-shadow:0 0 0 3px #2f7fff22}
+.fbamedrow{display:flex;gap:8px;margin-top:8px}
+.fbamedrow .fbabtn{flex:1 1 auto;justify-content:center;min-height:40px}
+</style>
+<style id="ctrl-fab">
+/* the way into the panel from anywhere on the platform: one button, fixed to
+   the corner, drawn in the page's own gold so it reads as part of the design */
+#ctrlFab{position:fixed;right:16px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:9600;
+  display:none;align-items:center;gap:9px;padding:12px 17px;border-radius:999px;cursor:pointer;
+  border:1px solid rgba(245,196,81,.55);background:linear-gradient(140deg,#1b2742,#0c1424 70%);
+  color:#f5c451;font:800 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;letter-spacing:.01em;
+  box-shadow:0 12px 28px #000a,inset 0 1px 0 rgba(255,255,255,.07);-webkit-tap-highlight-color:transparent}
+#ctrlFab svg{width:17px;height:17px;flex:0 0 auto}
+#ctrlFab:hover{border-color:#f5c451}
+#ctrlFab:active{transform:translateY(1px)}
+body[data-role="owner"] #ctrlFab{display:inline-flex}
+body[data-curtab="admin"] #ctrlFab{display:none!important}
+@media(max-width:430px){
+  #ctrlFab{right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));padding:11px 14px;font-size:12px}
+}
+@media print{#ctrlFab{display:none!important}}
+</style>
+<button id="ctrlFab" type="button" aria-label="Control panel">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2 19 6v5.7c0 4.4-3 7.5-7 9.1-4-1.6-7-4.7-7-9.1V6z"/><path d="m9.1 12.1 2.1 2.1 3.7-3.9"/></svg>
+  <span>Control panel</span>
+</button>
+<script id="ctrl-fab-js">
+(function(){
+  function go(ev){
+    try{ if(ev){ ev.preventDefault(); ev.stopPropagation(); } }catch(e){}
+    try{ if(window.FB__openAdmin){ window.FB__openAdmin(); return; } }catch(e){}
+    try{ if(window.setTab) window.setTab("admin"); }catch(e){}
+  }
+  function wire(){
+    var b=document.getElementById("ctrlFab");
+    if(!b||b.__w) return;
+    b.__w=1;
+    b.addEventListener("click",go);
+  }
+  wire();
+  setTimeout(wire,400); setTimeout(wire,1500);
+})();
+</script>
+<script id="ctrl-fab-hide">(function(){function sync(){try{var f=document.getElementById("ctrlFab");if(!f)return;var p=document.getElementById("fbadmin");var on=!!(p&&p.classList&&p.classList.contains("on"));var det=!!document.querySelector("#panel-admin.on");f.style.display=(on||det)?"none":"";}catch(e){}}setInterval(sync,600);document.addEventListener("click",function(){setTimeout(sync,90);},true);document.addEventListener("keyup",function(){setTimeout(sync,90);},true);sync();})();</script></body>
 </html>
