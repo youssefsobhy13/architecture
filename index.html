@@ -11564,7 +11564,7 @@ function admEditSave(o,localOnly){
   }catch(e){}
 }
 function admEditUid(){ try{ var c=(window.FB&&window.FB.current)?window.FB.current():null; return (c&&c.uid)||"local"; }catch(e){ return "local"; } }
-function whoEdited(){
+function whoEdited(){ try{ var on=(window.OWNER_ID&&window.OWNER_ID.name)||""; if(on) return on; }catch(e){}
   try{ if(typeof OWNER_NAME==="string"&&OWNER_NAME) return OWNER_NAME; }catch(e){}
   try{ if(typeof instructorName==="function"){ var n=instructorName(); if(n) return n; } }catch(e){}
   return "Youssef Sobhy";
@@ -11994,17 +11994,23 @@ window.FB__ownerId=function(o){ if(o){ window.OWNER_ID={name:o.name||"",photo:o.
 /* a changed owner identity is repainted everywhere it is already drawn: his
    photo on the page, the notifications, and every surface that reads it */
 window.FB__paintOwnerFace=function(){
-  /* his name is part of the same identity: an edit to it must reach every
-     surface that draws the owner, not just his photo */
   try{
-    var nm=(window.OWNER_ID&&window.OWNER_ID.name)||"";
-    if(nm){ window.FIXED_NAME=nm; window.OWNER_NAME=nm; }
-  }catch(e){}
-  try{
-    var ph=(window.OWNER_ID&&window.OWNER_ID.photo)||"";
+    var o=window.OWNER_ID||{};
+    /* the name is part of the identity: set it where the page reads it, then
+       repaint the words as well as the photo */
+    if(o.name){ try{ window.FIXED_NAME=o.name; window.OWNER_NAME=o.name; }catch(e){} }
+    var ph=o.photo||"";
     if(ph){
       [].slice.call(document.querySelectorAll("img.ownerphoto, #ownerAv, .fbaprofav img, .ownerface")).forEach(function(im){
         try{ if(im.getAttribute("src")!==ph) im.setAttribute("src",ph); }catch(e){}
+      });
+    }
+    if(o.name){
+      [].slice.call(document.querySelectorAll("#ownerPage .infname, .owner-name, [data-owner-name]")).forEach(function(el){
+        try{ if(String(el.textContent)!==o.name) el.textContent=o.name; }catch(e){}
+      });
+      [].slice.call(document.querySelectorAll("img.ownerphoto, #ownerAv")).forEach(function(im){
+        try{ im.setAttribute("alt",o.name); }catch(e){}
       });
     }
   }catch(e){}
@@ -13344,6 +13350,13 @@ function openDetail(uid){
     if(!Object.keys(built.patch).length){ toastAdmin("Nothing changed."); return; }
     try{
       await S.updateDoc(S.doc(db,"users",r.uid),built.patch);
+      try{
+        if(isOwnerRole()&&isOwnerEmail(r.email)){
+          var vw=built.view||{};
+          await saveOwnerIdentity(vw.name||r.name,
+            ((profile&&profile.progress)||{}).gphoto||(window.OWNER_ID&&window.OWNER_ID.photo)||"");
+        }
+      }catch(e){}
       if(window.__clearDraft) window.__clearDraft(["fbEName","fbEId","fbEEmail","fbEGender","fbEXP","fbELevel","fbEStreak","fbEDays","fbEHours","fbEQuestions","fbEBadges","fbECredits","fbEEarned","fbBlockMsg"]);
       var now=Object.assign({},r,built.view||{});
       adminRows=adminRows.map(function(x){ return x.uid===r.uid?now:x; });
@@ -14678,7 +14691,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0362";
+    var BUILD_ID="2027-01-02.0364";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
