@@ -11804,7 +11804,8 @@ async function loadMessages(){
     var seen=ls(MSG_KEY)||[], all=[];
     res.forEach(function(d){ var m=d.data()||{};
       all.push({id:d.id,text:m.text||"",at:m.createdAt,read:seen.indexOf(d.id)>=0,
-        from:m.from||"",fromName:m.fromName||"",fromPhoto:m.fromPhoto||""}); });
+        from:m.from||"",fromName:m.fromName||"",fromPhoto:m.fromPhoto||"",
+        kind:m.kind||"",edit:m.edit||null,ack:m.ack||""}); });
     var fresh=feedMessages(all);            /* newest first, read ones stay read */
     if(fresh>0){
       try{ var un=all.filter(function(m){ return !m.read; });
@@ -11816,6 +11817,20 @@ async function loadMessages(){
   }catch(e){ window.__msgErr=1; try{ renderNotifs(); }catch(_){} return 0; }
 }
 window.FB__loadMessages=loadMessages;
+/* the notice's own state lives on its document, so it travels with the notice
+   and not with the device that read it */
+window.FB__ackNotice=function(mid,state){
+  /* the device remembers the answer first, so OK and Later always work even if
+     the student is not allowed to write the document; the document write is
+     then attempted so the state can travel to his other devices */
+  try{ var k="csa_ack_v1", m=JSON.parse(localStorage.getItem(k)||"{}")||{};
+    if(state){ m[String(mid)]=String(state); } else { delete m[String(mid)]; }
+    if(Object.keys(m).length>200){ var ks=Object.keys(m).slice(-150); var m2={}; ks.forEach(function(x){ m2[x]=m[x]; }); m=m2; }
+    localStorage.setItem(k,JSON.stringify(m));
+  }catch(e){}
+  try{ if(S&&db&&mid){ var pr=S.updateDoc(S.doc(db,"messages",String(mid)),{ack:String(state||"")}); if(pr&&pr.catch) pr.catch(function(){}); } }catch(e){}
+};
+window.FB__ackState=function(mid){ try{ var m=JSON.parse(localStorage.getItem("csa_ack_v1")||"{}")||{}; return m[String(mid)]||""; }catch(e){ return ""; } };
 let userUnsub=null, msgUnsub=null;
 /* The admin writes into progress.adm on the same document this page already
    listens to. Only the fields that actually changed are applied, so a number
@@ -11964,6 +11979,7 @@ function feedMessages(list){
   for(var i=0;i<NOTIFS.length;i++){ if(String(NOTIFS[i].id).indexOf("msg-")===0) known[NOTIFS[i].id]=1; }
   var del=notifDeleted();
   (list||[]).forEach(function(m){
+    if(m&&m.kind==="edit") return;      /* the notice draws as a card, not a row */
     var id="msg-"+m.id;
     if(known[id]) return;
     if(del.indexOf(id)>=0) return;
@@ -11976,8 +11992,42 @@ function feedMessages(list){
     added++;
   });
   if(added){ NOTIFS.sort(function(a,b){ return b.ts-a.ts; }); try{ saveLocalNotifs(); renderNotifs(); }catch(e){} }
+  try{ handleEditNotices(list); }catch(e){}
   return added;
 }
+/* An edit arrives as one message document and is drawn as his own card: the
+   badge, his photo, one row per changed field, his words inside the card, OK
+   and Remind me later. Its state is written back onto that document. */
+function handleEditNotices(list){
+  try{
+    var items=(list||[]).filter(function(m){ return m&&m.kind==="edit"&&m.edit; });
+    if(!items.length) return;
+    items.sort(function(a,b){ return ((a.at&&a.at.seconds)||0)-((b.at&&b.at.seconds)||0); });
+    for(var i=items.length-1;i>=0;i--){
+      var m=items[i];
+      if(m.ack==="ok") continue;                      /* acknowledged: never again */
+      try{ if(window.FB__ackState&&window.FB__ackState(m.id)==="ok") continue; }catch(e){}
+      var key="csa_notice_"+m.id, shown=null;
+      try{ shown=localStorage.getItem(key); }catch(e){}
+      if(shown===window.__openId) continue;           /* already shown in this open */
+      try{ localStorage.setItem(key,window.__openId); }catch(e){}
+      if(window.admEditPopup){
+        window.admEditPopup((m.edit.lines||[]),"msg:"+m.id,(window.ML==="ar"),
+          (m.edit.xp!=null?m.edit.xp:0),(m.edit.note||""));
+      }
+      try{
+        var box=document.getElementById("ysnEdit");
+        if(box&&window.FB__ackNotice){
+          var lb=box.querySelector(".btn.later"), ob=box.querySelector(".btn.ok");
+          if(lb) lb.addEventListener("click",function(){ window.FB__ackNotice(m.id,"later"); });
+          if(ob) ob.addEventListener("click",function(){ window.FB__ackNotice(m.id,"ok"); });
+        }
+      }catch(e){}
+      break;                                          /* one notice at a time */
+    }
+  }catch(e){}
+}
+window.FB__editNotice=handleEditNotices;
 window.FB__feed=function(list){ return feedMessages(list); };
 function bellEl(){
   return byId("bellBtn")||document.querySelector(".topwrap [aria-label*='notif' i], .topwrap .bell, .topwrap button[title*='otif']");
@@ -11986,6 +12036,9 @@ function hideBubble(){ var el=$("fbBubble"); if(el) el.classList.remove("on"); }
 /* one owner identity for the whole platform: his name and photo come from
    the record he edits in his own account, and every client draws that one */
 window.OWNER_ID={name:"",photo:""};
+/* one id per open of the platform: a snoozed notice comes back on the next
+   open, an acknowledged one never does */
+window.__openId=(function(){ try{ return String(Date.now())+"-"+Math.random().toString(36).slice(2); }catch(e){ return "o"; } })();
 function instructorName(){
   var n=(window.OWNER_ID&&window.OWNER_ID.name)||"";
   return n||(window.FIXED_NAME||"Youssef Sobhy");
@@ -13363,11 +13416,25 @@ function openDetail(uid){
       /* the message he typed in this row goes out with the save, through the
          same send path the block uses - one write, one recipient, one query */
       var fld2=$("fbBlockMsg"), note2=fld2?String(fld2.value||"").trim():"";
-      if(note2){
-        var sent2=await sendNoteTo(r,note2);
-        toastAdmin(sent2?"Saved. Message sent.":"Saved, but the message did not go through.");
+      /* the identity edit travels as the same kind of notice */
+      var notice2=false;
+      try{
+        var _ln2=editIdentityLines(r,built.view||{});
+        if(_ln2.length||note2){
+          var _fc2=await senderFace();
+          await S.addDoc(S.collection(db,"messages"),{to:r.uid,text:note2||"",from:"owner",
+            fromName:_fc2.name||instructorName(),fromPhoto:_fc2.photo||OWNER_PHOTO,
+            createdAt:S.serverTimestamp(),kind:"edit",ack:"",
+            edit:{lines:_ln2,note:note2||"",xp:num(r.xp)}});
+          notice2=true;
+        }
+      }catch(e){ notice2=false; }
+      if(note2&&!notice2){
+        /* the note travels inside the card and nowhere else: a failed notice is
+           reported, never turned into a plain message */
+        toastAdmin("Saved. The notice did not go through - the card is the only way the message is delivered.");
       } else {
-        toastAdmin("Saved.");
+        toastAdmin(notice2?"Saved. Notice sent.":"Saved. The notice did not go through.");
       }
       refreshDetail();
     }catch(e){ adminFail(e); }
@@ -13667,6 +13734,44 @@ function quickPatch(r,f,val){
   }
   v=Math.floor(v); patch["progress.adm."+f]=v; return {patch:patch,v:v};
 }
+/* one line per field that actually moved: the amount, what it is, and where
+   it stands now. A field with no value before the edit is stated as it now
+   stands, with no invented amount. */
+function editNoticeLines(oldV,vals){
+  var out=[];
+  function add(key,label,now,fmt){
+    if(now==null||now===""||!isFinite(Number(now))) return;
+    var is=Number(now);
+    var n=fmt?fmt(is):String(is);
+    var raw=oldV[key];
+    var was=(raw==null||raw==="")?null:Number(raw);
+    if(was===null||!isFinite(was)){ out.push(label+": "+n); return; }
+    var d=is-was; if(!d) return;
+    var a=fmt?fmt(Math.abs(d)):String(Math.abs(d));
+    out.push((d>0?"+":"-")+a+" "+label+" \u00b7 now "+n);
+  }
+  add("xp","XP",vals.xp);
+  add("level","level",vals.level);
+  add("streak","days",vals.streak);
+  add("days","days",vals.days);
+  add("hours","hours",vals.hours,function(x){ return (Math.round(Number(x)*10)/10).toFixed(1); });
+  add("questions","questions",vals.questions);
+  add("badges","badges",vals.badges);
+  add("credits","hints",vals.credits);
+  add("earned","earned",vals.earned);
+  return out;
+}
+/* the identity fields of a student record, said the same way */
+function editIdentityLines(r,view){
+  var out=[];
+  function ch(key,label){
+    if(!view||view[key]==null) return;
+    if(String(view[key])===String((r&&r[key])||"")) return;
+    out.push(label+": "+view[key]);
+  }
+  ch("name","Name"); ch("id","ID"); ch("email","Email"); ch("gender","Gender");
+  return out;
+}
 async function adminSaveAll(r){
   if(!canTouchRecord(r)){ toastAdmin(isAdminRecord(r)?"The admin profile is a constant.":"You cannot change this account."); return; }
   var m=(r&&adminPending[r.uid])||{}, fields=Object.keys(m);
@@ -13680,6 +13785,12 @@ async function adminSaveAll(r){
     Object.assign(patch,got.patch); vals[f]=got.v;
   }
   var sv=document.querySelector(".fbqsave"); if(sv) sv.disabled=true;
+  /* the numbers as they stand before this save, so the notice can say what
+     moved without inventing a before-value */
+  var oldV={};
+  ["xp","level","streak","days","hours","questions","badges","credits","earned"].forEach(function(k){
+    try{ oldV[k]=quickVal(r,k); }catch(e){ oldV[k]=r[k]; }
+  });
   /* the words he writes with the edit travel with the edit, so the notice
      card can show them instead of losing them */
   try{
@@ -13705,9 +13816,23 @@ async function adminSaveAll(r){
     if(window.__clearDraft) window.__clearDraft(["fbq:*"]);
     adminRows=adminRows.map(function(x){ return x.uid===r.uid?r:x; });
     var qf=$("fbQuickMsg"), qnote=qf?String(qf.value||"").trim():"";
-    if(!qnote){ toastAdmin("Saved."); adminDirty(r); return; }
-    var qsent=await sendNoteTo(r,qnote);
-    toastAdmin("Saved."+(qsent?" Message sent.":" The message did not go through."));
+    /* one artifact: the notice is a message document carrying every changed
+       field and the words he wrote with the edit. No second plain message. */
+    var noticeSent=false;
+    try{
+      var _lines=editNoticeLines(oldV,vals);
+      if(_lines.length||qnote){
+        var _face=await senderFace();
+        await S.addDoc(S.collection(db,"messages"),{to:r.uid,text:qnote||"",from:"owner",
+          fromName:_face.name||instructorName(),fromPhoto:_face.photo||OWNER_PHOTO,
+          createdAt:S.serverTimestamp(),kind:"edit",ack:"",
+          edit:{lines:_lines,note:qnote||"",xp:num(r.xp)}});
+        noticeSent=true;
+      }
+    }catch(e){ noticeSent=false; }
+    if(!qnote){ toastAdmin("Saved."+(noticeSent?" Notice sent.":" The notice did not go through.")); adminDirty(r); return; }
+    /* the note lives inside the card only: no plain message is sent in its place */
+      toastAdmin("Saved."+(noticeSent?" Notice sent.":" The notice did not go through - the card is the only way the message is delivered."));
     adminDirty(r);
   }catch(e){
     /* his numbers stay on screen, so the edit is never lost */
@@ -14691,7 +14816,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0364";
+    var BUILD_ID="2027-01-02.0368";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -16131,7 +16256,7 @@ body.light #fbMsgScreen .pmsg .t{color:#12203a}
 #ctrlFab svg{width:17px;height:17px;flex:0 0 auto}
 #ctrlFab:hover{border-color:#f5c451}
 #ctrlFab:active{transform:translateY(1px)}
-body[data-role="owner"][data-fab="on"] #ctrlFab{display:inline-flex}
+body[data-role="owner"] #ctrlFab{display:inline-flex} body[data-fab="off"] #ctrlFab{display:none!important}
 body[data-curtab="admin"] #ctrlFab{display:none!important}
 @media(max-width:430px){
   #ctrlFab{right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));padding:11px 14px;font-size:12px}
