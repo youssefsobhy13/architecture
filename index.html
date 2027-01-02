@@ -8648,7 +8648,7 @@ window.__adminApply=function(changed,adminBadges,opt){
         /* one state per edit per student: an edit already seen, or already put
            off to the next open, never pops up again in this session */
         var _dis=(window.profile&&window.profile.extra&&Array.isArray(window.profile.extra.dismissed))?window.profile.extra.dismissed:[];
-        if(!(seen&&seen.sig===sig)&&_dis.indexOf(sig)<0&&window.admEditPopup) window.admEditPopup(lines,sig,ar,G.xp);
+        if(!(seen&&seen.sig===sig)&&_dis.indexOf(sig)<0&&window.admEditPopup) window.admEditPopup(lines,sig,ar,G.xp,(opt&&opt.note)||"");
       }
     }catch(e){}
     return true;
@@ -11548,7 +11548,7 @@ function whoEdited(){
   try{ if(typeof instructorName==="function"){ var n=instructorName(); if(n) return n; } }catch(e){}
   return "Youssef Sobhy";
 }
-function admEditPopup(lines,sig,ar,totalXp){
+function admEditPopup(lines,sig,ar,totalXp,note){
   var arp=(ar!=null)?!!ar:(window.ML==="ar");
   /* his edit card, from the Platform file: the crown over the avatar, the gold
      ring and the tick, the XP row, then the gold OK and the outlined Remind me
@@ -11594,9 +11594,16 @@ function admEditPopup(lines,sig,ar,totalXp){
       +'</div>'
       /* his own title, exactly as he drew it */
       +'<h2 id="ysnEt">Edited by the admin</h2>'
-      +'<p class="ysn-note">'+noteHtml+'</p>'
+      /* the changed fields sit in the same frame as the XP row below them,
+         so the two read as one pair */
+      +(noteHtml?('<div class="deltas">'+noteHtml+'</div>'):'')
       +'<div class="xp"><div dir="ltr">XP<b class="add">'+(dXp==null?escx(xpNow):((dXp>0?"+":"")+dXp))+'</b></div>'
       +'<div>'+(arp?"مجموع النقاط":"Total XP")+'<b class="tot">'+escx(xpNow)+'</b></div></div>'
+      /* the words he wrote with the edit live in the band between the numbers
+         and the buttons; with no note the band collapses to nothing */
+      +((note&&String(note).trim())?('<div class="msgband" dir="'+(arp?"rtl":"ltr")+'">'
+          +'<span class="msglbl">'+(arp?"رسالتك":"Your message")+'</span>'
+          +'<span class="msgtx">'+escx(String(note).trim())+'</span></div>'):'')
       +'<div class="row"><button class="btn ok" type="button"><span dir="ltr">✓ OK</span></button><button class="btn later" type="button">Remind me later</button></div>'
     +'</section></div>';
   function close(){ box.classList.remove("on"); box.innerHTML=""; }
@@ -11810,7 +11817,7 @@ function applyAdminNumbers(d){
     window.__admPrev=Object.assign({},am);
     window.__admBadges=adminBadges;
     if(!any&&!badgesNew) return;
-    if(window.__adminApply) window.__adminApply(changed,adminBadges,{sig:sig});
+    if(window.__adminApply) window.__adminApply(changed,adminBadges,{sig:sig,note:(typeof am.note==="string"?am.note:"")});
     try{ softRefresh(); }catch(e){}
   }catch(e){}
 }
@@ -13504,6 +13511,13 @@ async function adminSaveAll(r){
     Object.assign(patch,got.patch); vals[f]=got.v;
   }
   var sv=document.querySelector(".fbqsave"); if(sv) sv.disabled=true;
+  /* the words he writes with the edit travel with the edit, so the notice
+     card can show them instead of losing them */
+  try{
+    var _qn=document.getElementById("fbQuickMsg");
+    var _qt=_qn?String(_qn.value||"").trim():"";
+    if(_qt){ patch["progress.adm.note"]=_qt.slice(0,400); }
+  }catch(e){}
   try{
     await S.updateDoc(S.doc(db,"users",r.uid),patch);   /* one write for the whole set */
     Object.keys(vals).forEach(function(f){
@@ -14452,7 +14466,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0346";
+    var BUILD_ID="2027-01-02.0347";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -15317,6 +15331,22 @@ body.light .fbcastlog .prow.open .pn{color:#7a5200}
 .fbcastlog .castrow .delall:hover{background:rgba(220,90,110,.22)}
 body.light .fbcastlog .castrow{background:rgba(199,154,46,.08);border-color:rgba(199,154,46,.45)}
 body.light .fbcastlog .castrow .ct{color:#1c1630}
+</style>
+<style id="ysn-panels">
+/* the changed fields and the XP row are one pair: same frame, radius, fill */
+.ysn .deltas{display:flex;flex-direction:column;gap:6px;margin:16px 0 0;padding:14px;
+  border:1px solid #4a6fc0;border-radius:14px;background:linear-gradient(110deg,#132b55,#241b4d);
+  max-height:44vh;overflow:auto;text-align:center}
+.ysn .deltas .celline{line-height:1.5;white-space:normal;overflow-wrap:anywhere}
+.ysn h2#ysnEt{margin-bottom:6px;line-height:1.25;overflow-wrap:anywhere}
+/* the message he wrote with the edit */
+.ysn .msgband{display:flex;flex-direction:column;gap:4px;margin:0 0 14px;padding:12px 14px;
+  border:1px solid rgba(95,224,160,.45);border-radius:14px;background:rgba(95,224,160,.08)}
+.ysn .msgband .msglbl{font:800 10.5px/1 inherit;letter-spacing:.08em;text-transform:uppercase;color:#5fe0a0}
+.ysn .msgband .msgtx{color:#eaf6ef;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+body.light .ysn .msgband{background:rgba(15,120,80,.08);border-color:rgba(15,120,80,.35)}
+body.light .ysn .msgband .msgtx{color:#123a2b}
+body.light .ysn .deltas{background:#f3f6ff;border-color:rgba(74,111,192,.4)}
 </style>
 <style id="ysn-colours">
 .ysn .celline{display:block}
