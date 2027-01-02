@@ -8653,7 +8653,7 @@ window.__adminApply=function(changed,adminBadges,opt){
            off to the next open, never pops up again in this session */
         var _dis=(window.profile&&window.profile.extra&&Array.isArray(window.profile.extra.dismissed))?window.profile.extra.dismissed:[];
         var snoozedSameOpen=!!(seen&&seen.sig===sig&&seen.state==="later"&&seen.sess===window.__admSess);
-        if((!seen||seen.sig!==sig)&&_dis.indexOf(sig)<0&&window.admEditPopup) window.admEditPopup(lines,sig,ar,G.xp,(opt&&opt.note)||"");
+        /* the edit notice is delivered as a message document now; the old progress-based popup is retired so the same edit cannot arrive twice */
       }
     }catch(e){}
     return true;
@@ -11669,6 +11669,8 @@ function admEditPopup(lines,sig,ar,totalXp,note){
 }
 /* the reminder: an edit he put off shows once, on the next open, and only then */
 function admEditResume(){
+  /* retired with the progress-based popup: the notice arrives as a message */
+  return;
   try{
     var e=admEditState()[admEditUid()];
     if(!e||e.state!=="later"||!e.lines||!e.lines.length) return;
@@ -11817,6 +11819,21 @@ async function loadMessages(){
   }catch(e){ window.__msgErr=1; try{ renderNotifs(); }catch(_){} return 0; }
 }
 window.FB__loadMessages=loadMessages;
+/* the text-size buttons, wired where nothing can swallow the tap: the size is
+   applied and kept whether or not the app's own font state was ever created */
+document.addEventListener("click",function(ev){
+  try{
+    var el=ev.target, fb=null;
+    while(el&&el!==document){ if(el.getAttribute&&el.getAttribute("data-font")&&el.parentNode&&el.parentNode.id==="setFont"){ fb=el; break; } el=el.parentNode; }
+    if(!fb) return;
+    var fv=+fb.getAttribute("data-font"); if(!isFinite(fv)||fv<80||fv>200) return;
+    try{ if(!window.ST) window.ST={}; ST.font=fv; }catch(e){}
+    try{ if(typeof stSave==="function") stSave(); else localStorage.setItem("csa_st",JSON.stringify(window.ST||{})); }catch(e){}
+    try{ if(typeof applyFont==="function") applyFont(); }catch(e){}
+    try{ document.documentElement.style.fontSize=(fv===100?"":fv+"%"); }catch(e){}
+    try{ document.querySelectorAll("#setFont [data-font]").forEach(function(b){ b.classList.toggle("on",+b.getAttribute("data-font")===fv); }); }catch(e){}
+  }catch(e){}
+},true);
 /* the notice's own state lives on its document, so it travels with the notice
    and not with the device that read it */
 window.FB__ackNotice=function(mid,state){
@@ -12018,9 +12035,12 @@ function handleEditNotices(list){
       try{
         var box=document.getElementById("ysnEdit");
         if(box&&window.FB__ackNotice){
-          var lb=box.querySelector(".btn.later"), ob=box.querySelector(".btn.ok");
+          var lb=box.querySelector(".btn.later"), ob=box.querySelector(".btn.ok"), xb=box.querySelector(".x");
           if(lb) lb.addEventListener("click",function(){ window.FB__ackNotice(m.id,"later"); });
           if(ob) ob.addEventListener("click",function(){ window.FB__ackNotice(m.id,"ok"); });
+          /* closing the card himself is an answer too: it does not come back */
+          if(xb) xb.addEventListener("click",function(){ window.FB__ackNotice(m.id,"ok"); });
+          box.addEventListener("click",function(ev){ if(ev.target===box) window.FB__ackNotice(m.id,"ok"); },true);
         }
       }catch(e){}
       break;                                          /* one notice at a time */
@@ -13821,14 +13841,21 @@ async function adminSaveAll(r){
     var noticeSent=false;
     try{
       var _lines=editNoticeLines(oldV,vals);
-      if(_lines.length||qnote){
-        var _face=await senderFace();
-        await S.addDoc(S.collection(db,"messages"),{to:r.uid,text:qnote||"",from:"owner",
-          fromName:_face.name||instructorName(),fromPhoto:_face.photo||OWNER_PHOTO,
-          createdAt:S.serverTimestamp(),kind:"edit",ack:"",
-          edit:{lines:_lines,note:qnote||"",xp:num(r.xp)}});
-        noticeSent=true;
-      }
+      /* the same edit is written once: a second tap on Save, or a retry that
+         carries the same numbers and words, never makes a second notice */
+      var _sig=JSON.stringify({to:String(r.uid),l:_lines,n:qnote,x:num(r.xp)});
+      if((_lines.length||qnote)&&window.__noticeBusy!==_sig&&window.__lastNoticeSig!==_sig){
+        window.__noticeBusy=_sig;
+        try{
+          var _face=await senderFace();
+          await S.addDoc(S.collection(db,"messages"),{to:r.uid,text:qnote||"",from:"owner",
+            fromName:_face.name||instructorName(),fromPhoto:_face.photo||OWNER_PHOTO,
+            createdAt:S.serverTimestamp(),kind:"edit",ack:"",
+            edit:{lines:_lines,note:qnote||"",xp:num(r.xp)}});
+          window.__lastNoticeSig=_sig;
+          noticeSent=true;
+        }finally{ window.__noticeBusy=null; }
+      } else if(window.__lastNoticeSig===_sig){ noticeSent=true; }
     }catch(e){ noticeSent=false; }
     if(!qnote){ toastAdmin("Saved."+(noticeSent?" Notice sent.":" The notice did not go through.")); adminDirty(r); return; }
     /* the note lives inside the card only: no plain message is sent in its place */
@@ -13939,8 +13966,15 @@ function watchThread(uid){
         b.addEventListener("click",function(){
           var mid=b.getAttribute("data-del");
           confirmDo("Delete this message? It disappears from the student's notifications.",async function(){
-            try{ await S.deleteDoc(S.doc(db,"messages",mid)); toastAdmin("Message deleted."); }
-            catch(e){ toastAdmin("Could not delete the message."); }
+            try{
+              await S.deleteDoc(S.doc(db,"messages",mid));
+              try{ var _r=b.closest(".fbam"); if(_r&&_r.parentNode) _r.parentNode.removeChild(_r); }catch(_){}
+              toastAdmin("Message deleted.");
+            }
+            catch(e){
+              var why=String((e&&(e.code?e.code+": ":"")+(e.message||e))||e||"unknown");
+              toastAdmin("Could not delete the message. "+why);
+            }
           });
         });
       });
@@ -14816,7 +14850,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0369";
+    var BUILD_ID="2027-01-02.0370";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -16275,14 +16309,10 @@ body[data-curtab="admin"] #ctrlFab{display:none!important}
   function sync(){
     try{
       var open=false;
-      /* what matters is whether an admin surface is actually on screen, not
-         which class it happens to carry */
       ["fbadmin","fbDetail","fbMsgScreen"].forEach(function(id){
         var el=document.getElementById(id);
         if(!el) return;
-        try{
-          if(el.offsetParent!==null && getComputedStyle(el).display!=="none" && el.getBoundingClientRect().height>0) open=true;
-        }catch(e){}
+        try{ if(el.offsetParent!==null && getComputedStyle(el).display!=="none" && el.getBoundingClientRect().height>0) open=true; }catch(e){}
       });
       document.body.setAttribute("data-fab",open?"off":"on");
     }catch(e){}
