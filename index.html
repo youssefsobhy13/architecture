@@ -14816,7 +14816,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0368";
+    var BUILD_ID="2027-01-02.0369";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -16256,7 +16256,7 @@ body.light #fbMsgScreen .pmsg .t{color:#12203a}
 #ctrlFab svg{width:17px;height:17px;flex:0 0 auto}
 #ctrlFab:hover{border-color:#f5c451}
 #ctrlFab:active{transform:translateY(1px)}
-body[data-role="owner"] #ctrlFab{display:inline-flex} body[data-fab="off"] #ctrlFab{display:none!important}
+body[data-role="owner"] #ctrlFab,body[data-role="admin"] #ctrlFab{display:inline-flex} body[data-fab="off"] #ctrlFab{display:none!important}
 body[data-curtab="admin"] #ctrlFab{display:none!important}
 @media(max-width:430px){
   #ctrlFab{right:12px;bottom:calc(74px + env(safe-area-inset-bottom,0px));padding:11px 14px;font-size:12px}
@@ -16275,10 +16275,15 @@ body[data-curtab="admin"] #ctrlFab{display:none!important}
   function sync(){
     try{
       var open=false;
-      var a=document.getElementById("fbadmin"); if(a&&a.classList.contains("on")) open=true;
-      var d=document.getElementById("fbDetail"); if(d&&d.classList.contains("on")) open=true;
-      var m=document.getElementById("fbMsgScreen"); if(m&&m.classList.contains("on")) open=true;
-      var t=document.body.getAttribute("data-curtab"); if(t==="admin") open=true;
+      /* what matters is whether an admin surface is actually on screen, not
+         which class it happens to carry */
+      ["fbadmin","fbDetail","fbMsgScreen"].forEach(function(id){
+        var el=document.getElementById(id);
+        if(!el) return;
+        try{
+          if(el.offsetParent!==null && getComputedStyle(el).display!=="none" && el.getBoundingClientRect().height>0) open=true;
+        }catch(e){}
+      });
       document.body.setAttribute("data-fab",open?"off":"on");
     }catch(e){}
   }
