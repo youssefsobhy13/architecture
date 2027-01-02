@@ -5439,6 +5439,13 @@ function setTab(id, scroll){
   if(!id) return;
   if(id==="account") setTimeout(function(){ try{ if(window.FB__openAccount) window.FB__openAccount(); }catch(e){} },0);
   if(id==="admin" && (window.FB&&window.FB.admin) && !byId("fbadmin")) setTimeout(function(){ try{ if(window.FB__openAdmin) window.FB__openAdmin(); }catch(e){} },0);
+  /* the account, admin and owner pages are built the first time they are
+     needed. Build them here, before the panel is looked up, so the first tap
+     lands on the page it names instead of falling through to another one */
+  if(!byId("panel-"+id) && (id==="account"||id==="admin"||id==="adminprofile")){
+    try{ if(window.ensureAdminPanels) window.ensureAdminPanels(); }catch(e){}
+    try{ if(window.buildProfilePages) window.buildProfilePages(); }catch(e){}
+  }
   if(!byId("panel-"+id)) id="solved";
   try{ if(history.replaceState) history.replaceState(null,"","#"+id); }catch(e){}
   var changed = state.tab!==id;
@@ -12114,7 +12121,7 @@ function openAccount(){
   if(!box){
     box=mk("div","fbacct"); box.id="fbacct";
     box.innerHTML='<div class="fbacard">'
-      +'<div class="fbah"><b>Your account</b></div>'
+      +'<div class="fbah"><b>Your account</b><button type="button" class="fbabtn ghost" id="fbAcctClose" aria-label="Close">&#10005;</button></div>'
       +'<div class="fbabody">'
         +'<div class="fbaava"><img id="fbaBig" alt="Your photo"><button type="button" class="fbabtn" id="fbaChange">Change photo</button>'
         +'<input type="file" id="fbaFile" accept="image/*" style="display:none"></div>'
@@ -12147,7 +12154,7 @@ function openAccount(){
       +'</div>';
     ensureAdminPanels();
     (byId("fbacctHost")||document.body).appendChild(box);
-    var acx=$("fbAcctClose"); if(acx) acx.addEventListener("click",function(){ try{ setTab("home"); }catch(e){} });
+    var acx=$("fbAcctClose"); if(acx) acx.addEventListener("click",function(){ try{ box.classList.remove("on"); }catch(e){} try{ setTab("home"); }catch(e){} });
     $("fbaOut").addEventListener("click",function(){ box.classList.remove("on"); signOutNow(); });
     $("fbaChange").addEventListener("click",function(){ $("fbaFile").click(); });
     $("fbaFile").addEventListener("change",handleAvatarFile);
@@ -12302,10 +12309,13 @@ function fbCastMount(){
     +'<div class="fbcastrow"><span class="cnt" id="fbCastCount">0</span>'
     +'<button type="button" class="send" id="fbCastSend" disabled>'+(window.ML==="ar"?"إرسال للكل":"Send to all")+'</button></div>'
     +'<div class="fbcastdone" id="fbCastDone"></div>'
-    +'<div class="fbcastlog"><div class="lbl">'+(window.ML==="ar"?"اللي اتبعت":"What has been sent")+'</div><div id="fbCastLog"></div></div>';
+    +'<div class="fbcastrow2"><button type="button" class="fbbtn msgsopen" id="fbMsgsOpen">'
+      +(window.ML==="ar"?"الرسائل":"Messages")+'</button></div>';
   var rows=document.querySelector("#fbadmin .fbarows");
   if(rows&&rows.parentNode) rows.parentNode.insertBefore(box,rows);
   else (host.querySelector(".fbacard")||host).appendChild(box);
+  var mo=box.querySelector("#fbMsgsOpen");
+  if(mo) mo.onclick=function(){ try{ openMsgScreen(); }catch(e){} };
   var av=box.querySelector("#fbCastAv"); if(av&&window.oavHtml) av.innerHTML=window.oavHtml(40);
   var ta=box.querySelector("#fbCastText"), send=box.querySelector("#fbCastSend");
   function paint(){
@@ -12469,20 +12479,38 @@ function castPersonName(uid){
   }catch(e){}
   return String(uid||"").slice(0,8);
 }
+/* the messages area is its own screen, opened from one button: general
+   messages (broadcasts) above, private messages (one row per person) below */
+function fbMsgScreen(){
+  var sc=document.getElementById("fbMsgScreen");
+  if(sc) return sc;
+  var ar=(window.ML==="ar");
+  sc=document.createElement("div"); sc.id="fbMsgScreen"; sc.className="fbmsscreen";
+  sc.innerHTML='<div class="fbmscard">'
+    +'<div class="fbmshead"><b id="fbMsTitle">'+(ar?"الرسائل":"Messages")+'</b>'
+    +'<button type="button" class="fbabtn ghost" id="fbMsClose" aria-label="Close">&#10005;</button></div>'
+    +'<div class="fbmsbody"><div class="fbcastlog" id="fbCastLog"></div></div></div>';
+  document.body.appendChild(sc);
+  sc.querySelector("#fbMsClose").onclick=function(){ sc.classList.remove("on"); };
+  return sc;
+}
+window.fbMsgScreen=fbMsgScreen;
+function openMsgScreen(){
+  var sc=fbMsgScreen();
+  sc.classList.add("on");
+  try{ fbCastLogRender(); }catch(e){}
+  return sc;
+}
+window.openMsgScreen=openMsgScreen;
 function fbCastLogRender(){
   var host=document.getElementById("fbCastLog"); if(!host) return;
   var ar=(window.ML==="ar");
-  if(!fbSentPeople.length){
-    host.innerHTML='<div class="empty">'+(ar?"لسه مفيش رسائل اتبعتت":"Nothing sent yet.")+'</div>';
-    return;
-  }
-  /* a broadcast is its own entry: kept apart from the people rows, and it can
-     be deleted from every student at once */
+  /* two sections, general then private, each with its own heading */
   var casts=(fbSentRows||[]).filter(function(g){ return g.broadcast===true; });
   var castBlock="";
-  if(casts.length){
-    castBlock='<div class="casthead">'+(ar?"رسائل للكل":"Sent to everyone")+'</div>'
-      +casts.map(function(g,ci){
+  {
+    castBlock='<div class="castsec" id="castSecGeneral"><div class="casthead">'+(ar?"الرسائل العامة":"General messages")+'</div>'
+      +(casts.length?casts.map(function(g,ci){
         var readers=[];
         try{
           castRows().forEach(function(r){
@@ -12494,18 +12522,25 @@ function fbCastLogRender(){
         var line = readers.length
           ? ((ar?"قرأها "+readers.length+" من "+g.count :"Read by "+readers.length+" of "+g.count))
           : (ar?"لسه محدش قراها":"Nobody has read it yet");
-        return '<div class="castrow">'
+        var partial=(g.left>0)?('<div class="cfail">'
+          +(ar?("اتمسحت "+g.deleted+" من "+(g.deleted+g.left)+" — فاضل "+g.left+". السبب: "+(g.reason||"unknown"))
+              :("Deleted "+g.deleted+" of "+(g.deleted+g.left)+" — "+g.left+" did not go. Reason: "+(g.reason||"unknown")))
+          +'</div>'):'';
+        return '<div class="castrow'+(g.left>0?' partial':'')+'">'
           +'<span class="ct">'+esc(g.text.length>60?g.text.slice(0,60)+"…":g.text)+'</span>'
           +'<span class="cm">'+esc(castCountLabel(g.count,ar))+' · '+esc(g.when||"")+'</span>'
+          +partial
           +'<span class="cw">'+esc(line)
             +(readers.length?' <button type="button" class="who" data-who="'+ci+'">'+(openWho?(ar?"اخفي":"Hide"):(ar?"مين":"Who"))+'</button>':'')
           +'</span>'
           +(openWho&&readers.length?'<div class="wnames">'+readers.map(function(n2){ return '<span class="wn">'+esc(n2)+'</span>'; }).join("")+'</div>':'')
           +'<button type="button" class="delall" data-delcast="'+ci+'">'+(ar?"امسحها للكل":"Delete for everyone")+'</button>'
           +'</div>';
-      }).join("");
+      }).join(""):'<div class="empty">'+(ar?"مفيش رسائل عامة":"No general messages yet.")+'</div>')
+      +'</div>';
   }
-  host.innerHTML=fbSentPeople.map(function(p,i){
+  var peopleBlock='<div class="castsec" id="castSecPrivate"><div class="casthead">'+(ar?"الرسائل الشخصية":"Private messages")+'</div>'
+    +((fbSentPeople||[]).length?fbSentPeople.map(function(p,i){
     var open=(castOpenUid===p.uid);
     var out='<div class="prow'+(open?" open":"")+'" data-p="'+i+'" role="button" tabindex="0">'
       +'<span class="pn">'+esc(castPersonName(p.uid))+'</span>'
@@ -12533,7 +12568,9 @@ function fbCastLogRender(){
       }).join("")+'</div>';
     }
     return out;
-  }).join("")+castBlock;
+  }).join(""):'<div class="empty">'+(ar?"مفيش رسائل شخصية":"No private messages yet.")+'</div>')
+    +'</div>';
+  host.innerHTML=castBlock+peopleBlock;
   [].slice.call(host.querySelectorAll("[data-who]")).forEach(function(b){
     b.onclick=function(ev){ ev.stopPropagation();
       var i=parseInt(b.getAttribute("data-who"),10);
@@ -12575,7 +12612,14 @@ async function fbCastDeleteOne(p,m){
       function(){ res(true); }, function(){ res(false); }); }catch(e){ res(false); }
   });
   if(!ok) return false;
-  try{ if(window.FB&&FB.delMsg) await FB.delMsg(m.id); }catch(e){}
+  if(!(window.FB&&FB.delMsg)){ try{ toastAdmin(ar?"مش قادر يمسح من السيرفر دلوقتي":"Could not delete on the server right now"); }catch(e){} return false; }
+  try{ await FB.delMsg(m.id); }
+  catch(e){
+    var why=String((e&&(e.code?e.code+": ":"")+(e.message||e))||e||"unknown");
+    try{ toastAdmin((ar?"الرسالة ما اتمسحتش. السبب: ":"The message was not deleted. Reason: ")+why); }catch(_){}
+    return false;
+  }
+  try{ delete castDelState[m.id]; }catch(e){}
   p.msgs=p.msgs.filter(function(x){ return x!==m; });
   p.count=p.msgs.length;
   fbSentPeople=fbSentPeople.filter(function(x){ return x.count>0; });
@@ -12596,13 +12640,29 @@ async function fbCastDeleteAll(g){
   });
   if(!ok) return 0;
   if(!(window.FB&&FB.delMsg)){ try{ toastAdmin(ar?"مش قادر يمسح من السيرفر دلوقتي":"Could not delete on the server right now"); }catch(e){} return 0; }
-  var gone=0, err="";
+  var gone=0, left=[], err="";
   for(var k=0;k<(g.ids||[]).length;k++){
-    try{ await FB.delMsg(g.ids[k]); gone++; }catch(e){ if(!err) err=String((e&&e.message)||e||""); }
+    try{ await FB.delMsg(g.ids[k]); gone++; castDelState[g.ids[k]]={sendId:(g.sendId||""),done:true}; }
+    catch(e){ left.push(g.ids[k]); if(!err) err=String((e&&(e.code?e.code+": ":"")+(e.message||e))||e||"unknown"); }
   }
-  fbSentRows=(fbSentRows||[]).filter(function(x){ return x!==g; });
+  /* the screen follows what actually happened, document by document: only
+     the documents that really went are dropped, and a row that still has
+     copies stays, carrying how many went and how many did not */
+  if(!left.length){
+    fbSentRows=(fbSentRows||[]).filter(function(x){ return x!==g; });
+  }else{
+    g.ids=left.slice();
+    g.count=left.length;
+    g.deleted=(g.deleted||0)+gone;
+    g.left=left.length;
+    g.reason=err||"unknown";
+    left.forEach(function(id){ castDelState[id]={sendId:(g.sendId||""),failed:true,reason:g.reason}; });
+  }
   fbCastLogRender();
-  if(gone<n){ try{ toastAdmin((ar?"اتمسحت "+gone+" من "+n+". السبب: ":"Deleted "+gone+" of "+n+". Reason: ")+(err||"unknown")); }catch(e){} }
+  if(left.length){
+    try{ toastAdmin((ar?"اتمسحت "+gone+" من "+n+". فاضل "+left.length+". السبب: "
+                      :"Deleted "+gone+" of "+n+". "+left.length+" did not go. Reason: ")+(err||"unknown")); }catch(e){}
+  }
   return gone;
 }
 window.fbCastDeleteAll=fbCastDeleteAll;
@@ -12619,6 +12679,29 @@ function castCountLabel(n,ar){
   if(ar) return n+" "+(n===1?"طالب":"طلبة");
   return n+" "+(n===1?"student":"students");
 }
+/* what a failed delete left behind, keyed by the document it could not
+   remove: the live watcher rebuilds every row from the database, so the
+   count and the reason have to be remembered outside the row object or
+   they vanish on the next refresh */
+var castDelState={};
+window.__castDelState=castDelState;
+/* what a row may say about its own delete, worked out from its documents:
+   one id is one document, and a document is either gone or still there */
+function castRowState(g){
+  var done=0, failed=0, reason="";
+  (g.ids||[]).forEach(function(id){
+    var e=castDelState[id];
+    if(e&&e.failed){ failed++; if(!reason) reason=e.reason||""; }
+  });
+  if(g.sendId){
+    Object.keys(castDelState).forEach(function(id){
+      var e=castDelState[id];
+      if(e&&e.done&&String(e.sendId||"")===String(g.sendId)) done++;
+    });
+  }
+  if(!failed&&!done) return null;
+  return {deleted:done, left:failed, reason:reason||"unknown"};
+}
 function fbCastFromDocs(docs){
   var people={}, rows={};
   (docs||[]).forEach(function(d){
@@ -12631,7 +12714,7 @@ function fbCastFromDocs(docs){
       people[uid].msgs.push({id:id,text:m.text,ts:t,broadcast:(m.broadcast===true),sendId:m.sendId||""});
     }
     var key = m.broadcast===true ? ("send:"+String(m.sendId||"")) : ("one:"+String(id||t));
-    if(!rows[key]) rows[key]={text:m.text,count:0,ids:[],ts:t,broadcast:(m.broadcast===true)};
+    if(!rows[key]) rows[key]={text:m.text,count:0,ids:[],ts:t,broadcast:(m.broadcast===true),sendId:String(m.sendId||"")};
     rows[key].count++; rows[key].ids.push(id);
   });
   fbSentPeople=Object.keys(people).map(function(k){
@@ -12643,7 +12726,26 @@ function fbCastFromDocs(docs){
   if(castOpenUid&&!fbSentPeople.some(function(x){ return x.uid===castOpenUid; })) castOpenUid=null;
   fbSentRows=Object.keys(rows).map(function(k){ return rows[k]; })
     .sort(function(a,b){ return b.ts-a.ts; })
-    .map(function(g){ g.when=new Date(g.ts).toLocaleString(); return g; });
+    .map(function(g){
+      g.when=new Date(g.ts).toLocaleString();
+      /* counted here, from this group's own documents: how many went is
+         how many of its ids are marked done, how many are left is how many
+         are marked failed. Nothing is carried as a group total, so the
+         numbers cannot double count or drift */
+      var st=castRowState(g);
+      if(st){ g.deleted=st.deleted; g.left=st.left; g.reason=st.reason; }
+      return g; });
+  /* an entry is only worth keeping while it still describes something: a
+     failed document that is still in the data, or a deleted document whose
+     broadcast is still on screen */
+  var live={}, sends={};
+  Object.keys(rows).forEach(function(k){ (rows[k].ids||[]).forEach(function(id){ live[id]=1; });
+    if(rows[k].sendId) sends[String(rows[k].sendId)]=1; });
+  Object.keys(castDelState).forEach(function(id){
+    var e=castDelState[id]||{};
+    if(e.done){ if(!sends[String(e.sendId||"")]) delete castDelState[id]; }
+    else if(!live[id]) delete castDelState[id];
+  });
   fbCastLogRender();
 }
 window.fbCastFromDocs=fbCastFromDocs;
@@ -12659,6 +12761,8 @@ function ensureAdminPanels(){
   }
 }
 window.FB__openAccount=function(){ openAccount(); };
+window.ensureAdminPanels=ensureAdminPanels;
+window.buildProfilePages=buildProfilePages;
 if(TESTBUILD) window.FB__panels=function(){ ensureAdminPanels(); return {acct:!!byId("panel-account"),admin:!!byId("panel-admin")}; };
 function adminCard(){
   var box=$("fbadmin");
@@ -14245,7 +14349,7 @@ body[data-lang="ar"] .bsub-en{display:none}
    moment later still counts as his tap. */
 (function(){
   try{
-    var NAVSEL='[data-mtab],[data-tab],[data-goto],.mitem,.tab,.gitem,.pback,.hgo,a[href^="#"]';
+    var NAVSEL='[data-mtab],[data-tab],[data-goto],.mitem,.tab,.gitem,.pback,.hgo,a[href^="#"],.avbox,.topav,.avimg,#ownerAv';
     var lastAct=0, navIntent=0;
     function markNav(e){
       var t=e.target&&e.target.closest?e.target.closest(NAVSEL):null;
@@ -14301,7 +14405,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0339";
+    var BUILD_ID="2027-01-02.0342";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
@@ -15166,6 +15270,47 @@ body.light .fbcastlog .prow.open .pn{color:#7a5200}
 .fbcastlog .castrow .delall:hover{background:rgba(220,90,110,.22)}
 body.light .fbcastlog .castrow{background:rgba(199,154,46,.08);border-color:rgba(199,154,46,.45)}
 body.light .fbcastlog .castrow .ct{color:#1c1630}
+</style>
+<style id="toast-fit">
+/* a long message used to become a tall pill in the middle of the phone. On a
+   narrow screen it is a bar across the bottom instead: readable width, smaller
+   text, left aligned, and never a circle over what he is reading */
+@media(max-width:639px){
+  .fbat{left:12px;right:12px;transform:translateY(10px);max-width:none;border-radius:14px;
+    text-align:start;padding:10px 13px;font-size:11.5px;line-height:1.45;font-weight:700;
+    overflow-wrap:anywhere;max-height:38vh;overflow:auto;
+    bottom:calc(12px + env(safe-area-inset-bottom))}
+  .fbat.on{transform:translateY(0)}
+}
+@media(min-width:640px){
+  .fbat{max-width:min(560px,calc(100vw - 48px));border-radius:14px;text-align:start;
+    line-height:1.45;overflow-wrap:anywhere;max-height:40vh;overflow:auto}
+}
+</style>
+<style id="fbacct-close">
+#fbacct .fbah{justify-content:space-between}
+#fbacct .fbah #fbAcctClose{flex:0 0 auto}
+</style>
+<style id="fbms-partial">
+.fbcastlog .castrow.partial{border-color:rgba(255,140,120,.55)}
+.fbcastlog .castrow .cfail{flex:1 1 100%;font-size:11.5px;color:#ffb4a8;line-height:1.5}
+body.light .fbcastlog .castrow .cfail{color:#a3271b}
+</style>
+<style id="fbms-screen">
+.fbmsscreen{position:fixed;inset:0;z-index:9750;display:none;align-items:center;justify-content:center;padding:12px;background:rgba(4,8,14,.94)}
+.fbmsscreen.on{display:flex}
+.fbmscard{width:min(760px,100%);max-height:calc(100vh - 24px);display:flex;flex-direction:column;
+  background:#0b1220;border:1px solid rgba(245,196,81,.28);border-radius:16px;overflow:hidden;direction:ltr}
+.fbmshead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;
+  border-bottom:1px solid rgba(245,196,81,.18);background:rgba(10,17,32,.96)}
+.fbmshead b{font-size:15px;color:#f5c451}
+.fbmsbody{padding:10px 12px 16px;overflow:auto}
+.castsec+.castsec{margin-top:16px}
+.fbcastrow2{padding:0 16px 14px}
+.msgsopen{width:100%}
+body.light .fbmscard{background:#fff;border-color:rgba(199,154,46,.4)}
+body.light .fbmshead{background:#fff8e6;border-bottom-color:rgba(199,154,46,.35)}
+body.light .fbmshead b{color:#8a5f10}
 </style>
 <style id="cast-who">
 .fbcastlog .castrow .cw{flex:1 1 100%;min-width:0;font-size:11.5px;color:#8fa1b8}
