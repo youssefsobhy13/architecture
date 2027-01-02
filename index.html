@@ -12045,6 +12045,9 @@ function currentAvatar(){
   }
   /* the photo stored on the person's own record wins, exactly as it was stored */
   if(recPhoto) return recPhoto;
+  /* the photo carried from the Google account on their record */
+  var gph=""; try{ gph=profPhoto(pr); }catch(e){}
+  if(gph) return gph;
   /* signed in with no photo: the letter comes from the name the page shows,
      which is the record's name, never a name kept on this device */
   if(currentUser) return initialsAvatar(String(pr.name||"Student").trim()||"Student");
@@ -12269,7 +12272,7 @@ function studentOf(uid,d){
     adm:am, xp:pick("xp",0), level:pick("level",1),
     streak:pick("streak",0), questions:answers, hours:pick("mins",0)/60,
     badges:(p.badges&&p.badges.length)||0,
-    photo:(typeof p.photo==="string"&&p.photo)?p.photo:((typeof d.photo==="string"&&d.photo)?d.photo:((typeof d.avatar==="string"&&d.avatar)?d.avatar:"")),
+    photo:((typeof p.photo==="string"&&p.photo)?p.photo:((typeof p.gphoto==="string"&&p.gphoto)?p.gphoto:((typeof d.photo==="string"&&d.photo)?d.photo:((typeof d.avatar==="string"&&d.avatar)?d.avatar:"")))),
     raw:d
   };
 }
@@ -12781,6 +12784,20 @@ function renderSummary(){
 }
 window.avatarBlock=function(r){ return avatarBlock(r); };
 window.iniOf=function(r){ return iniOf(r); };
+/* the one place that answers "what photo does this person have": the picture
+   they uploaded themselves, then the photo carried from their Google account,
+   then a photo an admin set on the record, then nothing */
+function profPhoto(o){
+  try{
+    if(!o) return "";
+    var p=o.progress||{};
+    if(typeof p.photo==="string"&&p.photo) return p.photo;
+    if(typeof p.gphoto==="string"&&p.gphoto) return p.gphoto;
+    if(o.extra&&typeof o.extra.photo==="string"&&o.extra.photo) return o.extra.photo;
+    return (typeof o.photo==="string"&&o.photo)?o.photo:"";
+  }catch(e){ return ""; }
+}
+window.profPhoto=profPhoto;
 function isAdmUser2(u){
   try{ return !!u&&String(u.email||"").toLowerCase()===String((typeof ADMIN_EMAIL!=="undefined"?ADMIN_EMAIL:"")||"").toLowerCase(); }catch(e){ return false; }
 }
@@ -12790,7 +12807,8 @@ function avatarBlock(r){
   /* the photo from the account comes first, wherever it is drawn; initials are
      only for a person who genuinely has none, and a photo that fails to load
      falls back to the initials instead of showing a broken image */
-  if(r.photo) return '<img src="'+r.photo+'" alt="" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement(\'i\'),{textContent:this.getAttribute(\'data-ini\')||\'?\'}))" data-ini="'+esc(iniOf(r))+'">';
+  var _ph=profPhoto(r);
+  if(_ph) return '<img src="'+_ph+'" alt="" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement(\'i\'),{textContent:this.getAttribute(\'data-ini\')||\'?\'}))" data-ini="'+esc(iniOf(r))+'">';
   return '<i>'+esc(iniOf(r))+'</i>';
 }
 function iniOf(r){
@@ -13719,8 +13737,13 @@ async function initFB(_m){
           /* the photo the account already has - the Google one on a Google
              sign-in - is kept on the record, so every list can draw a face
              instead of initials without fetching anything per student */
-          try{ if(user.photoURL&&!isAdmUser) nd2.photo=user.photoURL; }catch(e){}
+          /* the student may write only progress, lastSeen, name, id, gender,
+             email and extra, so the account photo rides inside progress, where
+             the rules allow it, instead of a top-level field that is refused */
           if(!isAdmUser) nd2.progress=(ls(FX_KEY)||{});
+          /* set after the local blob, never before it: a brand-new student's
+             first sign-in must carry the picture in the same write */
+          try{ if(user.photoURL&&!isAdmUser){ nd2.progress=nd2.progress||{}; nd2.progress.gphoto=user.photoURL; } }catch(e){}
           await S.setDoc(S.doc(db,"users",user.uid),nd2,{merge:true});
           prof=await loadProfile(user);
         }catch(e){}
@@ -13728,9 +13751,10 @@ async function initFB(_m){
       /* a record that exists but has no photo gets the account's photo the
          next time that person signs in */
       try{
-        if(prof&&user.photoURL&&!prof.photo&&!isAdmUser2(user)){
-          S.setDoc(S.doc(db,"users",user.uid),{photo:user.photoURL},{merge:true})
-            .then(function(){ try{ prof.photo=user.photoURL; }catch(e){} })
+        var gPrev=""; try{ gPrev=(prof&&prof.progress&&prof.progress.gphoto)||""; }catch(e){}
+        if(prof&&user.photoURL&&gPrev!==user.photoURL&&!isAdmUser2(user)){
+          S.setDoc(S.doc(db,"users",user.uid),{progress:{gphoto:user.photoURL}},{merge:true})
+            .then(function(){ try{ prof.progress=prof.progress||{}; prof.progress.gphoto=user.photoURL; }catch(e){} })
             .catch(function(e){ try{ noteWriteError("photo",e); }catch(_){}});
         }
       }catch(e){}
@@ -14277,7 +14301,7 @@ body[data-lang="ar"] .bsub-en{display:none}
     setTimeout(install,300); setTimeout(install,1500); setTimeout(install,4000);
 
     /* ---------- build stamp: which version this phone is running ---------- */
-    var BUILD_ID="2027-01-02.0337";
+    var BUILD_ID="2027-01-02.0339";
     window.BUILD_ID=BUILD_ID;
     /* ---------- nobody may reload or repaint over his typing ----------
        While a field has focus, or an edit row is open, the page does not
